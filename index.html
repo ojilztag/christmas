@@ -305,7 +305,7 @@ function photoSpec(t){
  const w=widths[index]||505,h=Math.round(w*4/3);
  // Balanced vertical rhythm: give the greeting header breathing room and keep
  // the portrait, message and signature comfortably inside the same 3:4 canvas.
- return {...layouts[index],x:Math.round((1200-w)/2),y:365,w,h};
+ return {...layouts[index],x:Math.round((1200-w)/2),y:400,w,h};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
