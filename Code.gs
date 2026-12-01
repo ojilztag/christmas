@@ -18,10 +18,14 @@ const SHEETS = {
   Shares: ['Timestamp','Event ID','Card ID','Referral ID','Design','Channel','Status'],
   Referrals: ['Timestamp','Event ID','Referral ID','Session ID','Landing URL'],
   DesignStats: ['Design','Selection Count','Last Selected At'],
-  DailyStats: ['Date','Page Views','Card Previews','Downloads','Share Attempts','WhatsApp Opens','Referral Visits','Photo Saves']
+  DailyStats: ['Date','Page Views','Card Previews','Downloads','Share Attempts','WhatsApp Opens','Referral Visits','Photo Saves'],
+  Reviews: ['Review ID','Timestamp','Name','Rating','Message','Status','Session ID'],
+  Rewards: ['Referral Code','Unique Visitors','Gift Boxes Earned','Reward Status','Updated At']
 };
 
 function doGet(e) {
+  if(e && e.parameter && e.parameter.stats){return json_(getReferralStats_(String(e.parameter.stats)));}
+  if(e && e.parameter && e.parameter.reviews==='1'){return json_({ok:true,reviews:getApprovedReviews_()});}
   if (e && e.parameter && e.parameter.admin === '1') {
     return HtmlService.createHtmlOutputFromFile('Admin').setTitle('OJILZTAG Christmas Admin').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
   }
@@ -38,6 +42,7 @@ function doPost(e) {
     if (data.action === 'upload_original') return uploadOriginal_(data);
     if (data.action === 'upload_crop') return uploadCrop_(data);
     if (data.action === 'save_metadata') return saveMetadata_(data);
+    if (data.action === 'submit_review') return submitReview_(data);
     throw new Error('Unsupported action');
   } catch(err) {
     return json_({ok:false,error:String(err && err.message || err)});
@@ -79,7 +84,8 @@ function saveMetadata_(d){
  upsertCardRow_({cardId:cardId,design:d.design||'',recipientName:d.to||'',senderName:d.from||'',whatsAppNumber:d.recipientPhone||'',referralId:d.ref||'',folderId:folder.getId(),originalFileId:findFileId_(folder,cardId+'_ORIGINAL'),croppedFileId:findFileId_(folder,cardId+'_CROPPED.jpg'),originalFilename:d.originalName||'',cropScale:Number(d.cropScale||1),cropOffsetX:Number(d.cropOffsetX||0),cropOffsetY:Number(d.cropOffsetY||0)});
  return json_({ok:true,cardId:cardId});
 }
-function findFileId_(folder,name){const it=folder.getFilesByName(name);return it.hasNext()?it.next().getId():'';}\nfunction findOriginalFileId_(folder,cardId){const it=folder.getFiles();while(it.hasNext()){const f=it.next();if(f.getName().indexOf(cardId+'_ORIGINAL')===0)return f.getId();}return '';}
+function findFileId_(folder,name){const it=folder.getFilesByName(name);return it.hasNext()?it.next().getId():'';}
+function findOriginalFileId_(folder,cardId){const it=folder.getFiles();while(it.hasNext()){const f=it.next();if(f.getName().indexOf(cardId+'_ORIGINAL')===0)return f.getId();}return '';}
 function upsertCardRow_(d){
  const sh=getSheet_('Cards'),headers=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0],last=sh.getLastRow();
  let row=0;
@@ -144,10 +150,11 @@ function recordEvent_(d) {
   if(allowed.indexOf(type)<0) throw new Error('Unsupported event type');
   const eventId=Utilities.getUuid();
   const session=cleanName_(d.sessionId||'anonymous'),card=cleanName_(d.cardId||''),ref=cleanName_(d.referralId||''),design=String(d.design||'').slice(0,80),channel=String(d.channel||'').slice(0,40);
+  if(type==='referral_visit'){const visitor=cleanName_(d.visitorId||session);if(!ref||!recordUniqueReferral_(ref,visitor,String(d.pageUrl||'')))return;}
   const url=String(d.pageUrl||'').slice(0,300),ua=String(d.userAgent||'').slice(0,180),now=new Date();
   getSheet_('Events').appendRow([now,eventId,type,session,card,ref,design,channel,url,ua]);
   if(type==='share_started') getSheet_('Shares').appendRow([now,eventId,card,ref,design,channel,'INITIATED']);
-  if(type==='referral_visit') getSheet_('Referrals').appendRow([now,eventId,ref,session,url]);
+  
   if(type==='design_selected') updateDesignStat_(design,now);
 }
 function updateDesignStat_(design,now) {
@@ -171,3 +178,48 @@ function incrementDailyCount_(){const key='UPLOADS_'+Utilities.formatDate(new Da
 function cleanName_(s){return String(s).replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,80)||'unknown';}
 function extensionFor_(mime){return ({'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp'})[mime]||'.jpg';}
 function json_(obj){return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);}
+
+function recordUniqueReferral_(code,visitor,url){
+  const sh=getSheet_('Referrals'),lock=LockService.getScriptLock();lock.waitLock(15000);
+  try{const rows=sh.getDataRange().getValues();for(let i=1;i<rows.length;i++){if(String(rows[i][2])===code&&String(rows[i][3])===visitor)return false;}
+    sh.appendRow([new Date(),Utilities.getUuid(),code,visitor,url.slice(0,300)]);return true;
+  }finally{lock.releaseLock()}
+}
+function getReferralStats_(code){
+  const rows=getSheet_('Referrals').getDataRange().getValues().slice(1).filter(r=>String(r[2])===code);
+  const count=rows.length,threshold=10;
+  return {ok:true,code:code,uniqueVisitors:count,threshold:threshold,eligible:count>=threshold,rewardStatus:getRewardStatus_(code),remaining:Math.max(0,threshold-count)};
+}
+function getRewardStatus_(code){
+  const rows=getSheet_('Rewards').getDataRange().getValues();
+  for(let i=1;i<rows.length;i++)if(String(rows[i][0])===code)return String(rows[i][3]||'NOT CLAIMED');
+  return 'NOT CLAIMED';
+}
+function submitReview_(d){
+  const name=String(d.name||'').trim().slice(0,60),message=String(d.message||'').trim().slice(0,500),rating=Math.max(1,Math.min(5,Number(d.rating)||5)),session=cleanName_(d.sessionId||'anonymous');
+  if(name.length<2||message.length<8)throw new Error('Please enter your name and a review of at least 8 characters.');
+  const sh=getSheet_('Reviews'),rows=sh.getDataRange().getValues();
+  for(let i=1;i<rows.length;i++)if(String(rows[i][6])===session)throw new Error('A review has already been submitted from this browser session.');
+  const id='REV-'+Utilities.getUuid().slice(0,8).toUpperCase();sh.appendRow([id,new Date(),name,rating,message,'PENDING',session]);
+  return json_({ok:true,message:'Thank you! Your review is awaiting approval.'});
+}
+function adminSetReviewStatus(key,id,status){
+  if(!key||key!==PropertiesService.getScriptProperties().getProperty('CHRISTMAS_ADMIN_KEY'))throw new Error('Invalid admin access key');
+  if(['APPROVED','REJECTED'].indexOf(status)<0)throw new Error('Invalid status');
+  const sh=getSheet_('Reviews'),rows=sh.getDataRange().getValues();
+  for(let i=1;i<rows.length;i++)if(String(rows[i][0])===String(id)){sh.getRange(i+1,6).setValue(status);return {ok:true};}
+  throw new Error('Review not found');
+}
+function adminSetRewardStatus(key,code,status){
+  if(!key||key!==PropertiesService.getScriptProperties().getProperty('CHRISTMAS_ADMIN_KEY'))throw new Error('Invalid admin access key');
+  if(['NOT CLAIMED','APPROVED','GIFT SENT'].indexOf(status)<0)throw new Error('Invalid status');
+  const stats=getReferralStats_(code);if(stats.uniqueVisitors<10)throw new Error('Referral threshold not reached.');
+  const sh=getSheet_('Rewards'),rows=sh.getDataRange().getValues();let row=0;
+  for(let i=1;i<rows.length;i++)if(String(rows[i][0])===String(code)){row=i+1;break;}
+  const vals=[code,stats.uniqueVisitors,Math.floor(stats.uniqueVisitors/10),status,new Date()];
+  if(row)sh.getRange(row,1,1,5).setValues([vals]);else sh.appendRow(vals);
+  return {ok:true};
+}
+function getApprovedReviews_(){
+  return getSheet_('Reviews').getDataRange().getValues().slice(1).filter(r=>r[0]&&r[5]==='APPROVED').slice(-30).reverse().map(r=>({name:r[2],rating:r[3],message:r[4],time:r[1]}));
+}
