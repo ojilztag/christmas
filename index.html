@@ -20,7 +20,7 @@
 
 .brand-logo{width:min(680px,94%);margin:0 auto 14px}.brand-logo img{display:block;width:100%;height:auto;max-height:190px;object-fit:contain;filter:drop-shadow(0 8px 16px #0008)}</style></head>
 <body><div class="snow" id="snow"></div>
-<header class="top"><div class="brand-logo"><img src="./christmas-logo.svg" alt="OJILZTAG.COM Christmas Special logo"></div><div class="eyebrow">PRESENTS · CHRISTMAS SPECIAL 2026</div><h1 class="hero">Merry Christmas</h1><div class="hero-sub">Add your favourite photo, personalise your Christmas wishes, and send a beautiful greeting card to everyone you love.<br><span class="ml">നിങ്ങളുടെ ഫോട്ടോ ചേർത്ത് സ്വന്തം ക്രിസ്മസ് കാർഡ് തയ്യാറാക്കൂ… സ്നേഹത്തോടെയും ആശംസകളോടെയും എല്ലാവർക്കും അയച്ചുകൊടുക്കൂ!</span></div><button class="music-control" id="musicBtn">🔔 <span id="musicLabel">Play Christmas Bells</span></button></header>
+<header class="top"><div class="brand-logo"><img src="./ojilztag-christmas-logo.png" alt="OJILZTAG.COM Christmas Special logo"></div><div class="eyebrow">PRESENTS · CHRISTMAS SPECIAL 2026</div><h1 class="hero">Merry Christmas</h1><div class="hero-sub">Add your favourite photo, personalise your Christmas wishes, and send a beautiful greeting card to everyone you love.<br><span class="ml">നിങ്ങളുടെ ഫോട്ടോ ചേർത്ത് സ്വന്തം ക്രിസ്മസ് കാർഡ് തയ്യാറാക്കൂ… സ്നേഹത്തോടെയും ആശംസകളോടെയും എല്ലാവർക്കും അയച്ചുകൊടുക്കൂ!</span></div><button class="music-control" id="musicBtn">🔔 <span id="musicLabel">Play Christmas Bells</span></button></header>
 <main class="wrap">
 <section class="panel">
 <h2>Make Your Christmas Greeting</h2>
@@ -52,7 +52,7 @@
 <script>
 const $=id=>document.getElementById(id),stage=$('cropStage'),cropImg=$('cropImage'),canvas=$('card'),ctx=canvas.getContext('2d');let originalFile=null,photo=new Image(),loaded=false,scale=1,baseScale=1,offsetX=0,offsetY=0,drag=null,created=false;
 const createLink=()=>location.origin+location.pathname+'?create=1&ref='+encodeURIComponent(currentId);
-const brandLogoImage=new Image();brandLogoImage.onload=()=>{drawCard();const brandCanvas=document.createElement('canvas');brandCanvas.width=1200;brandCanvas.height=300;const brandCtx=brandCanvas.getContext('2d');brandCtx.drawImage(brandLogoImage,0,0,1200,300);const headerLogo=document.querySelector('.brand-logo img');if(headerLogo)headerLogo.src=brandCanvas.toDataURL('image/png')};brandLogoImage.src='./christmas-logo.svg';
+const brandLogoImage=new Image();brandLogoImage.onload=()=>drawCard();brandLogoImage.src='./ojilztag-christmas-logo.png';
 
 let currentId='XMAS-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
 function setStatus(id,msg){$(id).textContent=msg}
@@ -81,14 +81,12 @@ function drawCard(){
  const rule=(x1,y1,x2,y2,color,width=2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()};
  const centered=(v,y,font,color)=>{ctx.textAlign='center';ctx.fillStyle=color;ctx.font=font;ctx.fillText(v,w/2,y)};
  let g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,t.a);g.addColorStop(.52,t.b);g.addColorStop(1,t.accent);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
- // OJILZTAG.COM branded Christmas watermark, rasterised into the exported card image
- if(brandLogoImage.complete&&brandLogoImage.naturalWidth){ctx.save();ctx.globalAlpha=.075;ctx.drawImage(brandLogoImage,70,535,860,287);ctx.restore()}
+ // Official uploaded transparent PNG logo, prominently placed at the top of the greeting card
+ if(brandLogoImage.complete&&brandLogoImage.naturalWidth){const maxW=390,maxH=92,ratio=Math.min(maxW/brandLogoImage.naturalWidth,maxH/brandLogoImage.naturalHeight),lw=brandLogoImage.naturalWidth*ratio,lh=brandLogoImage.naturalHeight*ratio;ctx.save();ctx.globalAlpha=1;ctx.drawImage(brandLogoImage,(w-lw)/2,72,lw,lh);ctx.restore()}
 
  for(let i=0;i<150;i++){let px=(i*137+31)%w,py=(i*211+43)%h;ctx.fillStyle=i%5===0?'#fff':t.gold;ctx.globalAlpha=.08+(i%4)*.035;ctx.beginPath();ctx.arc(px,py,1.2+i%3,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
  rr(20,20,w-40,h-40,36,null,t.gold,7);rr(42,42,w-84,h-84,28,null,'#ffffff88',2);rr(57,57,w-114,h-114,22,null,t.gold,1);
- // classic festive garland with hanging baubles
- ctx.strokeStyle=t.gold;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(110,95);ctx.quadraticCurveTo(500,180,890,95);ctx.stroke();
- for(let i=0;i<11;i++){let px=145+i*71,py=104+Math.sin(i/10*Math.PI)*68;ctx.strokeStyle=t.gold;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,py-13);ctx.lineTo(px,py);ctx.stroke();ctx.fillStyle=i%2?'#c51c3e':'#f5d88e';ctx.beginPath();ctx.arc(px,py+9,10,0,Math.PI*2);ctx.fill();ctx.strokeStyle=t.gold;ctx.stroke()}
+ // Keep the logo area clean and uncluttered; card title follows beneath it.
  centered('✦  CHRISTMAS 2026  ✦',185,'bold 24px Arial',t.gold);
  centered('Merry Christmas',270,'800 78px Georgia',ink);
  centered('ക്രിസ്മസ് ആശംസകൾ',325,'bold 36px "Noto Sans Malayalam",sans-serif',t.gold);
