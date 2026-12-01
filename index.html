@@ -358,7 +358,7 @@ function makeWhatsAppMessage(){
  const opening=lang==='ml'?'പ്രിയപ്പെട്ട '+(recipient||'സുഹൃത്തേ')+',':lang==='mix'?'Dear '+(recipient||'Friend')+' · പ്രിയപ്പെട്ട '+(recipient||'സുഹൃത്തേ')+',':'Dear '+(recipient||'Friend')+',';
  const signature=sender?(lang==='ml'?'സ്നേഹത്തോടെ,\n'+sender:lang==='mix'?'With love · സ്നേഹത്തോടെ,\n'+sender:'With love,\n'+sender):'';
  const invite=lang==='ml'?'നിങ്ങൾക്കും സ്വന്തം ഫോട്ടോയും പേരുകളും ചേർത്ത് ആശംസാ കാർഡ് തയ്യാറാക്കാം. ഈ ലിങ്ക് തുറന്ന് സുഹൃത്തുക്കൾക്കും പങ്കുവെക്കൂ:':lang==='mix'?'Create your own personalised greeting with your photo and names. നിങ്ങളുടെ സുഹൃത്തുക്കൾക്കും ഈ ലിങ്ക് പങ്കുവെക്കൂ:':'Create your own personalised greeting with your photo and names. Share this link with your friends too:';
- return [heading,opening,currentGreeting(),signature,'━━━━━━━━━━━━━━','🎁 CREATE YOUR OWN GREETING',invite,link,'Share the Joy. Spread the Love! ❤️','OJILZTAG.COM'].filter(Boolean).join('\n');
+ const cardMessage=$('message').value.trim(),fullGreeting=currentGreeting(),messageBody=cardMessage&&cardMessage!==fullGreeting?cardMessage+'\n\n'+fullGreeting:fullGreeting;return [heading,opening,messageBody,signature,'━━━━━━━━━━━━━━','🎁 CREATE YOUR OWN GREETING',invite,link,'Share the Joy. Spread the Love! ❤️','OJILZTAG.COM'].filter(Boolean).join('\n');
 }
 function refreshGreeting(){ $('message').value=currentGreeting();enforceMessageLimit();drawCard(); }
 
