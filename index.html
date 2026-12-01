@@ -117,8 +117,9 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 <div class="modal" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
  <div class="modal-box"><h2 id="cropTitle">Adjust Your Photo</h2><p class="sub" style="text-align:center;margin:0">Drag to position your photo. Use + / − to zoom.</p>
   <div class="crop-stage" id="cropStage"><img id="cropImage" alt="Photo to crop"></div>
-  <div class="crop-controls"><button class="btn btn-outline" id="zoomOut" type="button" aria-label="Zoom out">− Zoom</button><button class="btn btn-outline" id="zoomIn" type="button" aria-label="Zoom in">＋ Zoom</button><button class="btn btn-outline" id="resetCrop" type="button">↺ Reset</button></div>
-  <div class="modal-actions"><button class="btn btn-gold" id="applyCrop" type="button">Use This Photo</button><button class="btn btn-outline" id="cancelCrop" type="button">Cancel</button></div>
+  <div class="crop-controls"><button class="btn btn-outline" id="zoomOut" type="button" aria-label="Zoom out">− Zoom</button><button class="btn btn-outline" id="zoomIn" type="button" aria-label="Zoom in">＋ Zoom</button></div>
+  <div class="crop-controls" style="margin-top:4px"><button class="btn btn-outline" id="resetCrop" type="button">↺ Reset</button></div>
+  <div class="modal-actions"><button class="btn btn-outline" id="cancelCrop" type="button">Cancel</button><button class="btn btn-gold" id="applyCrop" type="button">Set This Photo</button></div>
  </div>
 </div>
 <div class="modal" id="previewModal" role="dialog" aria-modal="true"><div class="modal-box"><button class="btn btn-outline" id="closePreview" type="button">Close ✕</button><img class="full-image" id="bigCard" alt="Full-size Christmas greeting card"></div></div>
@@ -327,14 +328,14 @@ function drawCard(){
  if(['snow','angelic','village'].includes(t.style)){for(let i=0;i<72;i++){const x=(i*137+33)%w,y=(i*179+41)%h;c.globalAlpha=.14;c.fillStyle=t.ink;c.beginPath();c.arc(x,y,2+i%4,0,Math.PI*2);c.fill()}c.globalAlpha=1}
  if(['poinsettia','candy','kerala','rustic','starlight','nativity','chapel','evergreen','wreath','candlelight','angelic','holly','ornament','village','bells'].includes(t.style)){c.save();c.globalAlpha=.2;c.strokeStyle=t.accent2;c.lineWidth=3;for(let i=0;i<8;i++){const x=i%2?1080:120,y=145+i*175;c.beginPath();c.arc(x,y,12+(i%3)*7,0,Math.PI*2);c.stroke()}c.restore()}
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 17px "DM Sans",Arial';c.fillText('A SEASON OF LOVE  ·  PEACE  ·  HOPE',600,72);
- // Exact transparent PNG provided by the user; no recreated logo/emblem.
- if(brandLogoImage.complete&&brandLogoImage.naturalWidth){const maxW=500,maxH=210,ratio=Math.min(maxW/brandLogoImage.naturalWidth,maxH/brandLogoImage.naturalHeight),lw=brandLogoImage.naturalWidth*ratio,lh=brandLogoImage.naturalHeight*ratio;c.drawImage(brandLogoImage,(w-lw)/2,92+(210-lh)/2,lw,lh)}
+ // Exact original transparent PNG, placed at the bottom of the card.
+ if(brandLogoImage.complete&&brandLogoImage.naturalWidth){const maxW=500,maxH=105,ratio=Math.min(maxW/brandLogoImage.naturalWidth,maxH/brandLogoImage.naturalHeight),lw=brandLogoImage.naturalWidth*ratio,lh=brandLogoImage.naturalHeight*ratio;c.drawImage(brandLogoImage,(w-lw)/2,1480+(105-lh)/2,lw,lh)}
  const ts=fitCanvasText(c,'Merry Christmas',1040,94,60,t.font);c.font='700 '+ts+'px "'+t.font+'",Georgia';c.fillStyle=t.ink;c.fillText('Merry Christmas',600,355);
  c.font='700 22px "DM Sans",Arial';c.fillStyle=t.accent;c.fillText('LOVE  ·  JOY  ·  TOGETHERNESS',600,420);star(c,600,458,15,t.accent,8);
  drawTemplateArt(c,t);drawPhotoFrame(t);
  const message=$('message').value.trim()||'May love, peace and happiness fill your home this Christmas.';drawMessageBlock(c,t,message);
- c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 20px "DM Sans",Arial';c.fillText(t.style==='nordic'?'WISHING YOU A PEACEFUL CHRISTMAS':'MERRY CHRISTMAS  ·  HAPPY NEW YEAR',600,1480);
- c.fillStyle=t.ink;c.font='600 16px "DM Sans",Arial';c.fillText('WITH LOVE & WARM WISHES',600,1520);
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 20px "DM Sans",Arial';c.fillText(t.style==='nordic'?'WISHING YOU A PEACEFUL CHRISTMAS':'MERRY CHRISTMAS  ·  HAPPY NEW YEAR',600,1420);
+ c.fillStyle=t.ink;c.font='600 16px "DM Sans",Arial';c.fillText('WITH LOVE & WARM WISHES',600,1455);
 }
 const greetingMessages=[
 {label:"Love & Peace",text:"May love and peace fill every heart this Christmas."},
