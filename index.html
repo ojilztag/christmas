@@ -265,7 +265,7 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
  c.font=weight+' '+minSize+'px "'+fontFamily+'",sans-serif';const result=build();return {lines:result.slice(0,maxLines),size:minSize};
 }
 function drawMessageBlock(c,t,message){
- const x=105,y=1165,w=990,h=175;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,26);c.fill();
+ const x=105,y=1190,w=990,h=175;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,26);c.fill();
  c.strokeStyle=t.accent2;c.globalAlpha=.9;c.lineWidth=3;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,20);c.stroke();c.globalAlpha=1;
  const result=wrapTextToFit(c,message,w-90,3,'DM Sans',38,26,'700');c.font='700 '+result.size+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
  const lh=Math.max(43,result.size*1.25),total=result.lines.length*lh,start=y+h/2-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-105));c.restore();
@@ -361,7 +361,7 @@ function drawCard(){
   const nameSize=fitCanvasText(c,nameText,650,36,24,'DM Sans','800');
   c.save();c.textAlign='center';c.textBaseline='middle';
   c.font='800 '+nameSize+'px "DM Sans",Arial,sans-serif';
-  const pillW=Math.max(300,Math.min(760,c.measureText(nameText).width+104)),pillH=58,pillX=600-pillW/2,pillY=1090;
+  const pillW=Math.max(300,Math.min(760,c.measureText(nameText).width+104)),pillH=58,pillX=600-pillW/2,pillY=1120;
   c.shadowColor='#00000070';c.shadowBlur=18;c.shadowOffsetY=6;
   const pill=c.createLinearGradient(pillX,pillY,pillX+pillW,pillY+pillH);
   pill.addColorStop(0,'#082f26');pill.addColorStop(.5,'#145b49');pill.addColorStop(1,'#082f26');
