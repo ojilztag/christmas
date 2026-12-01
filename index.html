@@ -364,9 +364,9 @@ function drawCard(){
  else c.fillText(titleLines[0],600,205);
  c.font='700 24px "DM Sans",Arial';c.fillStyle=t.accent;
  const subtitle=occasion==='newyear'?'A FRESH YEAR · A WORLD OF POSSIBILITIES':occasion==='both'?'CELEBRATING LOVE · JOY · NEW BEGINNINGS':'A SEASON OF LOVE · JOY · TOGETHERNESS';
- const subtitleY=titleLines.length===2?340:300;c.fillText(subtitle,600,subtitleY);star(c,600,subtitleY+40,12,t.accent,8);
+ const subtitleY=titleLines.length===2?320:300;c.fillText(subtitle,600,subtitleY);star(c,600,subtitleY+38,12,t.accent,8);
  const recipient=$('recipientName')?.value.trim()||'',sender=$('senderName')?.value.trim()||'';
- if(recipient){const nameSize=fitCanvasText(c,'FOR '+recipient.toUpperCase(),1000,34,23,'DM Sans');c.fillStyle=t.accent;c.font='600 '+nameSize+'px "DM Sans",Arial';c.fillText('FOR '+recipient.toUpperCase(),600,titleLines.length===2?420:380)}
+ if(recipient){const nameSize=fitCanvasText(c,'FOR '+recipient.toUpperCase(),1000,34,23,'DM Sans');c.fillStyle=t.accent;c.font='600 '+nameSize+'px "DM Sans",Arial';c.fillText('FOR '+recipient.toUpperCase(),600,titleLines.length===2?390:380)}
  drawTemplateArt(c,t);drawPhotoFrame(t);
  const message=$('message').value.trim()||(occasion==='newyear'?'May the New Year bring fresh hope, good health and happiness.':'May love, peace and happiness fill your home this Christmas.');
  drawMessageBlock(c,t,message);
