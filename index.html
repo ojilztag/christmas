@@ -112,7 +112,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
    <button class="btn btn-outline wide" id="sendWhatsApp" type="button">WhatsApp to Number</button>
    <button class="btn btn-outline wide" id="copyPage" type="button">Copy Greeting Website Link</button>
   </div>
-  <p class="share-note">The share message includes your personalised greeting and website link, so recipients can create and forward their own cards. WhatsApp opens with text and link; attach the downloaded card image before sending. Supported share sheets can send image and text together.
+  <p class="share-note">The share message includes your personalised greeting and website link, so recipients can create and forward their own cards. WhatsApp opens with text and link; attach the downloaded card image before sending. Supported share sheets can send image and text together.</p>
   <div class="status" id="mainStatus" role="status" aria-live="polite"></div>
   <div class="privacy"><span>✧</span><span><strong>Made to be shared.</strong> A little message of love can make someone's Christmas brighter.</span></div>
  </section>
@@ -248,8 +248,8 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
 }
 function drawMessageBlock(c,t,message){
  const x=125,y=1050,w=950,h=245,recipient=$('recipientName').value.trim(),sender=$('senderName').value.trim();c.save();c.fillStyle='#00000024';c.beginPath();c.roundRect(x,y,w,h,22);c.fill();c.strokeStyle=t.accent2;c.globalAlpha=.82;c.lineWidth=2;c.beginPath();c.roundRect(x+7,y+7,w-14,h-14,17);c.stroke();c.globalAlpha=1;
- let cursor=y+35;if(recipient){c.font='600 25px "DM Sans",sans-serif';c.fillStyle=t.accent;c.textAlign='center';c.textBaseline='middle';c.fillText('Dear '+recipient+',',600,cursor);cursor+=34}
- const result=wrapTextToFit(c,message,w-100,recipient?3:4,'Noto Sans Malayalam',30,21,'600');c.font='600 '+result.size+'px "Noto Sans Malayalam",sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';const lh=Math.max(40,result.size*1.35);result.lines.forEach((line,i)=>c.fillText(line,600,cursor+lh*(i+.5),w-100));if(sender){c.font='600 23px "DM Sans",sans-serif';c.fillStyle=t.accent;c.fillText('With love, '+sender,600,y+h-24)}c.restore();
+ const lang=$('greetingLanguage').value;let cursor=y+35;if(recipient){const salutation=lang==='ml'?'പ്രിയപ്പെട്ട '+recipient+',':lang==='mix'?'Dear '+recipient+' · പ്രിയപ്പെട്ട '+recipient+',':'Dear '+recipient+',';const salSize=fitCanvasText(c,salutation,w-90,27,22,'DM Sans');c.font='600 '+salSize+'px "DM Sans",sans-serif';c.fillStyle=t.accent;c.textAlign='center';c.textBaseline='middle';c.fillText(salutation,600,cursor);cursor+=34}
+ const result=wrapTextToFit(c,message,w-100,recipient?3:4,'Noto Sans Malayalam',30,21,'600');c.font='600 '+result.size+'px "Noto Sans Malayalam",sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';const lh=Math.max(40,result.size*1.35);result.lines.forEach((line,i)=>c.fillText(line,600,cursor+lh*(i+.5),w-100));if(sender){const sign=lang==='ml'?'സ്നേഹത്തോടെ, '+sender:lang==='mix'?'With love · സ്നേഹത്തോടെ, '+sender:'With love, '+sender;const signSize=fitCanvasText(c,sign,w-80,23,17,'DM Sans');c.font='600 '+signSize+'px "DM Sans",sans-serif';c.fillStyle=t.accent;c.fillText(sign,600,y+h-24)}c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
  c.save();c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.moveTo(x,y-r-42);c.lineTo(x,y-r);c.stroke();c.fillStyle=color;c.fillRect(x-r*.22,y-r-8,r*.44,12);const g=c.createRadialGradient(x-r*.3,y-r*.3,2,x,y,r);g.addColorStop(0,shine||'#fff2c9');g.addColorStop(.3,color);g.addColorStop(1,'#171018');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.strokeStyle=color;c.lineWidth=2;c.stroke();c.restore();
