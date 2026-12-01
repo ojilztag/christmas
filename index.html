@@ -267,6 +267,7 @@ function drawCard(){
  const ms=fitCanvasText(c,'ക്രിസ്മസ് ആശംസകൾ',1000,59,38,t.ml);c.font='700 '+ms+'px "'+t.ml+'", "Noto Sans Malayalam", sans-serif';c.fillStyle=t.accent;c.fillText('ക്രിസ്മസ് ആശംസകൾ',600,420);
  c.font='600 21px "DM Sans",Arial';c.fillStyle=t.ink;c.fillText(t.style==='kerala'?'സ്നേഹവും സമാധാനവും നിറയട്ടെ':'LOVE  ·  JOY  ·  TOGETHERNESS',600,480);
  if(['royal','bethlehem','window','starlight'].includes(t.style))star(c,600,520,34,t.accent,8);else if(t.style==='snow'){star(c,170,520,24,t.accent,6);star(c,1030,520,24,t.accent,6)}else{c.fillStyle=t.accent;c.font='700 30px Georgia';c.fillText(t.style==='rustic'?'❧  MERRY & BRIGHT  ❧':'✦   ✧   ✦',600,520)}
+ drawTemplateArt(c,t);
  drawPhotoFrame(t);
  const message=$('message').value.trim()||'May love, peace and happiness fill your home this Christmas.';drawMessageBlock(c,t,message);
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 22px "DM Sans",Arial';c.fillText(t.style==='nordic'?'WISHING YOU A PEACEFUL CHRISTMAS':'MERRY CHRISTMAS  ·  HAPPY NEW YEAR',600,1660);c.fillStyle=t.ink;c.font='600 18px "DM Sans",Arial';c.fillText('OJILZTAG.COM  ·  WITH LOVE & WARM WISHES',600,1705);
