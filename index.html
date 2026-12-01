@@ -167,19 +167,19 @@ const design={name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,
 function setStatus(id,msg){$(id).textContent=msg}
 function trackEvent(eventType,extra={}){try{const body={action:'track',eventType,sessionId:sessionTrackId,cardId:currentId,design:design.name,channel:extra.channel||'',pageUrl:location.pathname,userAgent:navigator.userAgent};fetch(DRIVE_WEB_APP_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).catch(()=>{})}catch(e){}}
 function destroyCropper(){if(cropper){cropper.destroy();cropper=null}if(cropObjectUrl){URL.revokeObjectURL(cropObjectUrl);cropObjectUrl=null}}
-function openPhotoCrop(file){if(!window.Cropper){setStatus('photoStatus','Photo editor could not load. Please refresh and try again.');return}destroyCropper();cropObjectUrl=URL.createObjectURL(file);const spec=photoSpec(activeTemplate),stage=$('cropStage'),modal=$('cropModal');modal.classList.add('open');const ratio=spec.w/spec.h;const fitStage=()=>{const available=Math.min(420,modal.querySelector('.modal-box').clientWidth-30),maxHeight=Math.min(window.innerHeight*.43,420);let width=Math.min(available,maxHeight*ratio),height=width/ratio;stage.style.width=Math.round(width)+'px';stage.style.height=Math.round(height)+'px'};fitStage();$('cropImage').onload=()=>{requestAnimationFrame(()=>{fitStage();cropper=new Cropper($('cropImage'),{aspectRatio:ratio,viewMode:1,dragMode:'move',autoCropArea:.96,restore:false,guides:true,center:true,highlight:false,cropBoxMovable:false,cropBoxResizable:false,toggleDragModeOnDblclick:false,background:false,responsive:true,checkOrientation:true,zoomOnTouch:false,zoomOnWheel:false,moveOnTouch:true,ready(){this.cropper.crop();}});});};$('cropImage').src=cropObjectUrl}
+function openPhotoCrop(file){if(!window.Cropper){setStatus('photoStatus','Photo editor could not load. Please refresh and try again.');return}destroyCropper();cropObjectUrl=URL.createObjectURL(file);const spec=photoSpec(activeTemplate),stage=$('cropStage'),modal=$('cropModal');modal.classList.add('open');const ratio=3/4;const fitStage=()=>{const available=Math.min(420,modal.querySelector('.modal-box').clientWidth-30),maxHeight=Math.min(window.innerHeight*.43,420);let width=Math.min(available,maxHeight*ratio),height=width/ratio;stage.style.width=Math.round(width)+'px';stage.style.height=Math.round(height)+'px'};fitStage();$('cropImage').onload=()=>{requestAnimationFrame(()=>{fitStage();cropper=new Cropper($('cropImage'),{aspectRatio:ratio,viewMode:1,dragMode:'move',autoCropArea:.96,restore:false,guides:true,center:true,highlight:false,cropBoxMovable:false,cropBoxResizable:false,toggleDragModeOnDblclick:false,background:false,responsive:true,checkOrientation:true,zoomOnTouch:false,zoomOnWheel:false,moveOnTouch:true,ready(){this.cropper.crop();}});});};$('cropImage').src=cropObjectUrl}
 function dataUrl(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(blob)})}
 function blobOf(c,type='image/png'){return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('Could not export image')),type,.94))}
 async function uploadOriginalImmediately(file){try{setStatus('photoStatus','Saving original photo securely…');const payload={action:'upload_original',creationId:currentId,originalName:file.name,originalType:file.type,originalBase64:await dataUrl(file),design:design.name};await fetch(DRIVE_WEB_APP_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});setStatus('photoStatus','Original photo upload request sent. Adjust the crop and select Use This Photo.')}catch(e){setStatus('photoStatus','Could not send original photo: '+e.message)}}
-async function uploadCroppedImmediately(){try{const spec=photoSpec(activeTemplate),blob=await blobOf(getPhotoCanvas(1200,1200*spec.h/spec.w),'image/jpeg');const payload={action:'upload_crop',creationId:currentId,squareBase64:await dataUrl(blob),design:design.name,originalName:originalFile?originalFile.name:''};await fetch(DRIVE_WEB_APP_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});trackEvent('crop_saved');setStatus('photoStatus','✓ Original and adjusted photo save requests sent.')}catch(e){setStatus('photoStatus','Photo save failed: '+e.message)}}
+async function uploadCroppedImmediately(){try{const blob=await blobOf(getPhotoCanvas(1200,1600),'image/jpeg');const payload={action:'upload_crop',creationId:currentId,squareBase64:await dataUrl(blob),design:design.name,originalName:originalFile?originalFile.name:''};await fetch(DRIVE_WEB_APP_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});trackEvent('crop_saved');setStatus('photoStatus','✓ Original and adjusted photo save requests sent.')}catch(e){setStatus('photoStatus','Photo save failed: '+e.message)}}
 function loadPhoto(file){if(!file)return;if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){setStatus('photoStatus','Please choose a JPG, PNG or WebP image.');return}if(file.size>8*1024*1024){setStatus('photoStatus','Please choose a photo under 8 MB.');return}originalFile=file;loaded=false;trackEvent('photo_selected',{channel:file.type});uploadOriginalImmediately(file);photo=new Image();photo.onload=()=>{openPhotoCrop(file);setStatus('photoStatus','Photo selected. Adjust it in the photo editor.');drawCard()};photo.onerror=()=>setStatus('photoStatus','Could not open this image.');photo.src=URL.createObjectURL(file)}
 $('photoInput').addEventListener('change',e=>loadPhoto(e.target.files[0]));
-$('applyCrop').onclick=async()=>{if(!cropper)return;const spec=photoSpec(activeTemplate),out=cropper.getCroppedCanvas({width:1200,height:Math.round(1200*spec.h/spec.w),fillColor:'#fff',imageSmoothingEnabled:true,imageSmoothingQuality:'high'});if(!out){setStatus('photoStatus','Could not prepare this photo.');return}const cropped=out.toDataURL('image/jpeg',.94);photo=new Image();photo.onload=async()=>{loaded=true;$('cropModal').classList.remove('open');destroyCropper();trackEvent('crop_applied');drawCard();setStatus('photoStatus','Saving your adjusted photo…');await uploadCroppedImmediately()};photo.src=cropped};
+$('applyCrop').onclick=async()=>{if(!cropper)return;const out=cropper.getCroppedCanvas({width:1200,height:1600,fillColor:'#fff',imageSmoothingEnabled:true,imageSmoothingQuality:'high'});if(!out){setStatus('photoStatus','Could not prepare this photo.');return}const cropped=out.toDataURL('image/jpeg',.94);photo=new Image();photo.onload=async()=>{loaded=true;$('cropModal').classList.remove('open');destroyCropper();trackEvent('crop_applied');drawCard();setStatus('photoStatus','Saving your adjusted photo…');await uploadCroppedImmediately()};photo.src=cropped};
 $('cancelCrop').onclick=()=>{$('cropModal').classList.remove('open');destroyCropper();loaded=false;originalFile=null;$('photoInput').value='';$('cropImage').removeAttribute('src');drawCard();setStatus('photoStatus','Photo selection cancelled.')};
 $('zoomIn').onclick=()=>{if(cropper){cropper.zoom(.1);trackEvent('crop_adjusted',{channel:'plus'})}};
 $('zoomOut').onclick=()=>{if(cropper){cropper.zoom(-.1);trackEvent('crop_adjusted',{channel:'minus'})}};
 $('resetCrop').onclick=()=>{if(cropper){cropper.reset();trackEvent('crop_reset')}};
-window.addEventListener('resize',()=>{if(cropper){const p=photoSpec(activeTemplate),box=$('cropModal').querySelector('.modal-box'),stage=$('cropStage'),ratio=p.w/p.h,available=Math.min(420,box.clientWidth-30),maxHeight=Math.min(window.innerHeight*.43,420),width=Math.min(available,maxHeight*ratio);stage.style.width=Math.round(width)+'px';stage.style.height=Math.round(width/ratio)+'px';cropper.resize()}});
+window.addEventListener('resize',()=>{if(cropper){const p=photoSpec(activeTemplate),box=$('cropModal').querySelector('.modal-box'),stage=$('cropStage'),ratio=3/4,available=Math.min(420,box.clientWidth-30),maxHeight=Math.min(window.innerHeight*.43,420),width=Math.min(available,maxHeight*ratio);stage.style.width=Math.round(width)+'px';stage.style.height=Math.round(width/ratio)+'px';cropper.resize()}});
 function getPhotoCanvas(width=1200,height=1200){const out=document.createElement('canvas');out.width=Math.max(1,Math.round(width));out.height=Math.max(1,Math.round(height));const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,out.width,out.height);if(loaded&&photo.complete&&photo.naturalWidth){const scale=Math.max(out.width/photo.naturalWidth,out.height/photo.naturalHeight),sw=out.width/scale,sh=out.height/scale,sx=(photo.naturalWidth-sw)/2,sy=(photo.naturalHeight-sh)/2;c.drawImage(photo,sx,sy,sw,sh,0,0,out.width,out.height)}return out}
 function getSquareCanvas(size=1000){return getPhotoCanvas(size,size)}
 function rounded(c,x,y,w,h,r,fill,stroke,line=1){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=line;c.strokeStyle=stroke;c.stroke()}}
@@ -219,27 +219,15 @@ function drawOrnateBorder(c,t){
 function photoSpec(t){
  // Twenty distinct photo compositions: varied proportions, positions and silhouettes.
  const layouts=[
-  {x:250,y:380,w:700,h:580,shape:'arch'},
-  {x:120,y:430,w:960,h:520,shape:'rounded',r:34},
-  {x:270,y:380,w:660,h:580,shape:'oval'},
-  {x:230,y:400,w:740,h:560,shape:'scallop'},
-  {x:280,y:380,w:640,h:580,shape:'rounded',r:110},
-  {x:290,y:380,w:620,h:580,shape:'circle'},
-  {x:160,y:410,w:880,h:550,shape:'hex'},
-  {x:250,y:380,w:700,h:580,shape:'arch'},
-  {x:120,y:430,w:960,h:520,shape:'rounded',r:18},
-  {x:250,y:370,w:700,h:590,shape:'diamond'},
-  {x:250,y:390,w:700,h:570,shape:'oval'},
-  {x:290,y:380,w:620,h:580,shape:'shield'},
-  {x:140,y:420,w:920,h:540,shape:'ticket'},
-  {x:260,y:400,w:680,h:560,shape:'capsule'},
-  {x:180,y:400,w:840,h:560,shape:'octagon'},
-  {x:290,y:380,w:620,h:580,shape:'leaf'},
-  {x:140,y:420,w:920,h:540,shape:'notched'},
-  {x:230,y:390,w:740,h:570,shape:'scallop'},
-  {x:230,y:370,w:740,h:590,shape:'diamond'},
-  {x:150,y:410,w:900,h:550,shape:'rounded',r:150}
- ];;;
+  {shape:'arch'},{shape:'rounded',r:34},{shape:'oval'},{shape:'scallop'},{shape:'rounded',r:100},
+  {shape:'circle'},{shape:'hex'},{shape:'arch'},{shape:'rounded',r:18},{shape:'diamond'},
+  {shape:'oval'},{shape:'shield'},{shape:'ticket'},{shape:'capsule'},{shape:'octagon'},
+  {shape:'leaf'},{shape:'notched'},{shape:'scallop'},{shape:'diamond'},{shape:'rounded',r:130}
+ ];
+ const index=Math.max(0,templates.findIndex(item=>item.id===t.id));
+ const widths=[600,620,590,610,600,590,620,600,620,590,600,590,620,600,620,590,620,610,590,620];
+ const w=widths[index]||600,h=Math.round(w*4/3);
+ return {...layouts[index],x:Math.round((1200-w)/2),y:310,w,h};;;;
  return layouts.map(p=>{const w=Math.min(1040,Math.round(p.w*1.22)),h=Math.min(610,Math.round(p.h*1.05));return {...p,x:Math.round((1200-w)/2),y:p.y+60,w,h}})[templates.findIndex(item=>item.id===t.id)]||{...layouts[0],x:80,y:layouts[0].y+60,w:1040,h:610};
 }
 function tracePhotoShape(c,p,expand=0){
@@ -277,10 +265,10 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
  c.font=weight+' '+minSize+'px "'+fontFamily+'",sans-serif';const result=build();return {lines:result.slice(0,maxLines),size:minSize};
 }
 function drawMessageBlock(c,t,message){
- const x=105,y=1120,w=990,h=215;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,26);c.fill();
+ const x=105,y=1165,w=990,h=175;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,26);c.fill();
  c.strokeStyle=t.accent2;c.globalAlpha=.9;c.lineWidth=3;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,20);c.stroke();c.globalAlpha=1;
- const result=wrapTextToFit(c,message,w-105,4,'DM Sans',40,28,'700');c.font='700 '+result.size+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
- const lh=Math.max(48,result.size*1.34),total=result.lines.length*lh,start=y+h/2-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-105));c.restore();
+ const result=wrapTextToFit(c,message,w-90,3,'DM Sans',38,26,'700');c.font='700 '+result.size+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
+ const lh=Math.max(43,result.size*1.25),total=result.lines.length*lh,start=y+h/2-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-105));c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
  c.save();c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.moveTo(x,y-r-42);c.lineTo(x,y-r);c.stroke();c.fillStyle=color;c.fillRect(x-r*.22,y-r-8,r*.44,12);const g=c.createRadialGradient(x-r*.3,y-r*.3,2,x,y,r);g.addColorStop(0,shine||'#fff2c9');g.addColorStop(.3,color);g.addColorStop(1,'#171018');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.strokeStyle=color;c.lineWidth=2;c.stroke();c.restore();
@@ -366,12 +354,14 @@ function drawCard(){
  const subtitle=occasion==='newyear'?'A FRESH YEAR · A WORLD OF POSSIBILITIES':occasion==='both'?'CELEBRATING LOVE · JOY · NEW BEGINNINGS':'A SEASON OF LOVE · JOY · TOGETHERNESS';
  const subtitleY=titleLines.length===2?300:280;c.fillText(subtitle,600,subtitleY);star(c,600,subtitleY+34,11,t.accent,8);
  const recipient=$('recipientName')?.value.trim()||'',sender=$('senderName')?.value.trim()||'';
+
+ drawTemplateArt(c,t);drawPhotoFrame(t);
  if(recipient){
   const nameText='FOR '+recipient.toUpperCase();
   const nameSize=fitCanvasText(c,nameText,650,36,24,'DM Sans','800');
   c.save();c.textAlign='center';c.textBaseline='middle';
   c.font='800 '+nameSize+'px "DM Sans",Arial,sans-serif';
-  const pillW=Math.max(300,Math.min(760,c.measureText(nameText).width+104)),pillH=58,pillX=600-pillW/2,pillY=348;
+  const pillW=Math.max(300,Math.min(760,c.measureText(nameText).width+104)),pillH=58,pillX=600-pillW/2,pillY=1090;
   c.shadowColor='#00000070';c.shadowBlur=18;c.shadowOffsetY=6;
   const pill=c.createLinearGradient(pillX,pillY,pillX+pillW,pillY+pillH);
   pill.addColorStop(0,'#082f26');pill.addColorStop(.5,'#145b49');pill.addColorStop(1,'#082f26');
@@ -383,15 +373,14 @@ function drawCard(){
   c.globalAlpha=1;c.fillStyle=nameGradient;c.fillText(nameText,600,pillY+pillH/2);
   c.restore();
  }
- drawTemplateArt(c,t);drawPhotoFrame(t);
  const message=$('message').value.trim()||(occasion==='newyear'?'May the New Year bring fresh hope, good health and happiness.':'May love, peace and happiness fill your home this Christmas.');
  drawMessageBlock(c,t,message);
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';
- c.fillText(occasion==='newyear'?'WISHING YOU A HAPPY NEW YEAR':occasion==='both'?'WARM WISHES FOR CHRISTMAS & NEW YEAR':'HEARTFELT CHRISTMAS WISHES',600,1355);
+ c.fillText(occasion==='newyear'?'WISHING YOU A HAPPY NEW YEAR':occasion==='both'?'WARM WISHES FOR CHRISTMAS & NEW YEAR':'HEARTFELT CHRISTMAS WISHES',600,1395);
  const closing=occasion==='newyear'?'WISHING EVERYONE A HAPPY NEW YEAR':occasion==='both'?'WISHING YOU A MERRY CHRISTMAS & A JOYFUL NEW YEAR':'WISHING EVERYONE A HEARTFELT MERRY CHRISTMAS';
- const closingSize=fitCanvasText(c,closing,1080,34,25,'DM Sans','700');c.fillStyle=t.ink;c.font='700 '+closingSize+'px "DM Sans",Arial';c.fillText(closing,600,1410);
- const signOff=sender?'WITH LOVE · '+sender.toUpperCase():'WITH LOVE';const signSize=fitCanvasText(c,signOff,1050,31,23,'DM Sans','700');c.fillStyle=t.accent;c.font='700 '+signSize+'px "DM Sans",Arial';c.fillText(signOff,600,1480);
- c.fillStyle=t.ink;c.globalAlpha=.9;c.font='600 17px "DM Sans",Arial';c.fillText('OJILZTAG.COM  ·  DIGITAL SUPPORT',600,1520);c.globalAlpha=1;
+ const closingSize=fitCanvasText(c,closing,1080,34,25,'DM Sans','700');c.fillStyle=t.ink;c.font='700 '+closingSize+'px "DM Sans",Arial';c.fillText(closing,600,1440);
+ const signOff=sender?'WITH LOVE · '+sender.toUpperCase():'WITH LOVE';const signSize=fitCanvasText(c,signOff,1050,31,23,'DM Sans','700');c.fillStyle=t.accent;c.font='700 '+signSize+'px "DM Sans",Arial';c.fillText(signOff,600,1490);
+ c.fillStyle=t.ink;c.globalAlpha=.9;c.font='600 17px "DM Sans",Arial';c.fillText('OJILZTAG.COM  ·  DIGITAL SUPPORT',600,1530);c.globalAlpha=1;
 }
 const greetingMessages=[
 {label:"Christmas Blessings",text:"May the wonder of Christmas fill your home with peace, your heart with love and every day with reasons to smile."},
