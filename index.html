@@ -357,12 +357,12 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
  c.font=weight+' '+minSize+'px "'+fontFamily+'",sans-serif';const result=build();return {lines:result.slice(0,maxLines),size:minSize};
 }
 function drawMessageBlock(c,t,message){
- // A generous, content-first message panel shared by every card design.
- // Keep the complete greeting visible and let the font fit the available space.
- const x=105,y=1010,w=990,h=300;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,28);c.fill();
+ // Compact the message panel and keep a visible gap below the photo frame.
+ // Preserve comfortable text size while keeping every line inside the border.
+ const x=105,y=1045,w=990,h=235;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,28);c.fill();
  c.strokeStyle=t.accent2;c.globalAlpha=.95;c.lineWidth=3;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,22);c.stroke();c.globalAlpha=1;
- const result=wrapTextToFit(c,message,w-92,8,'DM Sans',38,27,'700');c.font='700 '+result.size+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
- const lh=Math.max(32,result.size*1.12),total=result.lines.length*lh,start=y+h/2-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-112));c.restore();
+ const result=wrapTextToFit(c,message,w-92,8,'DM Sans',38,25,'700');c.font='700 '+result.size+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
+ const lh=Math.max(30,result.size*1.12),maxTextHeight=h-64,fitScale=Math.min(1,maxTextHeight/(result.lines.length*lh)),finalLineHeight=lh*fitScale,total=result.lines.length*finalLineHeight,start=y+h/2-total/2+finalLineHeight/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*finalLineHeight,w-112));c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
  c.save();c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.moveTo(x,y-r-42);c.lineTo(x,y-r);c.stroke();c.fillStyle=color;c.fillRect(x-r*.22,y-r-8,r*.44,12);const g=c.createRadialGradient(x-r*.3,y-r*.3,2,x,y,r);g.addColorStop(0,shine||'#fff2c9');g.addColorStop(.3,color);g.addColorStop(1,'#171018');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.strokeStyle=color;c.lineWidth=2;c.stroke();c.restore();
