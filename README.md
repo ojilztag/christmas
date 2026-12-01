@@ -1,60 +1,45 @@
-# OJILZTAG.COM — Christmas Greeting Maker 2026
+# OJILZTAG.COM — Christmas Greetings 2026
 
 ## Live project
 - Website: https://ojilztag.github.io/christmas/
 - Repository: https://github.com/ojilztag/christmas
 - Apps Script Web App: https://script.google.com/macros/s/AKfycbwRvL8E3fDHj1xJyi_DYpvswlGF4mAhRZOhqYWmx3AchuUWOKS322IHgss0EjLLJ4MI/exec
-- Admin: append `?admin=1` to the Web App URL.
+- Admin dashboard: append `?admin=1` to the Apps Script Web App URL.
 
-## Features
-- 10 greeting-card designs, 15 universal Christmas messages, 3:4 portrait PNG preview/download/share.
-- Photo upload with crop, drag, zoom and reset.
-- Original and cropped photos stored in private Google Drive. Final greeting PNG is generated in the browser and is not uploaded.
-- Each browser/device receives a personal referral code stored in local storage. Share the personal referral link to invite others.
-- Referral visits count unique browser identifiers per referral code; reloads from the same browser are deduplicated.
-- 10 unique referral visitors makes a referrer eligible for one Gift Box, subject to administrator verification. This is a campaign setting in the current backend; it is not automatic fulfilment.
-- Visitors can submit a star rating and review. Reviews remain pending until an administrator approves them.
-- Admin dashboard includes visitor analytics, photo records, referral performance, Gift Box eligibility and review moderation.
+## Public greeting experience
+- Responsive mobile-first English + Malayalam greeting creator.
+- Premium forest-green and warm-gold identity with high-contrast controls and Malayalam typography.
+- One coordinated greeting-card concept; clean portrait 3:4 canvas with OJILZTAG.COM identity.
+- Photo upload opens the crop editor immediately; square crop, drag-to-position, zoom in/out and reset.
+- 50 ready-made English and Malayalam greeting messages, plus editable custom message.
+- Live preview, full-resolution PNG download, native image sharing where supported, direct WhatsApp chat opening, and copyable website link.
+- Christmas bells are user-controlled; sound does not autoplay.
+- Public review, referral and Gift Box campaign UI has been removed.
 
-## Important referral and reward notes
-A referral code is generated per browser/device, not verified human identity. Clearing browser storage or using another device can create another code/visitor identifier. The current deduplication is a practical baseline, not fraud-proof identity verification. Admin should verify unusual traffic and eligibility before approving a Gift Box. Referral visits mean a unique browser identifier visited the referral URL; they do not prove a completed card creation or share.
+## Photo storage and privacy
+- Original and adjusted photos are sent to the connected Apps Script endpoint and stored in the private Google Drive folder created by the backend.
+- The final greeting PNG is rendered in the visitor's browser and is not uploaded by the website.
+- Keep Drive folders and the admin spreadsheet private. Only the account owner and explicitly authorised administrators should have access.
+- Public pages do not display private photo URLs. Obtain visitor consent before photo upload and establish retention/deletion rules.
+- The browser uses a no-cors upload request, so it cannot independently verify that Drive saved the file. Check Apps Script Executions and the private Drive folder if verification is needed.
+- The public photo-upload endpoint accepts visitor uploads. Before broad promotion, add stronger abuse protection (CAPTCHA, quotas and monitoring).
 
-## Apps Script installation / update
-1. Open the Apps Script project connected to the current Web App.
-2. Replace the complete `Code.gs` content with the repository's current [Code.gs](https://github.com/ojilztag/christmas/blob/main/Code.gs).
-3. Open the Apps Script HTML file named exactly `Admin` and replace it with the repository's current [Admin.html](https://github.com/ojilztag/christmas/blob/main/Admin.html).
-4. Save. Run `setupChristmasAdmin()` once from the editor and authorize Google Sheets / Drive access. This creates any newly added `Reviews` and `Rewards` sheets while retaining the existing database and Admin Key.
-5. Choose Deploy → Manage deployments → Edit the Web App deployment → select **New version** → Deploy. Keep **Execute as Me** and **Anyone** access as previously configured.
-6. The deployed Web App URL must match `DRIVE_WEB_APP_URL` in `index.html`. If the URL changes, update the constant in GitHub.
-7. The public site is served by GitHub Pages from `main`; commits to `index.html` publish the site after Pages rebuilds.
+## Sharing behaviour
+- Share Greeting sends the PNG and message through the device share sheet when image sharing is supported.
+- If image sharing is unavailable, the PNG is downloaded so the visitor can attach it manually.
+- WhatsApp to Number downloads the PNG and opens the selected chat with a greeting message. The visitor must attach the downloaded image in that chat before sending.
+- Copy Greeting Website Link copies the public card-maker URL so friends and family can create their own greeting.
 
-## Admin use
-- Open the Admin URL and enter the private Admin Key from Apps Script → Project Settings → Script Properties (or the original setup execution log).
-- Review moderation: approve or reject submitted reviews.
-- Referral rewards: visitors become eligible at 10 unique referral visitors. Admin can set status to Approved or Gift Sent. The backend will not approve a reward below the threshold.
-- Keep the Admin Key private. Never place it in public website code.
+## Admin backend
+The existing Apps Script backend collects page visits, downloads, share attempts, WhatsApp opens, photo upload events and card metadata. The private dashboard displays summary metrics, photo records, daily activity and recent events.
 
-## Google Sheets tabs
-- `Events`: page views, card previews, downloads, share attempts, WhatsApp opens and other activity.
-- `Cards`: card metadata and private Drive photo file IDs.
-- `Shares`: share attempts, not confirmed deliveries.
-- `Referrals`: unique visitor records for each referral code.
-- `DesignStats`: design selections.
-- `DailyStats`: reserved summary tab.
-- `Reviews`: submitted reviews and moderation status.
-- `Rewards`: reward approval / fulfilment status.
+### Update the Apps Script admin page
+The Apps Script project is separate from GitHub Pages. To update its admin dashboard:
+1. Open the connected Apps Script project.
+2. Replace the HTML file named exactly `Admin` with this repository's `Admin.html`.
+3. Save and deploy a new Web App version.
+4. Open the Admin URL with `?admin=1` and sign in using the private key returned by `setupChristmasAdmin()`.
+5. Keep the admin key and Drive database private.
 
-## Privacy, limitations and launch checklist
-- Browser event tracking records share/download attempts only; it cannot prove a WhatsApp message was sent or delivered.
-- WhatsApp image sharing depends on browser/device support. Where direct image sharing is unavailable, the user downloads the PNG and attaches it in WhatsApp.
-- Frontend photo upload requests use `no-cors`; the browser cannot confirm Drive save success. Verify the Drive folder or Apps Script Executions.
-- Keep Drive photo folders private and limit spreadsheet access to authorised administrators.
-- Publish a clear privacy notice, obtain consent for photos and contact details, define retention/deletion rules, and avoid collecting unnecessary personal data.
-- Public upload endpoints need additional production hardening (CAPTCHA, stronger rate limiting, abuse monitoring and data-retention controls) before large-scale promotion.
-- Test photo upload, crop save, metadata rows, download/share, referral tracking, review submission, admin approval and reward status after redeployment.
-
-## Useful links
-- [Public website](https://ojilztag.github.io/christmas/)
-- [GitHub repository](https://github.com/ojilztag/christmas)
-- [Apps Script](https://script.google.com/)
-- [GitHub Pages settings](https://github.com/ojilztag/christmas/settings/pages)
+## Deployment
+GitHub Pages serves the public `index.html` and logo asset. Commit changes to the default branch and allow GitHub Pages to publish. The Apps Script backend and its deployment version are managed separately.
