@@ -62,7 +62,7 @@ ctx.strokeStyle=t.gold;ctx.lineWidth=5;round(30,30,w-60,h-60,28);ctx.stroke();ct
 ctx.textAlign="center";ctx.fillStyle=t.gold;ctx.font="bold 24px Arial";ctx.fillText("✦ SEASON OF JOY · സന്തോഷത്തിന്റെ കാലം ✦",w/2,112);
 ctx.fillStyle=t.cream;ctx.font="800 88px Georgia";ctx.fillText("Merry",w/2,220);ctx.fillText("Christmas",w/2,310);
 ctx.fillStyle=t.gold;ctx.font="34px Georgia";ctx.fillText("ക്രിസ്മസ് ആശംസകൾ",w/2,365);
-let x=190,y=410,ww=700,hh=560;ctx.save();round(x,y,ww,hh,24);ctx.clip();
+let x=230,y=390,ww=620,hh=620;ctx.save();round(x,y,ww,hh,24);ctx.clip();
 if(photo){let zoom=Number($("zoom").value),cropY=Number($("cropY").value),base=Math.max(ww/photo.width,hh/photo.height)*zoom,sw=ww/base,sh=hh/base,sx=(photo.width-sw)/2,sy=(photo.height-sh)*cropY;ctx.drawImage(photo,sx,sy,sw,sh,x,y,ww,hh)}else{ctx.fillStyle="#164d32";ctx.fillRect(x,y,ww,hh);ctx.fillStyle=t.gold;ctx.font="120px Georgia";ctx.fillText("❄",w/2,y+250);ctx.font="26px Arial";ctx.fillText("ADD YOUR PHOTO · ഫോട്ടോ ചേർക്കുക",w/2,y+320)}ctx.restore();ctx.strokeStyle=t.gold;ctx.lineWidth=5;round(x,y,ww,hh,24);ctx.stroke();
 let to=$("to").value.trim();ctx.fillStyle=t.gold;ctx.font="bold 30px Arial";if(to)ctx.fillText(to,w/2,1030);
 let lines=wrap($("message").value.trim(),850,"27px Georgia");ctx.fillStyle=t.cream;ctx.font="27px Georgia";lines.slice(0,4).forEach((l,i)=>ctx.fillText(l,w/2,1085+i*42));
