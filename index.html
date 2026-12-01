@@ -205,9 +205,18 @@ function drawOrnateBorder(c,t){
 }
 function photoSpec(t){
  const specs={
- royal:{x:245,y:590,w:710,h:650,shape:'oval',r:40},snow:{x:105,y:710,w:490,h:490,shape:'circle'},bethlehem:{x:515,y:635,w:600,h:500,shape:'arch'},poinsettia:{x:145,y:660,w:910,h:570,shape:'rounded',r:48},nordic:{x:115,y:610,w:500,h:670,shape:'rect',r:12},candy:{x:285,y:690,w:810,h:580,shape:'scallop',rotate:-.025},kerala:{x:300,y:630,w:600,h:620,shape:'oval'},window:{x:125,y:625,w:480,h:680,shape:'arch'},rustic:{x:245,y:675,w:760,h:530,shape:'polaroid',rotate:-.035},starlight:{x:300,y:680,w:600,h:560,shape:'diamond'},nativity:{x:620,y:620,w:470,h:660,shape:'arch'},chapel:{x:235,y:640,w:730,h:570,shape:'oval'},evergreen:{x:135,y:620,w:500,h:660,shape:'hex'},wreath:{x:625,y:690,w:490,h:490,shape:'circle'},candlelight:{x:210,y:660,w:780,h:560,shape:'rounded',r:110},angelic:{x:105,y:630,w:460,h:640,shape:'oval'},holly:{x:365,y:690,w:820,h:560,shape:'scallop'},ornament:{x:120,y:720,w:470,h:470,shape:'circle'},village:{x:370,y:690,w:760,h:520,shape:'polaroid',rotate:.025},bells:{x:560,y:650,w:600,h:620,shape:'hex'}
+ royal:{x:300,y:590,w:600,h:570,shape:'oval'},snow:{x:310,y:610,w:580,h:580,shape:'circle'},
+ bethlehem:{x:300,y:570,w:600,h:650,shape:'arch'},poinsettia:{x:210,y:610,w:780,h:560,shape:'rounded',r:42},
+ nordic:{x:330,y:565,w:540,h:680,shape:'rect',r:18},candy:{x:220,y:620,w:760,h:560,shape:'scallop'},
+ kerala:{x:310,y:585,w:580,h:610,shape:'oval'},window:{x:330,y:565,w:540,h:680,shape:'arch'},
+ rustic:{x:210,y:620,w:780,h:560,shape:'rounded',r:28},starlight:{x:300,y:610,w:600,h:600,shape:'diamond'},
+ nativity:{x:330,y:565,w:540,h:680,shape:'arch'},chapel:{x:230,y:610,w:740,h:560,shape:'oval'},
+ evergreen:{x:330,y:565,w:540,h:680,shape:'hex'},wreath:{x:320,y:620,w:560,h:560,shape:'circle'},
+ candlelight:{x:210,y:620,w:780,h:560,shape:'rounded',r:54},angelic:{x:330,y:565,w:540,h:680,shape:'oval'},
+ holly:{x:220,y:620,w:760,h:560,shape:'scallop'},ornament:{x:320,y:620,w:560,h:560,shape:'circle'},
+ village:{x:220,y:620,w:760,h:560,shape:'rounded',r:34},bells:{x:300,y:590,w:600,h:620,shape:'hex'}
  };
- return specs[t.style]||{x:245,y:610,w:710,h:620,shape:'rounded',r:35};
+ return specs[t.style]||{x:250,y:600,w:700,h:580,shape:'rounded',r:34};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
@@ -216,24 +225,18 @@ function tracePhotoShape(c,p,expand=0){
  case 'arch':{const r=w/2;c.moveTo(x,y+h);c.lineTo(x,y+r);c.arc(x+w/2,y+r,r,Math.PI,0);c.lineTo(x+w,y+h);c.closePath();break}
  case 'diamond':c.moveTo(x+w/2,y);c.lineTo(x+w,y+h/2);c.lineTo(x+w/2,y+h);c.lineTo(x,y+h/2);c.closePath();break;
  case 'hex':c.moveTo(x+w*.25,y);c.lineTo(x+w*.75,y);c.lineTo(x+w,y+h*.5);c.lineTo(x+w*.75,y+h);c.lineTo(x+w*.25,y+h);c.lineTo(x,y+h*.5);c.closePath();break;
- case 'scallop':{const n=12,rx=w/2,ry=h/2,cx=x+rx,cy=y+ry;for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,rr=i%2?.94:1.04,px=cx+Math.cos(a)*rx*rr,py=cy+Math.sin(a)*ry*rr;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();break}
- case 'polaroid':c.rect(x,y,w,h);break;
- default:c.roundRect(x,y,w,h,Math.min(p.r||28,Math.min(w,h)/2));
+ case 'scallop':{const n=16,rx=w/2,ry=h/2,cx=x+rx,cy=y+ry;for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,rr=i%2?.975:1.015,px=cx+Math.cos(a)*rx*rr,py=cy+Math.sin(a)*ry*rr;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();break}
+ default:c.roundRect(x,y,w,h,Math.min(p.r||30,Math.min(w,h)/2));
  }
 }
 function drawPhotoFrame(t){
- const c=ctx,p=photoSpec(t),has=loaded&&photo.complete&&photo.naturalWidth,pad=p.shape==='polaroid'?25:22;
- c.save();if(p.rotate){const cx=p.x+p.w/2,cy=p.y+p.h/2;c.translate(cx,cy);c.rotate(p.rotate);c.translate(-cx,-cy)}c.shadowColor='#000000c9';c.shadowBlur=36;c.shadowOffsetY=17;c.fillStyle=t.panel;tracePhotoShape(c,p,pad);c.fill();c.restore();
- c.save();c.lineWidth=11;c.strokeStyle=t.accent;tracePhotoShape(c,p,pad);c.stroke();c.lineWidth=3;c.strokeStyle=t.accent2;tracePhotoShape(c,p,pad-9);c.stroke();c.restore();
+ const c=ctx,p=photoSpec(t),has=loaded&&photo.complete&&photo.naturalWidth;
+ c.save();c.shadowColor='#00000099';c.shadowBlur=26;c.shadowOffsetY=12;c.fillStyle=t.panel;tracePhotoShape(c,p,17);c.fill();c.restore();
+ c.save();c.lineJoin='round';c.lineWidth=9;c.strokeStyle=t.accent;tracePhotoShape(c,p,17);c.stroke();c.lineWidth=2;c.strokeStyle=t.accent2;tracePhotoShape(c,p,6);c.stroke();c.restore();
  c.save();tracePhotoShape(c,p);c.clip();
- if(has){const fitted=getPhotoCanvas(p.w,p.h);c.drawImage(fitted,p.x,p.y,p.w,p.h)}else{c.fillStyle=t.panel;c.fillRect(p.x,p.y,p.w,p.h);star(c,p.x+p.w/2,p.y+p.h/2-35,48,t.accent,4);c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';c.font='600 27px "Noto Sans Malayalam",sans-serif';c.fillText('നിങ്ങളുടെ ഫോട്ടോ',p.x+p.w/2,p.y+p.h/2+52)}
- c.restore();
- if(p.shape==='polaroid'){c.save();c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';c.font='600 23px "Noto Sans Malayalam",sans-serif';c.fillText('സ്നേഹത്തോടെ',p.x+p.w/2,p.y+p.h+42);c.restore()}
- c.save();c.lineWidth=3;c.strokeStyle=t.ink;c.globalAlpha=.8;tracePhotoShape(c,p,-4);c.stroke();c.restore();
- if(p.shape==='circle'||p.shape==='oval'){star(c,p.x+p.w*.18,p.y+p.h*.2,13,t.accent,4);star(c,p.x+p.w*.82,p.y+p.h*.8,13,t.accent2,4)}
- else if(p.shape==='diamond'){star(c,p.x+p.w/2,p.y-22,15,t.accent,4);star(c,p.x+p.w/2,p.y+p.h+22,15,t.accent,4)}
- else{star(c,p.x-8,p.y-8,12,t.accent2,4);star(c,p.x+p.w+8,p.y+p.h+8,12,t.accent2,4)}
- c.restore();return p;
+ if(has){const fitted=getPhotoCanvas(p.w,p.h);c.drawImage(fitted,p.x,p.y,p.w,p.h)}
+ else{c.fillStyle=t.panel;c.fillRect(p.x,p.y,p.w,p.h);star(c,p.x+p.w/2,p.y+p.h/2-24,38,t.accent,4);c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';c.font='600 25px "Noto Sans Malayalam",sans-serif';c.fillText('നിങ്ങളുടെ ഫോട്ടോ',p.x+p.w/2,p.y+p.h/2+42)}
+ c.restore();c.save();c.lineWidth=2;c.strokeStyle=t.ink;c.globalAlpha=.48;tracePhotoShape(c,p,-3);c.stroke();c.restore();return p;
 }
 function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,weight='500'){
  const words=String(text||'').trim().split(/\s+/).filter(Boolean);let size=startSize,lines=[];
@@ -242,8 +245,10 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
  c.font=weight+' '+minSize+'px "'+fontFamily+'",sans-serif';const result=build();return {lines:result.slice(0,maxLines),size:minSize};
 }
 function drawMessageBlock(c,t,message){
- const x=118,y=1320,w=964,h=285;c.save();c.fillStyle='#00000032';c.beginPath();c.roundRect(x,y,w,h,24);c.fill();c.strokeStyle=t.accent2;c.globalAlpha=.9;c.lineWidth=2.5;c.beginPath();c.roundRect(x+9,y+9,w-18,h-18,18);c.stroke();c.globalAlpha=1;star(c,600,1352,12,t.accent,4);
- const result=wrapTextToFit(c,message,w-100,5,'Noto Sans Malayalam',31,22,'600');c.font='600 '+result.size+'px "Noto Sans Malayalam",sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';const lh=Math.max(46,result.size*1.62),total=result.lines.length*lh,start=1465-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-100));c.restore();
+ const x=145,y=1300,w=910,h=290;c.save();c.fillStyle='#00000024';c.beginPath();c.roundRect(x,y,w,h,22);c.fill();
+ c.strokeStyle=t.accent2;c.globalAlpha=.82;c.lineWidth=2;c.beginPath();c.roundRect(x+7,y+7,w-14,h-14,17);c.stroke();c.globalAlpha=1;
+ const result=wrapTextToFit(c,message,w-100,4,'Noto Sans Malayalam',30,21,'600');c.font='600 '+result.size+'px "Noto Sans Malayalam",sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
+ const lh=Math.max(44,result.size*1.58),total=result.lines.length*lh,start=y+h/2-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-100));c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
  c.save();c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.moveTo(x,y-r-42);c.lineTo(x,y-r);c.stroke();c.fillStyle=color;c.fillRect(x-r*.22,y-r-8,r*.44,12);const g=c.createRadialGradient(x-r*.3,y-r*.3,2,x,y,r);g.addColorStop(0,shine||'#fff2c9');g.addColorStop(.3,color);g.addColorStop(1,'#171018');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.strokeStyle=color;c.lineWidth=2;c.stroke();c.restore();
@@ -307,19 +312,27 @@ function drawAngel(c,x,y,s,t){c.save();c.strokeStyle=t.accent;c.fillStyle=t.acce
 function drawHolly(c,x,y,s,t){c.save();c.fillStyle=t.accent2;c.strokeStyle=t.accent;c.lineWidth=2;for(let i=0;i<2;i++){c.save();c.translate(x+(i?1:-1)*s*.15,y);c.rotate((i?1:-1)*.55);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-s*.48,-s*.4,-s*.5,-s*.02);c.quadraticCurveTo(-s*.3,s*.4,0,0);c.fill();c.stroke();c.restore()}c.fillStyle='#b52d3b';for(let i=0;i<3;i++){c.beginPath();c.arc(x+(i-1)*s*.14,y+s*.12,s*.1,0,Math.PI*2);c.fill()}c.restore()}
 function drawSnowVillage(c,x,y,s,t){c.save();c.fillStyle=t.panel;c.strokeStyle=t.accent;c.lineWidth=3;for(let i=0;i<3;i++){const xx=x+(i-1)*s*.48,hh=s*(.42+(i%2)*.18);c.fillRect(xx-s*.18,y-hh*.25,s*.36,hh);c.beginPath();c.moveTo(xx-s*.23,y-hh*.25);c.lineTo(xx,y-hh*.65);c.lineTo(xx+s*.23,y-hh*.25);c.closePath();c.fill();c.stroke();c.fillStyle=t.ink;c.fillRect(xx-s*.18,y-hh*.28,s*.36,5);c.fillStyle=t.accent2;c.fillRect(xx-s*.05,y+hh*.15,s*.1,hh*.2);c.fillStyle=t.panel}star(c,x,y-s*.85,s*.14,t.accent,5);c.restore()}
 function drawBells(c,x,y,s,t){c.save();c.strokeStyle=t.accent;c.lineWidth=4;c.beginPath();c.moveTo(x-s*.35,y-s*.7);c.quadraticCurveTo(x,y-s*1.1,x+s*.35,y-s*.7);c.stroke();drawBell(c,x-s*.2,y,s*.36,t);drawBell(c,x+s*.2,y+s*.04,s*.36,t);c.fillStyle='#a52d3d';c.beginPath();c.arc(x,y-s*.57,s*.1,0,Math.PI*2);c.fill();c.restore()}
-function drawPremiumPosterFrame(c,t){c.save();c.lineJoin='round';c.strokeStyle=t.accent;c.lineWidth=10;c.beginPath();c.roundRect(23,23,1154,1754,36);c.stroke();c.strokeStyle=t.accent2;c.lineWidth=3;c.beginPath();c.roundRect(43,43,1114,1714,28);c.stroke();c.strokeStyle=t.accent;c.lineWidth=1.5;c.beginPath();c.roundRect(58,58,1084,1684,22);c.stroke();for(const [x,y,sx,sy] of [[72,72,1,1],[1128,72,-1,1],[72,1728,1,-1],[1128,1728,-1,-1]]){c.save();c.translate(x,y);c.scale(sx,sy);c.strokeStyle=t.accent;c.lineWidth=4;c.beginPath();c.moveTo(0,68);c.bezierCurveTo(0,18,18,0,68,0);c.bezierCurveTo(45,35,35,45,0,68);c.stroke();c.beginPath();c.arc(23,23,11,0,Math.PI*2);c.stroke();star(c,0,0,15,t.accent2,4);c.restore()}if(['nativity','chapel','evergreen','wreath','candlelight','angelic','holly','ornament','village','bells'].includes(t.style)){c.strokeStyle=t.accent2;c.lineWidth=2;c.beginPath();c.moveTo(600,65);c.lineTo(600,100);c.moveTo(600,1700);c.lineTo(600,1735);c.stroke();star(c,600,82,10,t.accent,4);star(c,600,1718,10,t.accent,4)}if(t.style==='wreath'||t.style==='holly'){drawHolly(c,145,145,54,t);drawHolly(c,1055,1655,54,t)}if(['angelic','village','snow'].includes(t.style)){for(let i=0;i<22;i++){const x=90+(i*173)%1020,y=110+(i*239)%1580;star(c,x,y,4+(i%3)*2,t.accent2,4)}}c.restore()}
+function drawPremiumPosterFrame(c,t){
+ c.save();c.lineJoin='round';c.strokeStyle=t.accent;c.lineWidth=8;c.beginPath();c.roundRect(27,27,1146,1746,34);c.stroke();
+ c.strokeStyle=t.accent2;c.lineWidth=2;c.beginPath();c.roundRect(45,45,1110,1710,26);c.stroke();
+ for(const [x,y,sx,sy] of [[70,70,1,1],[1130,70,-1,1],[70,1730,1,-1],[1130,1730,-1,-1]]){c.save();c.translate(x,y);c.scale(sx,sy);c.strokeStyle=t.accent;c.globalAlpha=.75;c.lineWidth=3;c.beginPath();c.moveTo(0,42);c.quadraticCurveTo(0,0,42,0);c.stroke();c.restore()}
+ c.restore();
+}
 function drawCard(){
  const c=ctx,w=1200,h=1800,t=activeTemplate;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
  const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,t.bg);bg.addColorStop(.48,t.bg2);bg.addColorStop(1,t.bg);c.fillStyle=bg;c.fillRect(0,0,w,h);drawPremiumPosterFrame(c,t);
  
  if(['snow','angelic','village'].includes(t.style)){for(let i=0;i<90;i++){const x=(i*137+33)%w,y=(i*211+41)%h;c.globalAlpha=.16;c.fillStyle=t.ink;c.beginPath();c.arc(x,y,2+i%4,0,Math.PI*2);c.fill()}c.globalAlpha=1}
  if(['poinsettia','candy','kerala','rustic','starlight','nativity','chapel','evergreen','wreath','candlelight','angelic','holly','ornament','village','bells'].includes(t.style)){c.save();c.globalAlpha=.25;c.strokeStyle=t.accent2;c.lineWidth=4;for(let i=0;i<10;i++){const x=i%2?1080:120,y=150+i*155;c.beginPath();c.arc(x,y,12+(i%3)*8,0,Math.PI*2);c.stroke()}c.restore()}
- c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 22px "DM Sans",Arial';c.fillText('A SEASON OF LOVE  ·  PEACE  ·  HOPE',600,112);
- c.save();c.textAlign='center';c.textBaseline='middle';c.shadowColor='#000b';c.shadowBlur=18;c.shadowOffsetY=5;const logoGrad=c.createLinearGradient(0,135,0,235);logoGrad.addColorStop(0,'#fff6d7');logoGrad.addColorStop(.32,'#edc66f');logoGrad.addColorStop(.68,'#a66c2c');logoGrad.addColorStop(1,'#f8e9b7');c.fillStyle=logoGrad;c.beginPath();c.arc(600,185,48,0,Math.PI*2);c.fill();c.strokeStyle='#fff0bb';c.lineWidth=3;c.beginPath();c.arc(600,185,39,0,Math.PI*2);c.stroke();c.shadowBlur=0;c.shadowOffsetY=0;c.fillStyle='#253322';c.font='800 47px Georgia,serif';c.fillText('OZ',600,190);c.shadowColor='#0009';c.shadowBlur=10;c.shadowOffsetY=4;c.fillStyle=logoGrad;c.font='800 69px "Playfair Display",Georgia,serif';c.fillText('OJILZTAG',600,270);c.font='800 31px "Playfair Display",Georgia,serif';c.fillText('.COM',875,273);c.shadowBlur=0;c.shadowOffsetY=0;c.fillStyle=t.accent;c.font='700 17px "DM Sans",Arial';c.fillText('DIGITAL  •  CREATIVE  •  PLATFORM',600,315);c.strokeStyle=t.accent2;c.lineWidth=2;c.beginPath();c.moveTo(345,338);c.lineTo(855,338);c.stroke();star(c,600,338,9,t.accent,4);c.restore();
- const ts=fitCanvasText(c,'Merry Christmas',1080,104,62,t.font);c.font='700 '+ts+'px "'+t.font+'",Georgia';c.fillStyle=t.ink;c.fillText('Merry Christmas',600,370);
- const ms=fitCanvasText(c,'ക്രിസ്മസ് ആശംസകൾ',1080,66,46,'Noto Sans Malayalam');c.font='700 '+ms+'px "Noto Sans Malayalam",sans-serif';c.fillStyle=t.accent;c.fillText('ക്രിസ്മസ് ആശംസകൾ',600,445);
- c.font='700 23px "DM Sans",Arial';c.fillStyle=t.ink;c.fillText(t.style==='kerala'?'സ്നേഹവും സമാധാനവും നിറയട്ടെ':'LOVE  ·  JOY  ·  TOGETHERNESS',600,495);
- if(['royal','bethlehem','window','starlight','nativity','chapel','angelic','ornament'].includes(t.style))star(c,600,520,34,t.accent,8);else if(['snow','angelic','village'].includes(t.style)){star(c,170,520,24,t.accent,6);star(c,1030,520,24,t.accent,6)}else{c.fillStyle=t.accent;c.font='700 30px Georgia';c.fillText(t.style==='rustic'?'❧  MERRY & BRIGHT  ❧':'✦   ✧   ✦',600,520)}
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 19px "DM Sans",Arial';c.fillText('A SEASON OF LOVE  ·  PEACE  ·  HOPE',600,95);
+ c.save();c.textAlign='center';c.textBaseline='middle';const logoGrad=c.createLinearGradient(0,125,0,220);logoGrad.addColorStop(0,'#fff6d7');logoGrad.addColorStop(.32,'#edc66f');logoGrad.addColorStop(.68,'#a66c2c');logoGrad.addColorStop(1,'#f8e9b7');
+ c.fillStyle=logoGrad;c.beginPath();c.arc(600,166,39,0,Math.PI*2);c.fill();c.strokeStyle='#fff0bb';c.lineWidth=2;c.beginPath();c.arc(600,166,32,0,Math.PI*2);c.stroke();
+ c.fillStyle='#253322';c.font='800 37px Georgia,serif';c.fillText('OZ',600,170);c.fillStyle=logoGrad;const brandSize=fitCanvasText(c,'OJILZTAG.COM',900,64,56,'Playfair Display');c.font='800 '+brandSize+'px "Playfair Display",Georgia,serif';c.fillText('OJILZTAG.COM',600,250);
+ c.fillStyle=t.accent;c.font='700 16px "DM Sans",Arial';c.fillText('DIGITAL  ·  CREATIVE  ·  PLATFORM',600,292);c.strokeStyle=t.accent2;c.globalAlpha=.8;c.lineWidth=1.5;c.beginPath();c.moveTo(390,316);c.lineTo(810,316);c.stroke();c.restore();
+ const ts=fitCanvasText(c,'Merry Christmas',1040,90,58,t.font);c.font='700 '+ts+'px "'+t.font+'",Georgia';c.fillStyle=t.ink;c.fillText('Merry Christmas',600,390);
+ const ms=fitCanvasText(c,'ക്രിസ്മസ് ആശംസകൾ',1040,62,43,'Noto Sans Malayalam');c.font='700 '+ms+'px "Noto Sans Malayalam",sans-serif';c.fillStyle=t.accent;c.fillText('ക്രിസ്മസ് ആശംസകൾ',600,465);
+ c.font='700 23px "DM Sans",Arial';c.fillStyle=t.ink;c.fillText(t.style==='kerala'?'സ്നേഹവും സമാധാനവും നിറയട്ടെ':'LOVE  ·  JOY  ·  TOGETHERNESS',600,515);
+ if(['royal','bethlehem','window','starlight','nativity','chapel','angelic','ornament'].includes(t.style))star(c,600,545,22,t.accent,8);else if(['snow','angelic','village'].includes(t.style)){star(c,170,545,18,t.accent,6);star(c,1030,545,18,t.accent,6)}else{c.fillStyle=t.accent;c.font='700 30px Georgia';c.fillText(t.style==='rustic'?'MERRY & BRIGHT':'✦   ✧   ✦',600,545)}
  drawTemplateArt(c,t);
  drawPhotoFrame(t);
  const message=$('message').value.trim()||'May love, peace and happiness fill your home this Christmas.';drawMessageBlock(c,t,message);
