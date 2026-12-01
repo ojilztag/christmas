@@ -9,7 +9,10 @@
 ## Public greeting experience
 - Responsive mobile-first English + Malayalam greeting creator.
 - Premium forest-green and warm-gold identity with high-contrast controls and Malayalam typography.
-- One coordinated greeting-card concept; clean portrait 3:4 canvas with OJILZTAG.COM identity.
+- Ten genuinely different greeting-card templates: Royal Nativity, Winter Snow, Bethlehem Night, Poinsettia Red, Nordic Evergreen, Candy Christmas, Kerala Festive, Cathedral Window, Rustic Christmas and Starlight Luxe. Each has its own palette, decorative treatment, photo frame, layout and typography.
+- Visitors can select any template from a visual 10-card chooser; the live preview updates immediately and the chosen template is recorded in design analytics.
+- Malayalam typefaces include Noto Sans Malayalam, Noto Serif Malayalam, Manjari, Gayathri and Anek Malayalam; the card applies a font pairing per template.
+- Portrait 3:4 canvas retains OJILZTAG.COM identity.
 - Photo upload opens the crop editor immediately; square crop, drag-to-position, zoom in/out and reset.
 - 50 ready-made English and Malayalam greeting messages, plus editable custom message.
 - Live preview, full-resolution PNG download, native image sharing where supported, direct WhatsApp chat opening, and copyable website link.
