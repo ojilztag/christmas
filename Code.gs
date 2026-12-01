@@ -14,7 +14,7 @@ const CFG = {
 };
 const SHEETS = {
   Events: ['Timestamp','Event ID','Event Type','Session ID','Card ID','Referral ID','Design','Channel','Page URL','User Agent'],
-  Cards: ['Created At','Card ID','Design','Recipient Name','Sender Name','Referral ID','Drive Folder ID','Original File ID','Square File ID','Greeting File ID','Save Status'],
+  Cards: ['Created At','Card ID','Design','Recipient Name','Sender Name','Referral ID','Drive Folder ID','Original File ID','Square File ID','Greeting File ID','Save Status','WhatsApp Number','Original Filename','Crop Scale','Crop Offset X','Crop Offset Y'],
   Shares: ['Timestamp','Event ID','Card ID','Referral ID','Design','Channel','Status'],
   Referrals: ['Timestamp','Event ID','Referral ID','Session ID','Landing URL'],
   DesignStats: ['Design','Selection Count','Last Selected At'],
@@ -55,11 +55,11 @@ function saveCard_(data) {
     const original=saveBase64_(folder,data.originalBase64,data.originalType || 'image/jpeg',cardId+'_ORIGINAL'+extensionFor_(data.originalType));
     const square=saveBase64_(folder,data.squareBase64,'image/jpeg',cardId+'_SQUARE.jpg');
     const greeting=saveBase64_(folder,data.greetingBase64,'image/png',cardId+'_GREETING.png');
-    const record={cardId:cardId,createdAt:new Date().toISOString(),design:String(data.design||''),referralId:cleanName_(data.ref||''),originalFileId:original.getId(),squareFileId:square.getId(),greetingFileId:greeting.getId()};
+    const record={cardId:cardId,createdAt:new Date().toISOString(),design:String(data.design||''),recipientName:String(data.to||''),senderName:String(data.from||''),whatsAppNumber:String(data.recipientPhone||''),originalFilename:String(data.originalName||''),crop:{scale:Number(data.cropScale||1),offsetX:Number(data.cropOffsetX||0),offsetY:Number(data.cropOffsetY||0)},referralId:cleanName_(data.ref||''),originalFileId:original.getId(),squareFileId:square.getId(),greetingFileId:greeting.getId()};
     folder.createFile(cardId+'_RECORD.json',JSON.stringify(record,null,2),MimeType.PLAIN_TEXT);
     incrementDailyCount_();
     const sh=getSheet_('Cards');
-    sh.appendRow([new Date(),cardId,record.design,String(data.to||''),String(data.from||''),record.referralId,folder.getId(),original.getId(),square.getId(),greeting.getId(),'SAVED']);
+    const headers=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0];const values={'Created At':new Date(),'Card ID':cardId,'Design':record.design,'Recipient Name':record.recipientName,'Sender Name':record.senderName,'Referral ID':record.referralId,'Drive Folder ID':folder.getId(),'Original File ID':original.getId(),'Square File ID':square.getId(),'Greeting File ID':greeting.getId(),'Save Status':'SAVED','WhatsApp Number':record.whatsAppNumber,'Original Filename':record.originalFilename,'Crop Scale':record.crop.scale,'Crop Offset X':record.crop.offsetX,'Crop Offset Y':record.crop.offsetY};sh.appendRow(headers.map(h=>values[h]!==undefined?values[h]:''));
     recordEvent_({eventType:'photo_saved',sessionId:cardId,cardId:cardId,referralId:record.referralId,design:record.design,channel:'drive'});
     return json_({ok:true,cardId:cardId});
   } finally { lock.releaseLock(); }
@@ -116,7 +116,7 @@ function getSheet_(name) {
 }
 function recordEvent_(d) {
   const type=String(d.eventType||'').slice(0,50);
-  const allowed=['page_view','card_preview','download','share_started','whatsapp_opened','referral_visit','design_selected','photo_saved'];
+  const allowed=['page_view','card_preview','download','share_started','whatsapp_opened','referral_visit','design_selected','photo_selected','crop_applied','crop_cancelled','crop_adjusted','crop_reset','photo_saved'];
   if(allowed.indexOf(type)<0) throw new Error('Unsupported event type');
   const eventId=Utilities.getUuid();
   const session=cleanName_(d.sessionId||'anonymous'),card=cleanName_(d.cardId||''),ref=cleanName_(d.referralId||''),design=String(d.design||'').slice(0,80),channel=String(d.channel||'').slice(0,40);
