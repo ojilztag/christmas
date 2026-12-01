@@ -77,34 +77,38 @@ function drawCard(){
  const w=canvas.width,h=canvas.height,t=designs[selectedDesign],to=$('to').value.trim(),from=$('from').value.trim(),msg=$('message').value.trim();
  const ink=t.light?'#392719':'#fff8e9',soft=t.light?'#604a34':'#f8edcf';
  const rr=(x,y,ww,hh,r,fill,stroke,line=2)=>{ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}};
- const line=(x1,y1,x2,y2,color,width=2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()};
- let g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,t.a);g.addColorStop(.55,t.b);g.addColorStop(1,t.accent);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
- for(let i=0;i<145;i++){let x=(i*137+31)%w,y=(i*211+43)%h;ctx.fillStyle=t.gold;ctx.globalAlpha=.10+(i%4)*.045;ctx.beginPath();ctx.arc(x,y,1.2+i%3,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
- rr(24,24,w-48,h-48,34,null,t.gold,5);rr(43,43,w-86,h-86,27,null,'#ffffff66',2);
- // festive corner ornaments
- [[86,88,1],[914,88,-1],[86,1160,1],[914,1160,-1]].forEach(([x,y,d])=>{ctx.save();ctx.translate(x,y);ctx.scale(d,1);ctx.strokeStyle=t.gold;ctx.globalAlpha=.85;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,24,Math.PI*.15,Math.PI*.85);ctx.stroke();ctx.beginPath();ctx.arc(0,0,12,Math.PI*1.15,Math.PI*1.85);ctx.stroke();ctx.restore()});ctx.globalAlpha=1;
- ctx.textAlign='center';ctx.fillStyle=t.gold;ctx.font='bold 23px Arial';ctx.fillText('✦  SEASON OF LOVE & JOY  ✦',w/2,105);
- ctx.fillStyle=ink;ctx.font='800 72px Georgia';ctx.fillText('Merry Christmas',w/2,198);
- ctx.fillStyle=t.gold;ctx.font='bold 33px "Noto Sans Malayalam", sans-serif';ctx.fillText('ക്രിസ്മസ് ആശംസകൾ',w/2,254);
- line(270,282,730,282,t.gold,2);
- ctx.fillStyle=soft;ctx.font='23px Georgia';ctx.fillText('May love, peace & kindness shine in every home',w/2,320);
- // photo window with double frame and soft shadow
- const x=205,y=350,sz=590;
- ctx.save();ctx.shadowColor='#0009';ctx.shadowBlur=28;ctx.shadowOffsetY=12;rr(x,y,sz,sz,28,t.light?'#fff9ed':'#06150f',t.gold,7);ctx.restore();
- if(loaded){let sq=getSquareCanvas(1000);ctx.save();ctx.beginPath();ctx.roundRect(x+12,y+12,sz-24,sz-24,21);ctx.clip();ctx.drawImage(sq,x+12,y+12,sz-24,sz-24);ctx.restore()}
- else{ctx.save();ctx.fillStyle=t.a;ctx.beginPath();ctx.roundRect(x+12,y+12,sz-24,sz-24,21);ctx.fill();ctx.fillStyle=t.gold;ctx.font='150px Georgia';ctx.fillText('✧',w/2,y+285);ctx.font='bold 25px Arial';ctx.fillText('YOUR PHOTO GOES HERE',w/2,y+365);ctx.font='20px "Noto Sans Malayalam",sans-serif';ctx.fillText('നിങ്ങളുടെ മനോഹരമായ ചിത്രം ചേർക്കൂ',w/2,y+410);ctx.restore()}
- // personal greeting panel
- let base=970;
- if(to){ctx.fillStyle=t.gold;ctx.font='bold 27px "Noto Sans Malayalam", Arial';ctx.fillText('സ്നേഹത്തോടെ, '+to,w/2,base);base+=43}
- ctx.fillStyle=ink;ctx.font='bold 30px Georgia';ctx.fillText('Wishing You a Blessed Christmas',w/2,base);base+=45;
- ctx.fillStyle=soft;ctx.font='25px "Noto Sans Malayalam", Georgia';
- const maxWidth=820,words=msg.split(/\s+/),lines=[];let lineText='';
- for(const word of words){const test=lineText?lineText+' '+word:word;if(ctx.measureText(test).width>maxWidth&&lineText){lines.push(lineText);lineText=word}else lineText=test}if(lineText)lines.push(lineText);
- const shown=lines.slice(0,3);shown.forEach((v,i)=>ctx.fillText(v,w/2,base+i*38));
- let footerY=Math.min(1168,base+shown.length*38+28);
- line(310,footerY-27,690,footerY-27,t.gold,1.5);
- ctx.fillStyle=t.gold;ctx.font='bold 27px "Noto Sans Malayalam", Arial';if(from)ctx.fillText('സ്നേഹത്തോടെ · '+from,w/2,footerY+10);else ctx.fillText('With love & prayers',w/2,footerY+10);
- ctx.fillStyle=soft;ctx.font='17px Arial';ctx.fillText('PEACE  ✦  LOVE  ✦  HOPE',w/2,1210);
+ const rule=(x1,y1,x2,y2,color,width=2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()};
+ const text=(value,y,font,color=t.gold)=>{ctx.textAlign='center';ctx.fillStyle=color;ctx.font=font;ctx.fillText(value,w/2,y)};
+ let g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,t.a);g.addColorStop(.48,t.b);g.addColorStop(1,t.accent);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ // soft festive starlight
+ for(let i=0;i<190;i++){let x=(i*137+31)%w,y=(i*211+43)%h;ctx.fillStyle=i%5===0?'#fff':t.gold;ctx.globalAlpha=.08+(i%4)*.035;ctx.beginPath();ctx.arc(x,y,1.2+i%3,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ rr(20,20,w-40,h-40,38,null,t.gold,7);rr(40,40,w-80,h-80,30,null,'#ffffff88',2);rr(55,55,w-110,h-110,24,null,t.gold,1);
+ // elegant Christmas garland across top
+ ctx.strokeStyle=t.gold;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(100,92);ctx.quadraticCurveTo(500,190,900,92);ctx.stroke();
+ for(let i=0;i<13;i++){let x=130+i*62,y=100+Math.sin(i/12*Math.PI)*72;ctx.fillStyle=i%2?'#c51c3e':'#f5d88e';ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.strokeStyle=t.gold;ctx.lineWidth=2;ctx.stroke()}
+ text('✦  CHRISTMAS 2026  ✦',150,'bold 25px Arial');
+ text('Merry Christmas',238,'800 78px Georgia',ink);
+ text('ക്രിസ്മസ് ആശംസകൾ',294,'bold 37px "Noto Sans Malayalam", sans-serif',t.gold);
+ rule(240,322,760,322,t.gold,2);
+ text('A SEASON OF LOVE · PEACE · HOPE',355,'bold 21px Arial',soft);
+ // framed personal photograph
+ const x=190,y=390,sz=620;
+ ctx.save();ctx.shadowColor='#000b';ctx.shadowBlur=30;ctx.shadowOffsetY=14;rr(x,y,sz,sz,30,t.light?'#fff9ed':'#06150f',t.gold,9);ctx.restore();
+ if(loaded){let sq=getSquareCanvas(1100);ctx.save();ctx.beginPath();ctx.roundRect(x+13,y+13,sz-26,sz-26,22);ctx.clip();ctx.drawImage(sq,x+13,y+13,sz-26,sz-26);ctx.restore()}
+ else{ctx.save();rr(x+13,y+13,sz-26,sz-26,22,t.a,null);text('✧',y+300,'170px Georgia',t.gold);ctx.textAlign='center';ctx.fillStyle=t.gold;ctx.font='bold 25px Arial';ctx.fillText('ADD YOUR FAVOURITE PHOTO',w/2,y+385);ctx.font='22px "Noto Sans Malayalam",sans-serif';ctx.fillText('നിങ്ങളുടെ പ്രിയപ്പെട്ട ചിത്രം ചേർക്കൂ',w/2,y+430);ctx.restore()}
+ rr(x,y,sz,sz,30,null,t.gold,8);
+ // recipient name gets a dedicated prominent nameplate
+ let nameY=1055;
+ if(to){rr(170,1030,660,64,18,'#00000024',t.gold,2);ctx.textAlign='center';ctx.fillStyle=t.gold;ctx.font='bold 19px Arial';ctx.fillText('A SPECIAL GREETING FOR',w/2,1054);ctx.fillStyle=ink;ctx.font='bold 31px "Noto Sans Malayalam", Georgia';ctx.fillText(to,w/2,1082);nameY=1130}
+ const maxWidth=830,words=msg.split(/\s+/),lines=[];let current='';
+ ctx.font='bold 23px "Noto Sans Malayalam", Georgia';
+ for(const word of words){const test=current?current+' '+word:word;if(ctx.measureText(test).width>maxWidth&&current){lines.push(current);current=word}else current=test}if(current)lines.push(current);
+ const maxLines=to?2:3,shown=lines.slice(0,maxLines);
+ shown.forEach((v,i)=>{ctx.textAlign='center';ctx.fillStyle=soft;ctx.font='bold 23px "Noto Sans Malayalam", Georgia';ctx.fillText(v,w/2,nameY+i*31)});
+ let fromY=to?1210:1190;
+ if(from){ctx.textAlign='center';ctx.fillStyle=t.gold;ctx.font='bold 25px "Noto Sans Malayalam", Georgia';ctx.fillText('WITH LOVE FROM',w/2,fromY-25);ctx.fillStyle=ink;ctx.font='bold 30px "Noto Sans Malayalam", Georgia';ctx.fillText(from,w/2,fromY+12)}
+ else{text('WITH LOVE & WARM WISHES',fromY,'bold 22px Arial',t.gold)}
+ text('✦  JOY  ·  KINDNESS  ·  TOGETHERNESS  ✦',1240,'bold 16px Arial',soft);
 }
 const greetingMessages=[
 {cat:'universal',label:'Love & Peace',text:'May your home be filled with love, peace, kindness and happiness. Wishing you a beautiful Christmas!'},
