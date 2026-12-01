@@ -9,7 +9,7 @@
 <title>Christmas Greetings 2026 | OJILZTAG.COM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Noto+Serif+Malayalam:wght@400;500;600;700&family=Manjari:wght@400;700&family=Gayathri:wght@400;700&family=Anek+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
 <style>
 :root{--forest:#071d16;--forest2:#0d3425;--forest3:#164832;--gold:#e9c879;--gold2:#f5e6bb;--cream:#fff9ed;--muted:#c1d0c5;--line:#315b45;--white:#fff}
@@ -23,7 +23,18 @@ button,input,select,textarea{font:inherit}button{touch-action:manipulation}
 .shell{width:min(1040px,94%);margin:8px auto 36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
 .section{min-width:0;padding:24px 25px;border:1px solid #d9bd793d;border-radius:20px;background:linear-gradient(155deg,#ffffff0c,#ffffff05);box-shadow:0 18px 48px #0002;backdrop-filter:blur(10px);animation:rise .65s ease both}
 .section-title{display:flex;align-items:center;gap:11px;margin:0 0 8px;font:700 21px "Playfair Display",Georgia,serif;color:var(--gold2)}.step{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#f7e7b7,#c99c48);color:#172519;font:800 13px "DM Sans",sans-serif}
-.sub{margin:0 0 22px;color:var(--muted);font-size:12px;line-height:1.8}.field{margin:19px 0}.field label{display:block;margin-bottom:8px;color:#f5e5bd;font-weight:700;font-size:13px;line-height:1.65}
+.sub{margin:0 0 22px;color:var(--muted);font-size:12px;line-height:1.8}.field{margin:19px 0}
+.template-field{margin:18px 0 22px}.template-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.template-choice{position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:9px;border:1px solid #66816e88;border-radius:12px;background:#071d16;color:#fff9ed;cursor:pointer;min-width:0;transition:border-color .18s,transform .18s,box-shadow .18s}
+.template-choice:active{transform:scale(.985)}.template-choice[aria-pressed="true"]{border:2px solid var(--gold);padding:8px;box-shadow:0 0 0 3px #e9c87920;background:#123725}
+.template-thumb{width:55px;height:72px;flex:none;border-radius:6px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff55}
+.template-thumb:before{content:"";position:absolute;inset:7px;border:1px solid var(--thumb-accent);opacity:.8}
+.template-thumb:after{content:"✦";position:absolute;top:6px;right:7px;color:var(--thumb-accent);font-size:10px}
+.template-thumb span{z-index:1;width:27px;height:30px;border:2px solid var(--thumb-accent);border-radius:45% 45% 8px 8px;background:#ffffff20}
+.template-name{font-size:12px;font-weight:800;line-height:1.35;display:block}.template-meta{display:block;margin-top:4px;color:#bdcec2;font-size:10px;line-height:1.35}
+.template-check{position:absolute;right:8px;top:7px;color:var(--gold);font-size:12px;opacity:0}.template-choice[aria-pressed="true"] .template-check{opacity:1}
+@media(max-width:420px){.template-grid{gap:8px}.template-choice{gap:7px;padding:7px}.template-thumb{width:47px;height:64px}.template-name{font-size:11px}.template-meta{font-size:9px}}
+.field label{display:block;margin-bottom:8px;color:#f5e5bd;font-weight:700;font-size:13px;line-height:1.65}
 .input,select,textarea{width:100%;border:1px solid #76927e88;border-radius:10px;padding:13px 14px;background:#071d16;color:#fff9ed;outline:none;font-size:14px;min-height:48px;transition:border-color .18s,box-shadow .18s}
 .input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e9c87920}select option{background:#0d3425;color:white}textarea{min-height:110px;resize:vertical;line-height:1.8}
 input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color:#f4e8ca}
@@ -55,6 +66,12 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
  <section class="section">
   <h2 class="section-title"><span class="step">01</span> Create Your Greeting</h2>
   <p class="sub">A few simple steps to create your own personalised Christmas card.</p>
+  <div class="template-field">
+   <label style="display:block;margin-bottom:9px;color:#f5e5bd;font-weight:700;font-size:13px">Choose Your Card Design · ഇഷ്ടമുള്ള ഡിസൈൻ തിരഞ്ഞെടുക്കുക</label>
+   <p class="help" style="margin:0 0 12px">10 unique layouts, colour palettes and typography styles. Tap any design to preview it instantly.</p>
+   <div class="template-grid" id="templateGrid" aria-label="Choose one of ten Christmas card templates"></div>
+   <div class="status" id="templateStatus" aria-live="polite">Template 01 · Royal Nativity selected</div>
+  </div>
   <div class="field">
    <label for="photoInput">Your Photo · നിങ്ങളുടെ ഫോട്ടോ</label>
    <input class="input" id="photoInput" type="file" accept="image/jpeg,image/png,image/webp">
@@ -78,7 +95,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
   <div class="upload-note"><span>🔒</span><span><b>Your photo privacy matters.</b> Original and adjusted photos are sent to the site's private Google Drive storage for authorised administration only. The final greeting card is created on your device.</span></div>
  </section>
  <section class="section preview-section">
-  <div class="preview-head"><h2>Your Christmas Card</h2><p>Live preview · Your changes appear here instantly</p></div>
+  <div class="preview-head"><h2>Your Selected Christmas Card</h2><p id="previewTemplateName">01 · Royal Nativity</p><p>Your changes appear here instantly</p></div>
   <div class="card-wrap"><canvas id="card" width="1200" height="1600"></canvas></div>
   <div style="text-align:center"><span class="card-tag">✦ PREMIUM PORTRAIT GREETING · 3:4 ✦</span></div>
   <div class="actions">
@@ -109,7 +126,20 @@ const DRIVE_WEB_APP_URL='https://script.google.com/macros/s/AKfycbwRvL8E3fDHj1xJ
 const sessionTrackId='VISIT-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
 let currentId='XMAS-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
 let originalFile=null,photo=new Image(),loaded=false,cropper=null,cropObjectUrl=null,brandLogoImage=new Image(),driveSavePromise=null;
-const design={name:'FOREST GOLD',a:'#0b3b29',b:'#061c14',gold:'#e8c879'};
+const templates=[
+{id:'royal',name:'Royal Nativity',mood:'Midnight blue · Antique gold',bg:'#101d43',bg2:'#070e26',panel:'#1a2b55',ink:'#fff5dc',accent:'#e8c46c',accent2:'#b88745',style:'royal',font:'Playfair Display',ml:'Noto Serif Malayalam'},
+{id:'snow',name:'Winter Snow',mood:'Ice blue · Silver white',bg:'#e8f4fa',bg2:'#b8d8e8',panel:'#f8fcff',ink:'#173b57',accent:'#6eabc9',accent2:'#c0d9e8',style:'snow',font:'Playfair Display',ml:'Gayathri'},
+{id:'bethlehem',name:'Bethlehem Night',mood:'Deep violet · Starlight',bg:'#21153d',bg2:'#0e102b',panel:'#30204d',ink:'#fff1d1',accent:'#f0c878',accent2:'#bd8be0',style:'bethlehem',font:'Playfair Display',ml:'Noto Serif Malayalam'},
+{id:'poinsettia',name:'Poinsettia Red',mood:'Burgundy · Warm ivory',bg:'#651e2b',bg2:'#310f1c',panel:'#7a2935',ink:'#fff3df',accent:'#edc78b',accent2:'#d77c79',style:'poinsettia',font:'Playfair Display',ml:'Manjari'},
+{id:'nordic',name:'Nordic Evergreen',mood:'Ivory · Pine green',bg:'#f4f0e4',bg2:'#ded8c7',panel:'#e8e2d3',ink:'#173b2c',accent:'#315f49',accent2:'#b58c4b',style:'nordic',font:'DM Sans',ml:'Anek Malayalam'},
+{id:'candy',name:'Candy Christmas',mood:'Festive red · Snow cream',bg:'#bd2636',bg2:'#79182b',panel:'#fff4e7',ink:'#64202a',accent:'#f4d8ad',accent2:'#2f7852',style:'candy',font:'Playfair Display',ml:'Manjari'},
+{id:'kerala',name:'Kerala Festive',mood:'Teal · Turmeric · Coral',bg:'#075b5b',bg2:'#063c43',panel:'#0d7770',ink:'#fff5df',accent:'#f1c45f',accent2:'#ef9478',style:'kerala',font:'DM Sans',ml:'Noto Sans Malayalam'},
+{id:'window',name:'Cathedral Window',mood:'Royal blue · Stained glass',bg:'#172d68',bg2:'#0b153c',panel:'#233d7a',ink:'#fff4d7',accent:'#f2cb6b',accent2:'#73c3b1',style:'window',font:'Playfair Display',ml:'Noto Serif Malayalam'},
+{id:'rustic',name:'Rustic Christmas',mood:'Kraft · Forest · Copper',bg:'#8a6345',bg2:'#3f3027',panel:'#a77b55',ink:'#fff0d9',accent:'#f1d3a2',accent2:'#66856a',style:'rustic',font:'DM Sans',ml:'Manjari'},
+{id:'starlight',name:'Starlight Luxe',mood:'Charcoal · Rose gold',bg:'#202027',bg2:'#09090f',panel:'#303039',ink:'#fff0e9',accent:'#e8a98f',accent2:'#c9b5a7',style:'starlight',font:'Playfair Display',ml:'Gayathri'}
+];
+let activeTemplate=templates[0];
+const design={name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,gold:activeTemplate.accent};
 brandLogoImage.onload=drawCard;brandLogoImage.src='./ojilztag-christmas-logo.png';
 function setStatus(id,msg){$(id).textContent=msg}
 function trackEvent(eventType,extra={}){try{const body={action:'track',eventType,sessionId:sessionTrackId,cardId:currentId,design:design.name,channel:extra.channel||'',pageUrl:location.pathname,userAgent:navigator.userAgent};fetch(DRIVE_WEB_APP_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).catch(()=>{})}catch(e){}}
@@ -128,22 +158,71 @@ $('zoomOut').onclick=()=>{if(cropper){cropper.zoom(-.1);trackEvent('crop_adjuste
 $('resetCrop').onclick=()=>{if(cropper){cropper.reset();trackEvent('crop_reset')}};
 window.addEventListener('resize',()=>{if(cropper)cropper.resize()});
 function getSquareCanvas(size=1000){const out=document.createElement('canvas');out.width=size;out.height=size;const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,size,size);if(loaded&&photo.complete&&photo.naturalWidth)c.drawImage(photo,0,0,size,size);return out}
+function rounded(c,x,y,w,h,r,fill,stroke,line=1){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=line;c.strokeStyle=stroke;c.stroke()}}
+function star(c,x,y,r,color,points=4){c.save();c.translate(x,y);c.beginPath();for(let i=0;i<points*2;i++){const a=-Math.PI/2+i*Math.PI/points,rr=i%2?r:r*.18;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.closePath();c.fillStyle=color;c.fill();c.restore()}
+function drawWrapped(c,text,x,y,maxWidth,lineHeight,maxLines,font,color){c.save();c.font=font;c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';const words=String(text||'').trim().split(/\s+/),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(c.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);const shown=lines.slice(0,maxLines),start=y-(shown.length-1)*lineHeight/2;shown.forEach((v,i)=>c.fillText(v,x,start+i*lineHeight));c.restore();return shown.length}
+function drawPhotoFrame(t){
+ const c=ctx,has=loaded&&photo.complete&&photo.naturalWidth;let x=180,y=555,w=840,h=720,r=20;
+ if(t.style==='snow'){x=210;y=500;w=780;h=720;r=390}
+ if(t.style==='bethlehem'){x=240;y=550;w=720;h=650;r=360}
+ if(t.style==='poinsettia'){x=180;y=570;w=840;h=690;r=26}
+ if(t.style==='nordic'){x=210;y=540;w=780;h=710;r=12}
+ if(t.style==='candy'){x=195;y=560;w=810;h=680;r=32}
+ if(t.style==='kerala'){x=180;y=550;w=840;h=700;r=20}
+ if(t.style==='window'){x=250;y=525;w=700;h=760;r=350}
+ if(t.style==='rustic'){x=190;y=560;w=820;h=680;r=5}
+ if(t.style==='starlight'){x=220;y=535;w=760;h=720;r=18}
+ c.save();
+ if(t.style==='snow'||t.style==='bethlehem'||t.style==='window'){c.beginPath();if(t.style==='window'){c.roundRect(x,y,w,h,r)}else c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);c.clip()}
+ else{c.beginPath();c.roundRect(x,y,w,h,r);c.clip()}
+ if(has){const sq=getSquareCanvas(1200);c.drawImage(sq,x,y,w,h)}
+ else{c.fillStyle=t.panel;c.fillRect(x,y,w,h);star(c,x+w/2,y+h/2-35,48,t.accent,4);c.font='600 29px "'+t.ml+'",sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.fillText('നിങ്ങളുടെ ഫോട്ടോ ഇവിടെ ചേർക്കൂ',x+w/2,y+h/2+90)}
+ c.restore();
+ c.save();c.lineWidth=t.style==='nordic'?7:12;c.strokeStyle=t.accent;c.beginPath();if(t.style==='snow'||t.style==='bethlehem'||t.style==='window') {if(t.style==='window')c.roundRect(x,y,w,h,r);else c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2)}else c.roundRect(x,y,w,h,r);c.stroke();c.restore();
+ return {x,y,w,h};
+}
 function drawCard(){
- const w=1200,h=1600;ctx.setTransform(1,0,0,1,0,0);
- const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#0b3b29');bg.addColorStop(.56,'#08291d');bg.addColorStop(1,'#04170f');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
- for(let i=0;i<130;i++){const x=(i*173+37)%w,y=(i*239+61)%h;ctx.globalAlpha=.1+(i%4)*.025;ctx.fillStyle=i%3===0?'#fff4d4':'#e8c879';ctx.beginPath();ctx.arc(x,y,1.5+i%3,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
- ctx.textAlign='center';ctx.fillStyle='#e8c879';ctx.font='700 24px "DM Sans",Arial';ctx.fillText('A SEASON OF LOVE · PEACE · HOPE',w/2,92);
- if(brandLogoImage.complete&&brandLogoImage.naturalWidth){const maxW=420,maxH=100,r=Math.min(maxW/brandLogoImage.naturalWidth,maxH/brandLogoImage.naturalHeight);ctx.drawImage(brandLogoImage,(w-brandLogoImage.naturalWidth*r)/2,128,brandLogoImage.naturalWidth*r,brandLogoImage.naturalHeight*r)}
- ctx.fillStyle='#fff8e9';ctx.font='700 90px "Playfair Display",Georgia';ctx.fillText('Merry Christmas',w/2,350);
- ctx.fillStyle='#f0d995';ctx.font='600 52px "Noto Sans Malayalam",sans-serif';ctx.fillText('ക്രിസ്മസ് ആശംസകൾ',w/2,430);
- ctx.fillStyle='#f6e8c3';ctx.font='600 21px "DM Sans",Arial';ctx.fillText('MAY YOUR HOME BE FILLED WITH LOVE & LIGHT',w/2,480);
- const x=180,y=535,sz=840;
- if(loaded&&photo.complete&&photo.naturalWidth){const sq=getSquareCanvas(1200);ctx.save();ctx.beginPath();ctx.roundRect(x,y,sz,sz,12);ctx.clip();ctx.drawImage(sq,x,y,sz,sz);ctx.restore()}
- else{ctx.fillStyle='#103b2b';ctx.beginPath();ctx.roundRect(x,y,sz,sz,12);ctx.fill();ctx.fillStyle='#e8c879';ctx.font='120px Georgia';ctx.fillText('✧',w/2,y+355);ctx.font='600 31px "Noto Sans Malayalam",sans-serif';ctx.fillText('നിങ്ങളുടെ ഫോട്ടോ ഇവിടെ ചേർക്കൂ',w/2,y+465)}
- const msg=$('message').value.trim()||'May love and peace fill every heart this Christmas.';
- ctx.fillStyle='#fff1ce';ctx.font='500 29px "Noto Sans Malayalam",sans-serif';const words=msg.split(/\s+/),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>1040&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);
- lines.slice(0,4).forEach((v,i)=>ctx.fillText(v,w/2,1450+i*40));
- ctx.fillStyle='#e8c879';ctx.font='700 22px "DM Sans",Arial';ctx.fillText('MERRY CHRISTMAS & HAPPY NEW YEAR',w/2,1580);
+ const c=ctx,w=1200,h=1600,t=activeTemplate;
+ c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
+ const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,t.bg);bg.addColorStop(1,t.bg2);c.fillStyle=bg;c.fillRect(0,0,w,h);
+ // Template-specific background artwork
+ if(t.style==='snow'){for(let i=0;i<95;i++){const x=(i*137+33)%w,y=(i*211+41)%h;c.fillStyle='#ffffff';c.globalAlpha=.22+(i%4)*.12;c.beginPath();c.arc(x,y,2+i%4,0,Math.PI*2);c.fill()}c.globalAlpha=1}
+ if(t.style==='royal'||t.style==='bethlehem'||t.style==='starlight'){for(let i=0;i<46;i++){const x=(i*191+73)%w,y=(i*277+55)%h;star(c,x,y,3+i%4,t.accent,4)}}
+ if(t.style==='poinsettia'){for(let i=0;i<6;i++){const x=i%2?1050:150,y=150+Math.floor(i/2)*620;c.save();c.translate(x,y);for(let j=0;j<6;j++){c.rotate(Math.PI/3);c.fillStyle=i%2?'#e9b4a0':'#d99b85';c.globalAlpha=.7;c.beginPath();c.ellipse(0,-26,13,35,0,0,Math.PI*2);c.fill()}c.globalAlpha=1;c.restore()}}
+ if(t.style==='nordic'||t.style==='rustic'){c.strokeStyle=t.accent;c.lineWidth=4;c.globalAlpha=.6;c.beginPath();c.moveTo(85,75);c.lineTo(85,1525);c.moveTo(1115,75);c.lineTo(1115,1525);c.stroke();c.globalAlpha=1}
+ if(t.style==='candy'){c.save();c.strokeStyle='#fff4e7';c.lineWidth=16;c.globalAlpha=.7;for(let y=0;y<h;y+=130){c.beginPath();c.moveTo(0,y);c.lineTo(1200,y+80);c.stroke()}c.restore()}
+ if(t.style==='kerala'){c.strokeStyle=t.accent;c.lineWidth=8;c.globalAlpha=.65;for(let y=95;y<1600;y+=65){c.beginPath();c.moveTo(45,y);c.lineTo(1155,y);c.stroke()}c.globalAlpha=1}
+ if(t.style==='window'){c.save();c.strokeStyle=t.accent;c.lineWidth=9;c.strokeRect(55,55,1090,1490);c.beginPath();c.moveTo(600,55);c.lineTo(600,1545);c.moveTo(55,800);c.lineTo(1145,800);c.stroke();c.restore()}
+ if(t.style==='rustic'){c.save();c.strokeStyle=t.accent;c.setLineDash([15,12]);c.lineWidth=5;c.strokeRect(65,65,1070,1470);c.restore()}
+ if(t.style==='starlight'){const g=c.createRadialGradient(600,550,20,600,700,900);g.addColorStop(0,'#ffffff12');g.addColorStop(1,'#00000000');c.fillStyle=g;c.fillRect(0,0,w,h)}
+ // Framing and title hierarchy vary per template
+ const topY=t.style==='snow'?145: t.style==='nordic'?150:125;
+ c.textAlign='center';c.textBaseline='middle';
+ c.fillStyle=t.accent;c.font='700 22px "DM Sans",Arial';c.fillText('A SEASON OF LOVE  ·  PEACE  ·  HOPE',600,topY);
+ if(brandLogoImage.complete&&brandLogoImage.naturalWidth){const maxW=360,maxH=92,scale=Math.min(maxW/brandLogoImage.naturalWidth,maxH/brandLogoImage.naturalHeight);c.drawImage(brandLogoImage,(w-brandLogoImage.naturalWidth*scale)/2,topY+24,brandLogoImage.naturalWidth*scale,brandLogoImage.naturalHeight*scale)}
+ const titleY=t.style==='snow'?330: t.style==='kerala'?325:350;
+ c.fillStyle=t.ink;c.font='700 82px "'+t.font+'",Georgia';c.fillText('Merry Christmas',600,titleY);
+ c.fillStyle=t.accent;c.font='700 52px "'+t.ml+'",sans-serif';c.fillText('ക്രിസ്മസ് ആശംസകൾ',600,titleY+76);
+ c.fillStyle=t.ink;c.font='600 20px "DM Sans",Arial';c.fillText(t.style==='kerala'?'സ്നേഹവും സമാധാനവും നിറയട്ടെ':'LOVE  ·  JOY  ·  TOGETHERNESS',600,titleY+122);
+ // Distinct template ornaments and photo frame composition
+ if(t.style==='royal'){rounded(c,95,75,1010,1450,28,null,t.accent,3);star(c,600,505,24,t.accent,8)}
+ if(t.style==='snow'){c.strokeStyle='#ffffff';c.lineWidth=3;c.beginPath();c.arc(600,860,440,0,Math.PI*2);c.stroke();star(c,140,450,27,'#fff',6);star(c,1060,460,27,'#fff',6)}
+ if(t.style==='bethlehem'){star(c,600,505,62,t.accent,8);c.strokeStyle=t.accent;c.lineWidth=3;c.beginPath();c.moveTo(600,465);c.lineTo(600,545);c.moveTo(560,505);c.lineTo(640,505);c.stroke()}
+ if(t.style==='poinsettia'){c.fillStyle=t.accent;c.font='700 26px Georgia';c.fillText('✦  ❧  ✦',600,510)}
+ if(t.style==='nordic'){c.fillStyle=t.accent;c.font='700 34px Georgia';c.fillText('✧  ✧  ✧',600,500)}
+ if(t.style==='candy'){c.fillStyle='#fff4e7';c.font='700 30px Georgia';c.fillText('❄  ✦  ❄',600,510)}
+ if(t.style==='kerala'){c.fillStyle=t.accent;c.font='700 28px Georgia';c.fillText('✺   ✧   ✺',600,505)}
+ if(t.style==='window'){star(c,600,485,50,t.accent,8)}
+ if(t.style==='rustic'){c.fillStyle=t.accent;c.font='700 27px Georgia';c.fillText('❧  MERRY & BRIGHT  ❧',600,505)}
+ if(t.style==='starlight'){star(c,600,495,46,t.accent,8);c.strokeStyle=t.accent;c.lineWidth=2;c.beginPath();c.arc(600,495,72,0,Math.PI*2);c.stroke()}
+ const frame=drawPhotoFrame(t);
+ const message=$('message').value.trim()||'May love, peace and happiness fill your home this Christmas.';
+ const msgFont='500 30px "'+t.ml+'",sans-serif';
+ drawWrapped(c,message,600,1390,1030,43,4,msgFont,t.ink);
+ c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';
+ c.fillText(t.style==='nordic'?'WISHING YOU A PEACEFUL CHRISTMAS':'MERRY CHRISTMAS  ·  HAPPY NEW YEAR',600,1515);
+ if(t.style==='snow'){c.fillStyle=t.ink;c.font='700 18px "DM Sans",Arial';c.fillText('LET IT SNOW · LET IT GLOW',600,1560)}
+ if(t.style==='rustic'){c.fillStyle=t.ink;c.font='600 20px "'+t.ml+'",sans-serif';c.fillText('സ്നേഹത്തോടെ ആശംസിക്കുന്നു',600,1560)}
 }
 const greetingMessages=[
 {label:"Love & Peace",text:"May love and peace fill every heart this Christmas."},
@@ -197,6 +276,22 @@ const greetingMessages=[
 {label:"ഒരു മനോഹര നിമിഷം",text:"ഈ ക്രിസ്മസ് നിങ്ങൾക്ക് മറക്കാനാവാത്ത മനോഹര നിമിഷങ്ങൾ സമ്മാനിക്കട്ടെ."},
 {label:"എല്ലാവർക്കും നന്മ",text:"എല്ലാവരുടെയും ജീവിതത്തിൽ നന്മയും സന്തോഷവും നിറയട്ടെ."}
 ];
+function renderTemplatePicker(){
+ const grid=$('templateGrid');grid.innerHTML='';
+ templates.forEach((t,i)=>{
+  const b=document.createElement('button');b.type='button';b.className='template-choice';b.setAttribute('aria-pressed',String(t.id===activeTemplate.id));b.setAttribute('aria-label','Select '+t.name);
+  const thumb=document.createElement('span');thumb.className='template-thumb';thumb.style.background='linear-gradient(145deg,'+t.bg+','+t.bg2+')';thumb.style.setProperty('--thumb-accent',t.accent);const motif=document.createElement('span');thumb.append(motif);
+  const info=document.createElement('span');info.style.minWidth='0';const name=document.createElement('span');name.className='template-name';name.textContent=String(i+1).padStart(2,'0')+' · '+t.name;const meta=document.createElement('span');meta.className='template-meta';meta.textContent=t.mood;info.append(name,meta);
+  const check=document.createElement('span');check.className='template-check';check.textContent='✓';b.append(thumb,info,check);
+  b.addEventListener('click',()=>selectTemplate(t.id));grid.append(b);
+ });
+}
+function selectTemplate(id){
+ const next=templates.find(t=>t.id===id);if(!next)return;activeTemplate=next;design.name=next.name;design.a=next.bg;design.b=next.bg2;design.gold=next.accent;
+ renderTemplatePicker();$('templateStatus').textContent='Selected · '+next.name+' — '+next.mood;$('previewTemplateName').textContent=String(templates.indexOf(next)+1).padStart(2,'0')+' · '+next.name;
+ trackEvent('design_selected',{channel:next.id});drawCard();
+}
+renderTemplatePicker();
 function updateMessageChoices(){const sel=$('messageChoice');sel.innerHTML='<option value="">Select a greeting message</option>';greetingMessages.forEach((m,i)=>{const o=document.createElement('option');o.value=m.text;o.textContent=String(i+1).padStart(2,'0')+' · '+m.label;sel.appendChild(o)});}
 updateMessageChoices();
 $('messageChoice').addEventListener('change',()=>{if($('messageChoice').value)$('message').value=$('messageChoice').value;drawCard()});
