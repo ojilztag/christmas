@@ -21,3 +21,16 @@ This is the complete pre-redesign HTML snapshot. Keep it unchanged as the rollba
 
 ## Technical note
 WhatsApp click-to-chat pre-fills text and a website link; it cannot attach an image automatically. Where supported, native Web Share can share the card image together with the message. Otherwise the image must be attached by the sender after it is downloaded.
+
+## Implementation status (2026-12-01)
+
+- Added optional recipient and sender names to the editor and card preview.
+- Added Christmas, New Year 2027, and combined greeting categories.
+- Added Warm & Personal, Christian Blessings, Family & Friends, and Professional message styles.
+- Added English, Malayalam, and English–Malayalam message variants.
+- WhatsApp message now carries the full seasonal greeting, optional names, OJILZTAG.COM branding, and the website URL for onward sharing.
+- Native share includes the card image and full message when the browser supports file sharing; WhatsApp click-to-chat pre-fills text and link, while the image must be attached manually.
+- Added twenty template-specific portrait frame geometries while retaining a prominent portrait photo area.
+- Kept the crop modal controls and original logo placement.
+
+The working branch is intentionally separate from the live default branch until the mobile layout and card rendering are visually reviewed.
