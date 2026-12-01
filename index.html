@@ -360,9 +360,9 @@ function drawCard(){
  drawMessageBlock(c,t,message);
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';
  c.fillText(occasion==='newyear'?'WISHING YOU A HAPPY NEW YEAR':occasion==='both'?'WARM WISHES FOR CHRISTMAS & NEW YEAR':'HEARTFELT CHRISTMAS WISHES',600,1355);
- const mlWish=occasion==='newyear'?'ഏവർക്കും ഹൃദയം നിറഞ്ഞ പുതുവത്സരാശംസകൾ':occasion==='both'?'ഏവർക്കും ഹൃദയം നിറഞ്ഞ ക്രിസ്മസ്-പുതുവത്സര ആശംസകൾ':'ഏവർക്കും ഹൃദയം നിറഞ്ഞ ക്രിസ്മസ് ആശംസകൾ';
- const mlSize=fitCanvasText(c,mlWish,1050,40,30,'Noto Sans Malayalam','600');c.fillStyle=t.ink;c.font='600 '+mlSize+'px "Noto Sans Malayalam",sans-serif';c.fillText(mlWish,600,1410);
- c.fillStyle=t.accent;c.font='700 25px "DM Sans",Arial';c.fillText(sender?'WITH LOVE · '+sender.toUpperCase():'WITH LOVE',600,1480);
+ const closing=occasion==='newyear'?'WISHING EVERYONE A HAPPY NEW YEAR':occasion==='both'?'WISHING YOU A MERRY CHRISTMAS & A JOYFUL NEW YEAR':'WISHING EVERYONE A HEARTFELT MERRY CHRISTMAS';
+ const closingSize=fitCanvasText(c,closing,1080,34,25,'DM Sans','700');c.fillStyle=t.ink;c.font='700 '+closingSize+'px "DM Sans",Arial';c.fillText(closing,600,1410);
+ const signOff=sender?'WITH LOVE · '+sender.toUpperCase():'WITH LOVE';const signSize=fitCanvasText(c,signOff,1050,31,23,'DM Sans','700');c.fillStyle=t.accent;c.font='700 '+signSize+'px "DM Sans",Arial';c.fillText(signOff,600,1480);
  c.fillStyle=t.ink;c.globalAlpha=.9;c.font='600 17px "DM Sans",Arial';c.fillText('OJILZTAG.COM  ·  DIGITAL SUPPORT',600,1520);c.globalAlpha=1;
 }
 const greetingMessages=[
