@@ -210,18 +210,18 @@ function drawOrnateBorder(c,t){
 function photoSpec(t){
  // Fixed portrait-photo zone: no design may intrude into the message panel.
  const specs={
- royal:{x:330,y:575,w:540,h:480,shape:'oval'},snow:{x:350,y:565,w:500,h:500,shape:'circle'},
- bethlehem:{x:330,y:560,w:540,h:500,shape:'arch'},poinsettia:{x:330,y:565,w:540,h:490,shape:'rounded',r:42},
- nordic:{x:330,y:555,w:540,h:500,shape:'rect',r:18},candy:{x:330,y:565,w:540,h:490,shape:'scallop'},
- kerala:{x:330,y:565,w:540,h:490,shape:'oval'},window:{x:330,y:555,w:540,h:500,shape:'arch'},
- rustic:{x:320,y:565,w:560,h:490,shape:'rounded',r:28},starlight:{x:330,y:565,w:540,h:490,shape:'diamond'},
- nativity:{x:330,y:555,w:540,h:500,shape:'arch'},chapel:{x:330,y:565,w:540,h:490,shape:'oval'},
- evergreen:{x:330,y:555,w:540,h:500,shape:'hex'},wreath:{x:350,y:565,w:500,h:500,shape:'circle'},
- candlelight:{x:320,y:565,w:560,h:490,shape:'rounded',r:54},angelic:{x:330,y:555,w:540,h:500,shape:'oval'},
- holly:{x:330,y:565,w:540,h:490,shape:'scallop'},ornament:{x:350,y:565,w:500,h:500,shape:'circle'},
- village:{x:320,y:565,w:560,h:490,shape:'rounded',r:34},bells:{x:330,y:565,w:540,h:490,shape:'hex'}
+ royal:{x:330,y:455,w:540,h:480,shape:'oval'},snow:{x:350,y:445,w:500,h:500,shape:'circle'},
+ bethlehem:{x:330,y:440,w:540,h:500,shape:'arch'},poinsettia:{x:330,y:445,w:540,h:490,shape:'rounded',r:42},
+ nordic:{x:330,y:435,w:540,h:500,shape:'rect',r:18},candy:{x:330,y:445,w:540,h:490,shape:'scallop'},
+ kerala:{x:330,y:445,w:540,h:490,shape:'oval'},window:{x:330,y:435,w:540,h:500,shape:'arch'},
+ rustic:{x:320,y:445,w:560,h:490,shape:'rounded',r:28},starlight:{x:330,y:445,w:540,h:490,shape:'diamond'},
+ nativity:{x:330,y:435,w:540,h:500,shape:'arch'},chapel:{x:330,y:445,w:540,h:490,shape:'oval'},
+ evergreen:{x:330,y:435,w:540,h:500,shape:'hex'},wreath:{x:350,y:445,w:500,h:500,shape:'circle'},
+ candlelight:{x:320,y:445,w:560,h:490,shape:'rounded',r:54},angelic:{x:330,y:435,w:540,h:500,shape:'oval'},
+ holly:{x:330,y:445,w:540,h:490,shape:'scallop'},ornament:{x:350,y:445,w:500,h:500,shape:'circle'},
+ village:{x:320,y:445,w:560,h:490,shape:'rounded',r:34},bells:{x:330,y:445,w:540,h:490,shape:'hex'}
  };
- return specs[t.style]||{x:330,y:565,w:540,h:490,shape:'rounded',r:34};
+ return specs[t.style]||{x:330,y:445,w:540,h:490,shape:'rounded',r:34};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
@@ -250,7 +250,7 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
  c.font=weight+' '+minSize+'px "'+fontFamily+'",sans-serif';const result=build();return {lines:result.slice(0,maxLines),size:minSize};
 }
 function drawMessageBlock(c,t,message){
- const x=145,y=1120,w=910,h=270;c.save();c.fillStyle='#00000024';c.beginPath();c.roundRect(x,y,w,h,22);c.fill();
+ const x=145,y=1015,w=910,h=270;c.save();c.fillStyle='#00000024';c.beginPath();c.roundRect(x,y,w,h,22);c.fill();
  c.strokeStyle=t.accent2;c.globalAlpha=.82;c.lineWidth=2;c.beginPath();c.roundRect(x+7,y+7,w-14,h-14,17);c.stroke();c.globalAlpha=1;
  const result=wrapTextToFit(c,message,w-100,4,'Noto Sans Malayalam',34,23,'600');c.font='600 '+result.size+'px "Noto Sans Malayalam",sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
  const lh=Math.max(48,result.size*1.5),total=result.lines.length*lh,start=y+h/2-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-100));c.restore();
@@ -283,7 +283,7 @@ function drawWindowMotif(c,x,y,r,t){
  c.save();c.strokeStyle=t.accent;c.lineWidth=4;c.strokeRect(x-r,y-r,r*2,r*2);c.beginPath();c.moveTo(x,y-r);c.lineTo(x,y+r);c.moveTo(x-r,y);c.lineTo(x+r,y);c.stroke();star(c,x,y,r*.38,t.accent2,8);c.restore();
 }
 function drawTemplateArt(c,t){
- const L=92,R=1108,top=720,low=980;
+ const L=92,R=1108,top=600,low=850;
  switch(t.style){
  case 'royal': drawBauble(c,L,top,34,t.accent);drawBauble(c,R,low,39,t.accent2);drawBauble(c,R,top,24,t.accent);drawBauble(c,L,low,22,t.accent2);break;
  case 'snow': [[L,top,39],[R,low,42],[L,low,22],[R,top,24]].forEach(([x,y,r])=>drawSnowflake(c,x,y,r,t.accent));break;
@@ -330,12 +330,12 @@ function drawCard(){
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';c.fillText('A SEASON OF LOVE  ·  PEACE  ·  HOPE',600,72);
  // Exact original transparent PNG, placed at the bottom of the card.
  if(brandLogoImage.complete&&brandLogoImage.naturalWidth){const maxW=500,maxH=68,ratio=Math.min(maxW/brandLogoImage.naturalWidth,maxH/brandLogoImage.naturalHeight),lw=brandLogoImage.naturalWidth*ratio,lh=brandLogoImage.naturalHeight*ratio;c.drawImage(brandLogoImage,(w-lw)/2,1480+(68-lh)/2,lw,lh)}
- const ts=fitCanvasText(c,'Merry Christmas',1040,76,66,t.font);c.font='700 '+ts+'px "'+t.font+'",Georgia';c.fillStyle=t.ink;c.fillText('Merry Christmas',600,355);
- c.font='700 26px "DM Sans",Arial';c.fillStyle=t.accent;c.fillText('LOVE  ·  JOY  ·  TOGETHERNESS',600,420);star(c,600,458,15,t.accent,8);
+ const ts=fitCanvasText(c,'Merry Christmas',1080,112,86,t.font);c.font='700 '+ts+'px "'+t.font+'",Georgia';c.fillStyle=t.ink;c.fillText('Merry Christmas',600,260);
+ c.font='700 26px "DM Sans",Arial';c.fillStyle=t.accent;c.fillText('LOVE  ·  JOY  ·  TOGETHERNESS',600,330);star(c,600,365,13,t.accent,8);
  drawTemplateArt(c,t);drawPhotoFrame(t);
  const message=$('message').value.trim()||'May love, peace and happiness fill your home this Christmas.';drawMessageBlock(c,t,message);
- c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 23px "DM Sans",Arial';c.fillText(t.style==='nordic'?'WISHING YOU A PEACEFUL CHRISTMAS':'MERRY CHRISTMAS  ·  HAPPY NEW YEAR',600,1420);
- c.fillStyle=t.ink;c.font='600 19px "DM Sans",Arial';c.fillText('WITH LOVE & WARM WISHES',600,1455);
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 23px "DM Sans",Arial';c.fillText(t.style==='nordic'?'WISHING YOU A PEACEFUL CHRISTMAS':'MERRY CHRISTMAS  ·  HAPPY NEW YEAR',600,1365);
+ c.fillStyle=t.ink;c.font='600 19px "DM Sans",Arial';c.fillText('WITH LOVE & WARM WISHES',600,1405);
 }
 const greetingMessages=[
 {label:"Love & Peace",text:"May love and peace fill every heart this Christmas."},
