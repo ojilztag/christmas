@@ -27,13 +27,13 @@ button,input,select,textarea{font:inherit}button{touch-action:manipulation}
 .template-field{margin:18px 0 22px}.template-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .template-choice{position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:9px;border:1px solid #66816e88;border-radius:12px;background:#071d16;color:#fff9ed;cursor:pointer;min-width:0;transition:border-color .18s,transform .18s,box-shadow .18s}
 .template-choice:active{transform:scale(.985)}.template-choice[aria-pressed="true"]{border:2px solid var(--gold);padding:8px;box-shadow:0 0 0 3px #e9c87920;background:#123725}
-.template-thumb{width:55px;height:72px;flex:none;border-radius:6px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff55}
+.template-thumb{width:64px;height:84px;flex:none;border-radius:6px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff55}
 .template-thumb:before{content:"";position:absolute;inset:7px;border:1px solid var(--thumb-accent);opacity:.8}
 .template-thumb:after{content:"✦";position:absolute;top:6px;right:7px;color:var(--thumb-accent);font-size:10px}
-.template-thumb span{z-index:1;width:27px;height:30px;border:2px solid var(--thumb-accent);border-radius:45% 45% 8px 8px;background:#ffffff20}
+.template-thumb span{z-index:1;display:grid;place-items:center;width:100%;height:100%;font-size:25px;line-height:1;text-shadow:0 2px 8px #0009}
 .template-name{font-size:12px;font-weight:800;line-height:1.35;display:block}.template-meta{display:block;margin-top:4px;color:#bdcec2;font-size:10px;line-height:1.35}
 .template-check{position:absolute;right:8px;top:7px;color:var(--gold);font-size:12px;opacity:0}.template-choice[aria-pressed="true"] .template-check{opacity:1}
-@media(max-width:420px){.template-grid{gap:8px}.template-choice{gap:7px;padding:7px}.template-thumb{width:47px;height:64px}.template-name{font-size:11px}.template-meta{font-size:9px}}
+@media(max-width:420px){.template-grid{gap:8px}.template-choice{gap:7px;padding:7px}.template-thumb{width:54px;height:72px}.template-name{font-size:11px}.template-meta{font-size:9px}}
 .field label{display:block;margin-bottom:8px;color:#f5e5bd;font-weight:700;font-size:13px;line-height:1.65}
 .input,select,textarea{width:100%;border:1px solid #76927e88;border-radius:10px;padding:13px 14px;background:#071d16;color:#fff9ed;outline:none;font-size:14px;min-height:48px;transition:border-color .18s,box-shadow .18s}
 .input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e9c87920}select option{background:#0d3425;color:white}textarea{min-height:110px;resize:vertical;line-height:1.8}
@@ -42,7 +42,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 .upload-note{display:flex;gap:10px;align-items:flex-start;padding:12px 13px;border-radius:10px;background:#ffffff08;border:1px solid #ffffff12;color:#d8e5da;font-size:11px;line-height:1.7}.upload-note b{color:var(--gold2)}
 .row{display:flex;gap:9px;align-items:stretch}.row .input{flex:1;min-width:0}.btn{min-height:46px;border-radius:10px;border:1px solid #e5ca83;padding:11px 16px;font-size:12px;font-weight:800;cursor:pointer;transition:transform .18s,filter .18s}.btn:active{transform:scale(.98)}.btn:hover{filter:brightness(1.1)}.btn-gold{background:linear-gradient(115deg,#f8e9bd,#d3a94f);color:#172519}.btn-green{background:linear-gradient(115deg,#176844,#0b4a31);color:white;border-color:#70a987}.btn-outline{background:transparent;color:var(--gold2);border-color:#d9bd7980}.btn-small{min-height:44px;padding:9px 12px}
 .preview-section{position:sticky;top:16px}.preview-head{text-align:center;margin-bottom:14px}.preview-head h2{margin:0 0 6px;font:700 22px "Playfair Display",Georgia,serif;color:var(--gold2)}.preview-head p{margin:0;color:var(--muted);font-size:11px;line-height:1.7}
-.card-wrap{width:min(100%,470px);margin:0 auto;position:relative}.card-wrap canvas{width:100%;height:auto;display:block;border-radius:8px;box-shadow:0 20px 55px #0008}.card-tag{display:inline-flex;align-items:center;gap:7px;border:1px solid #d9bd7955;border-radius:30px;padding:7px 11px;margin:14px auto 2px;color:#f1dfb0;font-size:10px;letter-spacing:1px}
+.card-wrap{width:min(100%,520px);margin:0 auto;position:relative}.card-wrap canvas{width:100%;height:auto;display:block;border-radius:8px;box-shadow:0 20px 55px #0008}.card-tag{display:inline-flex;align-items:center;gap:7px;border:1px solid #d9bd7955;border-radius:30px;padding:7px 11px;margin:14px auto 2px;color:#f1dfb0;font-size:10px;letter-spacing:1px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}.actions .btn{width:100%}.actions .wide{grid-column:1/-1}.share-note{margin:13px 0 0;text-align:center;color:#c2d0c5;font-size:11px;line-height:1.8}
 .privacy{margin-top:18px;padding-top:15px;border-top:1px solid #ffffff1b;display:flex;gap:9px;color:#b9c9bf;font-size:10px;line-height:1.7}.privacy strong{color:#e8d49f}
 .footer{text-align:center;padding:0 16px 30px;color:#aabbb0;font-size:11px}.footer b{color:var(--gold)}
@@ -127,16 +127,16 @@ const sessionTrackId='VISIT-'+Date.now().toString(36)+'-'+Math.random().toString
 let currentId='XMAS-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
 let originalFile=null,photo=new Image(),loaded=false,cropper=null,cropObjectUrl=null,brandLogoImage=new Image(),driveSavePromise=null;
 const templates=[
-{id:'royal',name:'Royal Nativity',mood:'Midnight navy · Antique gold',bg:'#111a32',bg2:'#050914',panel:'#1b2945',ink:'#fff7e7',accent:'#f0cf83',accent2:'#a77a3e',style:'royal',font:'Playfair Display',ml:'Noto Serif Malayalam'},
-{id:'snow',name:'Winter Snow',mood:'Midnight teal · Ice silver',bg:'#102b3a',bg2:'#06131e',panel:'#17394a',ink:'#f5fbff',accent:'#b9e7f5',accent2:'#6eabc9',style:'snow',font:'Playfair Display',ml:'Noto Sans Malayalam'},
-{id:'bethlehem',name:'Bethlehem Night',mood:'Deep plum · Starlight',bg:'#21132f',bg2:'#090817',panel:'#302044',ink:'#fff4df',accent:'#f4d17c',accent2:'#b58ad8',style:'bethlehem',font:'Playfair Display',ml:'Noto Serif Malayalam'},
-{id:'poinsettia',name:'Poinsettia Red',mood:'Burgundy · Champagne',bg:'#481522',bg2:'#170810',panel:'#622233',ink:'#fff3e8',accent:'#f1d0a0',accent2:'#d98786',style:'poinsettia',font:'Playfair Display',ml:'Manjari'},
-{id:'nordic',name:'Nordic Evergreen',mood:'Pine · Antique brass',bg:'#102b22',bg2:'#06140f',panel:'#193a2d',ink:'#f4f5e9',accent:'#d8c58a',accent2:'#80a58c',style:'nordic',font:'DM Sans',ml:'Anek Malayalam'},
-{id:'candy',name:'Candy Christmas',mood:'Cherry · Snow white',bg:'#4a101d',bg2:'#17060c',panel:'#672031',ink:'#fff5e9',accent:'#f7dfc5',accent2:'#d88c87',style:'candy',font:'Playfair Display',ml:'Manjari'},
-{id:'kerala',name:'Kerala Festive',mood:'Peacock teal · Turmeric',bg:'#073a3d',bg2:'#04191e',panel:'#0d5152',ink:'#fff6e5',accent:'#f2ce72',accent2:'#e79b7d',style:'kerala',font:'DM Sans',ml:'Noto Sans Malayalam'},
-{id:'window',name:'Cathedral Window',mood:'Sapphire · Jade glass',bg:'#101d43',bg2:'#050a20',panel:'#1d3260',ink:'#fff5dd',accent:'#f2d17b',accent2:'#77c5b2',style:'window',font:'Playfair Display',ml:'Noto Serif Malayalam'},
-{id:'rustic',name:'Rustic Christmas',mood:'Dark walnut · Copper',bg:'#302016',bg2:'#100b08',panel:'#493020',ink:'#fff0dc',accent:'#e6bd88',accent2:'#91a17a',style:'rustic',font:'DM Sans',ml:'Manjari'},
-{id:'starlight',name:'Starlight Luxe',mood:'Obsidian · Rose gold',bg:'#202027',bg2:'#07070b',panel:'#303039',ink:'#fff1eb',accent:'#efb39d',accent2:'#c6a5a1',style:'starlight',font:'Playfair Display',ml:'Anek Malayalam'}
+{id:'royal',name:'Royal Nativity',mood:'Midnight navy · Antique gold',bg:'#111a32',bg2:'#050914',panel:'#1b2945',ink:'#fff7e7',accent:'#f0cf83',accent2:'#a77a3e',style:'royal',symbol:'🎄',font:'Playfair Display',ml:'Noto Serif Malayalam'},
+{id:'snow',name:'Winter Snow',mood:'Midnight teal · Ice silver',bg:'#102b3a',bg2:'#06131e',panel:'#17394a',ink:'#f5fbff',accent:'#b9e7f5',accent2:'#6eabc9',style:'snow',symbol:'❄',font:'Playfair Display',ml:'Noto Sans Malayalam'},
+{id:'bethlehem',name:'Bethlehem Night',mood:'Deep plum · Starlight',bg:'#21132f',bg2:'#090817',panel:'#302044',ink:'#fff4df',accent:'#f4d17c',accent2:'#b58ad8',style:'bethlehem',symbol:'✦',font:'Playfair Display',ml:'Noto Serif Malayalam'},
+{id:'poinsettia',name:'Poinsettia Red',mood:'Burgundy · Champagne',bg:'#481522',bg2:'#170810',panel:'#622233',ink:'#fff3e8',accent:'#f1d0a0',accent2:'#d98786',style:'poinsettia',symbol:'🌺',font:'Playfair Display',ml:'Manjari'},
+{id:'nordic',name:'Nordic Evergreen',mood:'Pine · Antique brass',bg:'#102b22',bg2:'#06140f',panel:'#193a2d',ink:'#f4f5e9',accent:'#d8c58a',accent2:'#80a58c',style:'nordic',symbol:'🌲',font:'DM Sans',ml:'Anek Malayalam'},
+{id:'candy',name:'Candy Christmas',mood:'Cherry · Snow white',bg:'#4a101d',bg2:'#17060c',panel:'#672031',ink:'#fff5e9',accent:'#f7dfc5',accent2:'#d88c87',style:'candy',symbol:'🍬',font:'Playfair Display',ml:'Manjari'},
+{id:'kerala',name:'Kerala Festive',mood:'Peacock teal · Turmeric',bg:'#073a3d',bg2:'#04191e',panel:'#0d5152',ink:'#fff6e5',accent:'#f2ce72',accent2:'#e79b7d',style:'kerala',symbol:'🏮',font:'DM Sans',ml:'Noto Sans Malayalam'},
+{id:'window',name:'Cathedral Window',mood:'Sapphire · Jade glass',bg:'#101d43',bg2:'#050a20',panel:'#1d3260',ink:'#fff5dd',accent:'#f2d17b',accent2:'#77c5b2',style:'window',symbol:'✧',font:'Playfair Display',ml:'Noto Serif Malayalam'},
+{id:'rustic',name:'Rustic Christmas',mood:'Dark walnut · Copper',bg:'#302016',bg2:'#100b08',panel:'#493020',ink:'#fff0dc',accent:'#e6bd88',accent2:'#91a17a',style:'rustic',symbol:'🎁',font:'DM Sans',ml:'Manjari'},
+{id:'starlight',name:'Starlight Luxe',mood:'Obsidian · Rose gold',bg:'#202027',bg2:'#07070b',panel:'#303039',ink:'#fff1eb',accent:'#efb39d',accent2:'#c6a5a1',style:'starlight',symbol:'✨',font:'Playfair Display',ml:'Anek Malayalam'}
 ];
 let activeTemplate=templates[0];
 const design={name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,gold:activeTemplate.accent};
@@ -211,6 +211,50 @@ function drawMessageBlock(c,t,message){
  const x=118,y=1320,w=964,h=285;c.save();c.fillStyle='#00000024';c.beginPath();c.roundRect(x,y,w,h,18);c.fill();c.strokeStyle=t.accent2;c.globalAlpha=.85;c.lineWidth=2;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,13);c.stroke();c.globalAlpha=1;star(c,600,1352,12,t.accent,4);
  const result=wrapTextToFit(c,message,w-90,6,t.ml,31,20,'500');c.font='500 '+result.size+'px "'+t.ml+'", "Noto Sans Malayalam", sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';const lh=Math.min(47,Math.max(30,result.size*1.45)),total=result.lines.length*lh,start=1465-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-90));c.restore();
 }
+function drawBauble(c,x,y,r,color,shine){
+ c.save();c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.moveTo(x,y-r-42);c.lineTo(x,y-r);c.stroke();c.fillStyle=color;c.fillRect(x-r*.22,y-r-8,r*.44,12);const g=c.createRadialGradient(x-r*.3,y-r*.3,2,x,y,r);g.addColorStop(0,shine||'#fff2c9');g.addColorStop(.3,color);g.addColorStop(1,'#171018');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.strokeStyle=color;c.lineWidth=2;c.stroke();c.restore();
+}
+function drawSnowflake(c,x,y,r,color){
+ c.save();c.translate(x,y);c.strokeStyle=color;c.lineWidth=4;c.lineCap='round';for(let i=0;i<6;i++){c.rotate(Math.PI/3);c.beginPath();c.moveTo(0,-r);c.lineTo(0,r);c.moveTo(0,-r*.62);c.lineTo(-r*.2,-r*.42);c.moveTo(0,-r*.62);c.lineTo(r*.2,-r*.42);c.moveTo(0,r*.62);c.lineTo(-r*.2,r*.42);c.moveTo(0,r*.62);c.lineTo(r*.2,r*.42);c.stroke()}c.restore();
+}
+function drawPineSprig(c,x,y,scale,color){
+ c.save();c.translate(x,y);c.rotate(-.2);c.strokeStyle=color;c.lineWidth=4;c.beginPath();c.moveTo(-scale,scale*.7);c.quadraticCurveTo(0,0,scale,-scale*.8);c.stroke();for(let i=0;i<7;i++){const q=-scale*.72+i*scale*.23,yy=-q*.75;c.beginPath();c.moveTo(q,yy);c.lineTo(q-scale*.27,yy-scale*.35);c.moveTo(q,yy);c.lineTo(q+scale*.12,yy-scale*.42);c.stroke()}c.restore();
+}
+function drawFlower(c,x,y,r,color,second){
+ c.save();c.translate(x,y);for(let i=0;i<8;i++){c.rotate(Math.PI/4);c.fillStyle=color;c.globalAlpha=.92;c.beginPath();c.ellipse(0,-r*.58,r*.25,r*.55,0,0,Math.PI*2);c.fill();c.strokeStyle=second;c.lineWidth=2;c.stroke()}c.globalAlpha=1;c.fillStyle=second;c.beginPath();c.arc(0,0,r*.22,0,Math.PI*2);c.fill();c.restore();
+}
+function drawGift(c,x,y,size,t){
+ c.save();c.fillStyle=t.accent2;c.strokeStyle=t.accent;c.lineWidth=3;c.beginPath();c.roundRect(x-size/2,y-size*.32,size,size*.64,5);c.fill();c.stroke();c.fillStyle=t.accent;c.fillRect(x-size*.08,y-size*.32,size*.16,size*.64);c.fillRect(x-size/2,y-size*.08,size,size*.14);c.beginPath();c.ellipse(x-size*.13,y-size*.42,size*.18,size*.11,-.5,0,Math.PI*2);c.ellipse(x+size*.13,y-size*.42,size*.18,size*.11,.5,0,Math.PI*2);c.fill();c.restore();
+}
+function drawBell(c,x,y,r,t){
+ c.save();c.fillStyle=t.accent;c.strokeStyle=t.accent2;c.lineWidth=3;c.beginPath();c.moveTo(x-r*.7,y+r*.45);c.quadraticCurveTo(x-r*.55,y-r*.65,x,y-r*.7);c.quadraticCurveTo(x+r*.55,y-r*.65,x+r*.7,y+r*.45);c.closePath();c.fill();c.stroke();c.beginPath();c.moveTo(x-r*.85,y+r*.48);c.lineTo(x+r*.85,y+r*.48);c.stroke();c.fillStyle=t.accent2;c.beginPath();c.arc(x,y+r*.63,r*.15,0,Math.PI*2);c.fill();c.restore();
+}
+function drawCandyCane(c,x,y,r,color){
+ c.save();c.strokeStyle=color;c.lineWidth=r*.34;c.lineCap='round';c.beginPath();c.moveTo(x-r*.35,y+r);c.lineTo(x-r*.35,y-r*.15);c.arc(x+r*.05,y-r*.15,r*.4,Math.PI,Math.PI*2);c.stroke();c.strokeStyle='#fff3e7';c.lineWidth=r*.13;for(let i=0;i<3;i++){c.beginPath();c.moveTo(x-r*.5,y+r*.55-i*r*.38);c.lineTo(x-r*.2,y+r*.36-i*r*.38);c.stroke()}c.restore();
+}
+function drawLantern(c,x,y,r,t){
+ c.save();c.strokeStyle=t.accent;c.lineWidth=4;c.beginPath();c.moveTo(x,y-r*1.5);c.lineTo(x,y-r);c.moveTo(x-r*.5,y-r);c.lineTo(x+r*.5,y-r);c.lineTo(x+r*.75,y+r*.65);c.lineTo(x,y+r);c.lineTo(x-r*.75,y+r*.65);c.closePath();c.stroke();star(c,x,y,r*.58,t.accent,8);c.restore();
+}
+function drawWindowMotif(c,x,y,r,t){
+ c.save();c.strokeStyle=t.accent;c.lineWidth=4;c.strokeRect(x-r,y-r,r*2,r*2);c.beginPath();c.moveTo(x,y-r);c.lineTo(x,y+r);c.moveTo(x-r,y);c.lineTo(x+r,y);c.stroke();star(c,x,y,r*.38,t.accent2,8);c.restore();
+}
+function drawTemplateArt(c,t){
+ const L=92,R=1108,top=820,low=1090;
+ switch(t.style){
+ case 'royal': drawBauble(c,L,top,34,t.accent);drawBauble(c,R,low,39,t.accent2);drawBauble(c,R,top,24,t.accent);drawBauble(c,L,low,22,t.accent2);break;
+ case 'snow': [[L,top,39],[R,low,42],[L,low,22],[R,top,24]].forEach(([x,y,r])=>drawSnowflake(c,x,y,r,t.accent));break;
+ case 'bethlehem': star(c,L,top,42,t.accent,8);star(c,R,low,39,t.accent2,8);c.save();c.strokeStyle=t.accent;c.lineWidth=2;c.globalAlpha=.8;for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.moveTo(L+Math.cos(a)*47,top+Math.sin(a)*47);c.lineTo(L+Math.cos(a)*62,top+Math.sin(a)*62);c.stroke()}c.restore();break;
+ case 'poinsettia': drawFlower(c,L,top,39,t.accent,t.accent2);drawFlower(c,R,low,42,t.accent2,t.accent);drawFlower(c,R,top,23,t.accent,t.accent2);break;
+ case 'nordic': drawPineSprig(c,L,top,56,t.accent);drawPineSprig(c,R,low,60,t.accent2);drawPineSprig(c,R,top,38,t.accent);drawPineSprig(c,L,low,38,t.accent2);break;
+ case 'candy': drawCandyCane(c,L,top,55,t.accent);drawCandyCane(c,R,low,58,t.accent2);star(c,R,top,22,t.accent,5);star(c,L,low,22,t.accent,5);break;
+ case 'kerala': drawLantern(c,L,top,44,t);drawLantern(c,R,low,47,t);star(c,R,top,24,t.accent2,8);star(c,L,low,24,t.accent2,8);break;
+ case 'window': drawWindowMotif(c,L,top,37,t);drawWindowMotif(c,R,low,39,t);drawWindowMotif(c,R,top,24,t);break;
+ case 'rustic': drawGift(c,L,top,55,t);drawBell(c,R,low,34,t);drawGift(c,R,top,43,t);drawBell(c,L,low,29,t);break;
+ case 'starlight': c.save();c.strokeStyle=t.accent2;c.lineWidth=2;c.globalAlpha=.8;c.beginPath();c.moveTo(L-18,top+34);c.lineTo(L+5,top-20);c.lineTo(L+35,top+4);c.lineTo(L+58,top-42);c.stroke();c.beginPath();c.moveTo(R-55,low+36);c.lineTo(R-25,low-22);c.lineTo(R+3,low+5);c.lineTo(R+28,low-40);c.stroke();c.restore();[[L-18,top+34],[L+5,top-20],[L+35,top+4],[L+58,top-42],[R-55,low+36],[R-25,low-22],[R+3,low+5],[R+28,low-40]].forEach(([x,y],i)=>star(c,x,y,i%3?9:15,t.accent,4));break;
+ }
+ // Delicate holly-style finishing accents on the upper and lower side rails.
+ if(['royal','nordic','rustic'].includes(t.style)){c.save();c.fillStyle='#9f2939';[[L+24,top+64],[R-24,low-66]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,7,0,Math.PI*2);c.fill();c.beginPath();c.arc(x+12,y+4,6,0,Math.PI*2);c.fill()});c.restore()}
+}
 function drawCard(){
  const c=ctx,w=1200,h=1800,t=activeTemplate;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
  const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,t.bg);bg.addColorStop(.55,t.bg2);bg.addColorStop(1,t.bg);c.fillStyle=bg;c.fillRect(0,0,w,h);
@@ -284,7 +328,7 @@ function renderTemplatePicker(){
  const grid=$('templateGrid');grid.innerHTML='';
  templates.forEach((t,i)=>{
   const b=document.createElement('button');b.type='button';b.className='template-choice';b.setAttribute('aria-pressed',String(t.id===activeTemplate.id));b.setAttribute('aria-label','Select '+t.name);
-  const thumb=document.createElement('span');thumb.className='template-thumb';thumb.style.background='linear-gradient(145deg,'+t.bg+','+t.bg2+')';thumb.style.setProperty('--thumb-accent',t.accent);const motif=document.createElement('span');thumb.append(motif);
+  const thumb=document.createElement('span');thumb.className='template-thumb';thumb.style.background='linear-gradient(145deg,'+t.bg+','+t.bg2+')';thumb.style.setProperty('--thumb-accent',t.accent);const motif=document.createElement('span');motif.textContent=t.symbol||'✦';thumb.append(motif);
   const info=document.createElement('span');info.style.minWidth='0';const name=document.createElement('span');name.className='template-name';name.textContent=String(i+1).padStart(2,'0')+' · '+t.name;const meta=document.createElement('span');meta.className='template-meta';meta.textContent=t.mood;info.append(name,meta);
   const check=document.createElement('span');check.className='template-check';check.textContent='✓';b.append(thumb,info,check);
   b.addEventListener('click',()=>selectTemplate(t.id));grid.append(b);
