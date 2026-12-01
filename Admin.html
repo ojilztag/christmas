@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><base target="_top"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;background:#071710;color:#f8f3e5;font:14px system-ui,Arial;padding:18px}.wrap{max-width:1000px;margin:auto}h1{color:#f2d58e;font-size:24px}.sub{color:#b9c9bf}.panel{background:#10291e;border:1px solid #c9a75b66;border-radius:16px;padding:16px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{background:#071c13;border:1px solid #d8bd7944;padding:13px;border-radius:12px}.metric b{display:block;color:#f4d58c;font-size:25px;margin-top:6px}.muted{color:#b9c9bf;font-size:12px}input{width:100%;padding:13px;border-radius:9px;border:1px solid #a88a4c;background:#07150f;color:white;margin:8px 0}button{background:linear-gradient(110deg,#f6e4ae,#d1a34a);color:#251b09;border:0;border-radius:9px;padding:12px 18px;font-weight:800;cursor:pointer}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:9px;border-bottom:1px solid #ffffff22}th{color:#f3d58a}.scroll{overflow:auto}.error{color:#ff9a9a}.hidden{display:none}@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}body{padding:12px}.metric b{font-size:21px}}
+</style></head><body><div class="wrap">
+<h1>🎄 OJILZTAG.COM · Christmas Admin</h1><p class="sub">Private analytics dashboard · 2026</p>
+<div class="panel" id="login"><b>Admin Access</b><p class="muted">Enter your private Admin Access Key generated during setup.</p><input id="key" type="password" placeholder="Admin access key" autocomplete="current-password"><button onclick="login()">Open Dashboard</button><p id="error" class="error"></p></div>
+<div id="dash" class="hidden">
+<div class="panel"><button onclick="refresh()">↻ Refresh Analytics</button> <span class="muted" id="updated"></span></div>
+<div class="grid" id="metrics"></div>
+<div class="panel"><h3>Top Greeting Designs</h3><div class="scroll"><table id="designs"></table></div></div>
+<div class="panel"><h3>Referral Performance</h3><div class="scroll"><table id="refs"></table></div></div>
+<div class="panel"><h3>Daily Activity</h3><div class="scroll"><table id="daily"></table></div></div>
+<div class="panel"><h3>Recent Events</h3><div class="scroll"><table id="recent"></table></div></div>
+</div></div>
+<script>
+let adminKey='';
+function login(){adminKey=document.getElementById('key').value.trim();if(!adminKey){document.getElementById('error').textContent='Enter the admin key.';return}refresh()}
+function callDashboard(){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).adminGetDashboard(adminKey))}
+async function refresh(){const err=document.getElementById('error');err.textContent='';try{const d=await callDashboard();document.getElementById('login').classList.add('hidden');document.getElementById('dash').classList.remove('hidden');const labels=[['Page Views',d.totals.pageViews],['Card Previews',d.totals.cardPreviews],['Downloads',d.totals.downloads],['Share Attempts',d.totals.shareAttempts],['WhatsApp Opens',d.totals.whatsappOpens],['Referral Visits',d.totals.referralVisits],['Photo Saves',d.totals.photoSaves]];document.getElementById('metrics').innerHTML=labels.map(x=>'<div class="metric">'+x[0]+'<b>'+x[1]+'</b></div>').join('');table('designs',['Design','Selections'],d.topDesigns.map(x=>[x.name,x.count]));table('refs',['Referral ID','Visits'],d.topReferrals.map(x=>[x.name,x.count]));table('daily',['Date','Visits','Downloads','Shares','WhatsApp Opens','Photo Saves'],d.daily.map(x=>[x.date,x.visits,x.downloads,x.shares,x.whatsapp,x.saves]));table('recent',['Time','Event','Design','Referral','Channel'],d.recent.map(x=>[x.time,x.type,x.design,x.ref,x.channel]));document.getElementById('updated').textContent='Updated '+new Date().toLocaleString()}catch(e){err.textContent=e.message||String(e);document.getElementById('dash').classList.add('hidden');document.getElementById('login').classList.remove('hidden')}}
+function table(id,heads,rows){document.getElementById(id).innerHTML='<tr>'+heads.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x==null?'':String(x))+'</td>').join('')+'</tr>').join('')}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+</script></body></html>
