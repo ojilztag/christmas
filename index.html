@@ -42,7 +42,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 .upload-note{display:flex;gap:10px;align-items:flex-start;padding:12px 13px;border-radius:10px;background:#ffffff08;border:1px solid #ffffff12;color:#d8e5da;font-size:11px;line-height:1.7}.upload-note b{color:var(--gold2)}
 .row{display:flex;gap:9px;align-items:stretch}.row .input{flex:1;min-width:0}.btn{min-height:46px;border-radius:10px;border:1px solid #e5ca83;padding:11px 16px;font-size:12px;font-weight:800;cursor:pointer;transition:transform .18s,filter .18s}.btn:active{transform:scale(.98)}.btn:hover{filter:brightness(1.1)}.btn-gold{background:linear-gradient(115deg,#f8e9bd,#d3a94f);color:#172519}.btn-green{background:linear-gradient(115deg,#176844,#0b4a31);color:white;border-color:#70a987}.btn-outline{background:transparent;color:var(--gold2);border-color:#d9bd7980}.btn-small{min-height:44px;padding:9px 12px}
 .preview-section{position:sticky;top:16px}.preview-head{text-align:center;margin-bottom:14px}.preview-head h2{margin:0 0 6px;font:700 22px "Playfair Display",Georgia,serif;color:var(--gold2)}.preview-head p{margin:0;color:var(--muted);font-size:11px;line-height:1.7}
-.card-wrap{width:min(100%,420px);margin:0 auto;position:relative}.card-wrap canvas{width:100%;height:auto;display:block;border-radius:8px;box-shadow:0 20px 55px #0008}.card-tag{display:inline-flex;align-items:center;gap:7px;border:1px solid #d9bd7955;border-radius:30px;padding:7px 11px;margin:14px auto 2px;color:#f1dfb0;font-size:10px;letter-spacing:1px}
+.card-wrap{width:min(100%,470px);margin:0 auto;position:relative}.card-wrap canvas{width:100%;height:auto;display:block;border-radius:8px;box-shadow:0 20px 55px #0008}.card-tag{display:inline-flex;align-items:center;gap:7px;border:1px solid #d9bd7955;border-radius:30px;padding:7px 11px;margin:14px auto 2px;color:#f1dfb0;font-size:10px;letter-spacing:1px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}.actions .btn{width:100%}.actions .wide{grid-column:1/-1}.share-note{margin:13px 0 0;text-align:center;color:#c2d0c5;font-size:11px;line-height:1.8}
 .privacy{margin-top:18px;padding-top:15px;border-top:1px solid #ffffff1b;display:flex;gap:9px;color:#b9c9bf;font-size:10px;line-height:1.7}.privacy strong{color:#e8d49f}
 .footer{text-align:center;padding:0 16px 30px;color:#aabbb0;font-size:11px}.footer b{color:var(--gold)}
@@ -96,7 +96,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
  </section>
  <section class="section preview-section">
   <div class="preview-head"><h2>Your Selected Christmas Card</h2><p id="previewTemplateName">01 · Royal Nativity</p><p>Your changes appear here instantly</p></div>
-  <div class="card-wrap"><canvas id="card" width="1200" height="1600"></canvas></div>
+  <div class="card-wrap"><canvas id="card" width="1200" height="1800"></canvas></div>
   <div style="text-align:center"><span class="card-tag">✦ PREMIUM PORTRAIT GREETING · 3:4 ✦</span></div>
   <div class="actions">
    <button class="btn btn-gold" id="download" type="button">↓ Download Card</button>
@@ -127,16 +127,16 @@ const sessionTrackId='VISIT-'+Date.now().toString(36)+'-'+Math.random().toString
 let currentId='XMAS-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
 let originalFile=null,photo=new Image(),loaded=false,cropper=null,cropObjectUrl=null,brandLogoImage=new Image(),driveSavePromise=null;
 const templates=[
-{id:'royal',name:'Royal Nativity',mood:'Midnight blue · Antique gold',bg:'#101d43',bg2:'#070e26',panel:'#1a2b55',ink:'#fff5dc',accent:'#e8c46c',accent2:'#b88745',style:'royal',font:'Playfair Display',ml:'Noto Serif Malayalam'},
-{id:'snow',name:'Winter Snow',mood:'Ice blue · Silver white',bg:'#e8f4fa',bg2:'#b8d8e8',panel:'#f8fcff',ink:'#173b57',accent:'#6eabc9',accent2:'#c0d9e8',style:'snow',font:'Playfair Display',ml:'Gayathri'},
-{id:'bethlehem',name:'Bethlehem Night',mood:'Deep violet · Starlight',bg:'#21153d',bg2:'#0e102b',panel:'#30204d',ink:'#fff1d1',accent:'#f0c878',accent2:'#bd8be0',style:'bethlehem',font:'Playfair Display',ml:'Noto Serif Malayalam'},
-{id:'poinsettia',name:'Poinsettia Red',mood:'Burgundy · Warm ivory',bg:'#651e2b',bg2:'#310f1c',panel:'#7a2935',ink:'#fff3df',accent:'#edc78b',accent2:'#d77c79',style:'poinsettia',font:'Playfair Display',ml:'Manjari'},
-{id:'nordic',name:'Nordic Evergreen',mood:'Ivory · Pine green',bg:'#f4f0e4',bg2:'#ded8c7',panel:'#e8e2d3',ink:'#173b2c',accent:'#315f49',accent2:'#b58c4b',style:'nordic',font:'DM Sans',ml:'Anek Malayalam'},
-{id:'candy',name:'Candy Christmas',mood:'Festive red · Snow cream',bg:'#bd2636',bg2:'#79182b',panel:'#fff4e7',ink:'#64202a',accent:'#f4d8ad',accent2:'#2f7852',style:'candy',font:'Playfair Display',ml:'Manjari'},
-{id:'kerala',name:'Kerala Festive',mood:'Teal · Turmeric · Coral',bg:'#075b5b',bg2:'#063c43',panel:'#0d7770',ink:'#fff5df',accent:'#f1c45f',accent2:'#ef9478',style:'kerala',font:'DM Sans',ml:'Noto Sans Malayalam'},
-{id:'window',name:'Cathedral Window',mood:'Royal blue · Stained glass',bg:'#172d68',bg2:'#0b153c',panel:'#233d7a',ink:'#fff4d7',accent:'#f2cb6b',accent2:'#73c3b1',style:'window',font:'Playfair Display',ml:'Noto Serif Malayalam'},
-{id:'rustic',name:'Rustic Christmas',mood:'Kraft · Forest · Copper',bg:'#8a6345',bg2:'#3f3027',panel:'#a77b55',ink:'#fff0d9',accent:'#f1d3a2',accent2:'#66856a',style:'rustic',font:'DM Sans',ml:'Manjari'},
-{id:'starlight',name:'Starlight Luxe',mood:'Charcoal · Rose gold',bg:'#202027',bg2:'#09090f',panel:'#303039',ink:'#fff0e9',accent:'#e8a98f',accent2:'#c9b5a7',style:'starlight',font:'Playfair Display',ml:'Gayathri'}
+{id:'royal',name:'Royal Nativity',mood:'Midnight navy · Antique gold',bg:'#111a32',bg2:'#050914',panel:'#1b2945',ink:'#fff7e7',accent:'#f0cf83',accent2:'#a77a3e',style:'royal',font:'Playfair Display',ml:'Noto Serif Malayalam'},
+{id:'snow',name:'Winter Snow',mood:'Midnight teal · Ice silver',bg:'#102b3a',bg2:'#06131e',panel:'#17394a',ink:'#f5fbff',accent:'#b9e7f5',accent2:'#6eabc9',style:'snow',font:'Playfair Display',ml:'Noto Sans Malayalam'},
+{id:'bethlehem',name:'Bethlehem Night',mood:'Deep plum · Starlight',bg:'#21132f',bg2:'#090817',panel:'#302044',ink:'#fff4df',accent:'#f4d17c',accent2:'#b58ad8',style:'bethlehem',font:'Playfair Display',ml:'Noto Serif Malayalam'},
+{id:'poinsettia',name:'Poinsettia Red',mood:'Burgundy · Champagne',bg:'#481522',bg2:'#170810',panel:'#622233',ink:'#fff3e8',accent:'#f1d0a0',accent2:'#d98786',style:'poinsettia',font:'Playfair Display',ml:'Manjari'},
+{id:'nordic',name:'Nordic Evergreen',mood:'Pine · Antique brass',bg:'#102b22',bg2:'#06140f',panel:'#193a2d',ink:'#f4f5e9',accent:'#d8c58a',accent2:'#80a58c',style:'nordic',font:'DM Sans',ml:'Anek Malayalam'},
+{id:'candy',name:'Candy Christmas',mood:'Cherry · Snow white',bg:'#4a101d',bg2:'#17060c',panel:'#672031',ink:'#fff5e9',accent:'#f7dfc5',accent2:'#d88c87',style:'candy',font:'Playfair Display',ml:'Manjari'},
+{id:'kerala',name:'Kerala Festive',mood:'Peacock teal · Turmeric',bg:'#073a3d',bg2:'#04191e',panel:'#0d5152',ink:'#fff6e5',accent:'#f2ce72',accent2:'#e79b7d',style:'kerala',font:'DM Sans',ml:'Noto Sans Malayalam'},
+{id:'window',name:'Cathedral Window',mood:'Sapphire · Jade glass',bg:'#101d43',bg2:'#050a20',panel:'#1d3260',ink:'#fff5dd',accent:'#f2d17b',accent2:'#77c5b2',style:'window',font:'Playfair Display',ml:'Noto Serif Malayalam'},
+{id:'rustic',name:'Rustic Christmas',mood:'Dark walnut · Copper',bg:'#302016',bg2:'#100b08',panel:'#493020',ink:'#fff0dc',accent:'#e6bd88',accent2:'#91a17a',style:'rustic',font:'DM Sans',ml:'Manjari'},
+{id:'starlight',name:'Starlight Luxe',mood:'Obsidian · Rose gold',bg:'#202027',bg2:'#07070b',panel:'#303039',ink:'#fff1eb',accent:'#efb39d',accent2:'#c6a5a1',style:'starlight',font:'Playfair Display',ml:'Anek Malayalam'}
 ];
 let activeTemplate=templates[0];
 const design={name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,gold:activeTemplate.accent};
@@ -193,92 +193,41 @@ function drawOrnateBorder(c,t){
  c.restore();
 }
 function drawPhotoFrame(t){
- const c=ctx,has=loaded&&photo.complete&&photo.naturalWidth;let x=180,y=555,w=840,h=720,r=20;
- if(t.style==='snow'){x=210;y=540;w=780;h=690;r=390}
- if(t.style==='bethlehem'){x=240;y=555;w=720;h=670;r=350}
- if(t.style==='poinsettia'){x=180;y=555;w=840;h=700;r=28}
- if(t.style==='nordic'){x=210;y=545;w=780;h=710;r=14}
- if(t.style==='candy'){x=195;y=550;w=810;h=700;r=32}
- if(t.style==='kerala'){x=180;y=550;w=840;h=700;r=20}
- if(t.style==='window'){x=250;y=535;w=700;h=730;r=345}
- if(t.style==='rustic'){x=190;y=550;w=820;h=700;r=8}
- if(t.style==='starlight'){x=220;y=540;w=760;h=710;r=18}
- const pad=t.style==='nordic'?26: t.style==='rustic'?20:22;
- // Layered mount, fine keyline and soft shadow create a finished printed-card frame.
- c.save();c.shadowColor='#00000088';c.shadowBlur=30;c.shadowOffsetY=18;
- c.fillStyle=t.panel;c.beginPath();
- if(t.style==='snow'||t.style==='bethlehem')c.ellipse(x+w/2,y+h/2,w/2+pad,h/2+pad,0,0,Math.PI*2);
- else if(t.style==='window')c.roundRect(x-pad,y-pad,w+2*pad,h+2*pad,r+pad);
- else c.roundRect(x-pad,y-pad,w+2*pad,h+2*pad,r+pad);
- c.fill();c.restore();
- c.save();c.lineWidth=8;c.strokeStyle=t.accent;c.beginPath();
- if(t.style==='snow'||t.style==='bethlehem')c.ellipse(x+w/2,y+h/2,w/2+pad,h/2+pad,0,0,Math.PI*2);
- else c.roundRect(x-pad,y-pad,w+2*pad,h+2*pad,r+pad);
- c.stroke();c.lineWidth=2;c.strokeStyle=t.accent2;c.beginPath();
- if(t.style==='snow'||t.style==='bethlehem')c.ellipse(x+w/2,y+h/2,w/2+pad-9,h/2+pad-9,0,0,Math.PI*2);
- else c.roundRect(x-pad+9,y-pad+9,w+2*pad-18,h+2*pad-18,Math.max(3,r+pad-9));
- c.stroke();c.restore();
- c.save();c.beginPath();
- if(t.style==='snow'||t.style==='bethlehem')c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);
- else if(t.style==='window')c.roundRect(x,y,w,h,r);
- else c.roundRect(x,y,w,h,r);
- c.clip();
- if(has){const sq=getSquareCanvas(1200);c.drawImage(sq,x,y,w,h)}
- else{c.fillStyle=t.panel;c.fillRect(x,y,w,h);star(c,x+w/2,y+h/2-35,48,t.accent,4);c.font='600 29px "'+t.ml+'",sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';c.fillText('നിങ്ങളുടെ ഫോട്ടോ ഇവിടെ ചേർക്കൂ',x+w/2,y+h/2+70)}
- c.restore();
- // Fine inner keyline around the actual photograph.
- c.save();c.lineWidth=3;c.strokeStyle=t.ink;c.globalAlpha=.62;c.beginPath();
- if(t.style==='snow'||t.style==='bethlehem')c.ellipse(x+w/2,y+h/2,w/2-3,h/2-3,0,0,Math.PI*2);
- else c.roundRect(x+3,y+3,w-6,h-6,Math.max(3,r-3));
- c.stroke();c.restore();
- // Tiny corner jewels are deliberately outside the photo crop.
- if(t.style!=='snow'&&t.style!=='bethlehem')[[x-pad+7,y-pad+7],[x+w+pad-7,y-pad+7],[x-pad+7,y+h+pad-7],[x+w+pad-7,y+h+pad-7]].forEach(([cx,cy])=>star(c,cx,cy,12,t.accent2,4));
- return {x,y,w,h};
+ const c=ctx,has=loaded&&photo.complete&&photo.naturalWidth;
+ const p=({royal:{x:205,y:565,w:790,h:700,r:34},snow:{x:250,y:570,w:700,h:700,r:350},bethlehem:{x:250,y:565,w:700,h:700,r:350},poinsettia:{x:165,y:575,w:870,h:690,r:30},nordic:{x:215,y:570,w:770,h:710,r:10},candy:{x:190,y:575,w:820,h:690,r:42},kerala:{x:175,y:575,w:850,h:690,r:24},window:{x:255,y:560,w:690,h:720,r:250},rustic:{x:185,y:575,w:830,h:690,r:8},starlight:{x:215,y:565,w:770,h:700,r:26}})[t.style]||{x:205,y:565,w:790,h:700,r:30};
+ const {x,y,w,h,r}=p,pad=26;
+ c.save();c.shadowColor='#000000bb';c.shadowBlur=34;c.shadowOffsetY=18;c.fillStyle=t.panel;c.beginPath();if(t.style==='snow'||t.style==='bethlehem')c.ellipse(x+w/2,y+h/2,w/2+pad,h/2+pad,0,0,Math.PI*2);else c.roundRect(x-pad,y-pad,w+2*pad,h+2*pad,r+pad);c.fill();c.restore();
+ c.save();c.lineWidth=10;c.strokeStyle=t.accent;c.beginPath();if(t.style==='snow'||t.style==='bethlehem')c.ellipse(x+w/2,y+h/2,w/2+pad,h/2+pad,0,0,Math.PI*2);else c.roundRect(x-pad,y-pad,w+2*pad,h+2*pad,r+pad);c.stroke();c.lineWidth=3;c.strokeStyle=t.accent2;c.beginPath();if(t.style==='snow'||t.style==='bethlehem')c.ellipse(x+w/2,y+h/2,w/2+pad-10,h/2+pad-10,0,0,Math.PI*2);else c.roundRect(x-pad+10,y-pad+10,w+2*pad-20,h+2*pad-20,Math.max(4,r+pad-10));c.stroke();c.restore();
+ c.save();c.beginPath();if(t.style==='snow'||t.style==='bethlehem')c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);else c.roundRect(x,y,w,h,r);c.clip();if(has){const sq=getSquareCanvas(1400);c.drawImage(sq,x,y,w,h)}else{c.fillStyle=t.panel;c.fillRect(x,y,w,h);star(c,x+w/2,y+h/2-45,52,t.accent,4);c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';c.font='600 29px "Noto Sans Malayalam",sans-serif';c.fillText('നിങ്ങളുടെ ഫോട്ടോ ഇവിടെ ചേർക്കൂ',x+w/2,y+h/2+65)}c.restore();
+ c.save();c.lineWidth=3;c.strokeStyle=t.ink;c.globalAlpha=.72;c.beginPath();if(t.style==='snow'||t.style==='bethlehem')c.ellipse(x+w/2,y+h/2,w/2-4,h/2-4,0,0,Math.PI*2);else c.roundRect(x+4,y+4,w-8,h-8,Math.max(3,r-4));c.stroke();c.restore();
+ [[x-pad+8,y-pad+8],[x+w+pad-8,y-pad+8],[x-pad+8,y+h+pad-8],[x+w+pad-8,y+h+pad-8]].forEach(([cx,cy])=>star(c,cx,cy,13,t.accent2,4));return p;
+}
+function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,weight='500'){
+ const words=String(text||'').trim().split(/\s+/).filter(Boolean);let size=startSize,lines=[];
+ for(;size>=minSize;size--){c.font=weight+' '+size+'px "'+fontFamily+'", "Noto Sans Malayalam", sans-serif';lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(c.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);if(lines.length<=maxLines&&lines.every(v=>c.measureText(v).width<=maxWidth))return {lines,size}}
+ c.font=weight+' '+minSize+'px "'+fontFamily+'", "Noto Sans Malayalam", sans-serif';lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(c.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return {lines,size:minSize};
+}
+function drawMessageBlock(c,t,message){
+ const x=118,y=1320,w=964,h=285;c.save();c.fillStyle='#00000024';c.beginPath();c.roundRect(x,y,w,h,18);c.fill();c.strokeStyle=t.accent2;c.globalAlpha=.85;c.lineWidth=2;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,13);c.stroke();c.globalAlpha=1;star(c,600,1352,12,t.accent,4);
+ const result=wrapTextToFit(c,message,w-90,6,t.ml,31,20,'500');c.font='500 '+result.size+'px "'+t.ml+'", "Noto Sans Malayalam", sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';const lh=Math.min(47,Math.max(30,result.size*1.45)),total=result.lines.length*lh,start=1465-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-90));c.restore();
 }
 function drawCard(){
- const c=ctx,w=1200,h=1600,t=activeTemplate;
- c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
- const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,t.bg);bg.addColorStop(1,t.bg2);c.fillStyle=bg;c.fillRect(0,0,w,h);
- drawOrnateBorder(c,t);
- // Template-specific background artwork
- if(t.style==='snow'){for(let i=0;i<95;i++){const x=(i*137+33)%w,y=(i*211+41)%h;c.fillStyle='#ffffff';c.globalAlpha=.22+(i%4)*.12;c.beginPath();c.arc(x,y,2+i%4,0,Math.PI*2);c.fill()}c.globalAlpha=1}
- if(t.style==='royal'||t.style==='bethlehem'||t.style==='starlight'){for(let i=0;i<46;i++){const x=(i*191+73)%w,y=(i*277+55)%h;star(c,x,y,3+i%4,t.accent,4)}}
- if(t.style==='poinsettia'){for(let i=0;i<6;i++){const x=i%2?1050:150,y=150+Math.floor(i/2)*620;c.save();c.translate(x,y);for(let j=0;j<6;j++){c.rotate(Math.PI/3);c.fillStyle=i%2?'#e9b4a0':'#d99b85';c.globalAlpha=.7;c.beginPath();c.ellipse(0,-26,13,35,0,0,Math.PI*2);c.fill()}c.globalAlpha=1;c.restore()}}
- if(t.style==='nordic'||t.style==='rustic'){c.strokeStyle=t.accent;c.lineWidth=4;c.globalAlpha=.6;c.beginPath();c.moveTo(85,75);c.lineTo(85,1525);c.moveTo(1115,75);c.lineTo(1115,1525);c.stroke();c.globalAlpha=1}
- if(t.style==='candy'){c.save();c.strokeStyle='#fff4e7';c.lineWidth=16;c.globalAlpha=.7;for(let y=0;y<h;y+=130){c.beginPath();c.moveTo(0,y);c.lineTo(1200,y+80);c.stroke()}c.restore()}
- if(t.style==='kerala'){c.strokeStyle=t.accent;c.lineWidth=8;c.globalAlpha=.65;for(let y=95;y<1600;y+=65){c.beginPath();c.moveTo(45,y);c.lineTo(1155,y);c.stroke()}c.globalAlpha=1}
- if(t.style==='window'){c.save();c.strokeStyle=t.accent;c.lineWidth=9;c.strokeRect(55,55,1090,1490);c.beginPath();c.moveTo(600,55);c.lineTo(600,1545);c.moveTo(55,800);c.lineTo(1145,800);c.stroke();c.restore()}
- if(t.style==='rustic'){c.save();c.strokeStyle=t.accent;c.setLineDash([15,12]);c.lineWidth=5;c.strokeRect(65,65,1070,1470);c.restore()}
- if(t.style==='starlight'){const g=c.createRadialGradient(600,550,20,600,700,900);g.addColorStop(0,'#ffffff12');g.addColorStop(1,'#00000000');c.fillStyle=g;c.fillRect(0,0,w,h)}
- // Framing and title hierarchy vary per template
- const topY=t.style==='snow'?145: t.style==='nordic'?150:125;
- c.textAlign='center';c.textBaseline='middle';
- c.fillStyle=t.accent;c.font='700 22px "DM Sans",Arial';c.fillText('A SEASON OF LOVE  ·  PEACE  ·  HOPE',600,topY);
- if(brandLogoImage.complete&&brandLogoImage.naturalWidth){const maxW=360,maxH=92,scale=Math.min(maxW/brandLogoImage.naturalWidth,maxH/brandLogoImage.naturalHeight);c.drawImage(brandLogoImage,(w-brandLogoImage.naturalWidth*scale)/2,topY+24,brandLogoImage.naturalWidth*scale,brandLogoImage.naturalHeight*scale)}
- const titleY=t.style==='snow'?330: t.style==='kerala'?325:350;
- c.fillStyle=t.ink;const titleSize=fitCanvasText(c,'Merry Christmas',1000,82,58,t.font);c.font='700 '+titleSize+'px "'+t.font+'",Georgia';c.fillText('Merry Christmas',600,titleY);
- c.fillStyle=t.accent;const mlTitleSize=fitCanvasText(c,'ക്രിസ്മസ് ആശംസകൾ',1000,52,36,t.ml);c.font='700 '+mlTitleSize+'px "'+t.ml+'",sans-serif';c.fillText('ക്രിസ്മസ് ആശംസകൾ',600,titleY+76);
- c.fillStyle=t.ink;c.font='600 20px "DM Sans",Arial';c.fillText(t.style==='kerala'?'സ്നേഹവും സമാധാനവും നിറയട്ടെ':'LOVE  ·  JOY  ·  TOGETHERNESS',600,titleY+122);
- // Distinct template ornaments and photo frame composition
- if(t.style==='royal'){rounded(c,95,75,1010,1450,28,null,t.accent,3);star(c,600,505,24,t.accent,8)}
- if(t.style==='snow'){c.strokeStyle='#ffffff';c.lineWidth=3;c.beginPath();c.arc(600,860,440,0,Math.PI*2);c.stroke();star(c,140,450,27,'#fff',6);star(c,1060,460,27,'#fff',6)}
- if(t.style==='bethlehem'){star(c,600,505,62,t.accent,8);c.strokeStyle=t.accent;c.lineWidth=3;c.beginPath();c.moveTo(600,465);c.lineTo(600,545);c.moveTo(560,505);c.lineTo(640,505);c.stroke()}
- if(t.style==='poinsettia'){c.fillStyle=t.accent;c.font='700 26px Georgia';c.fillText('✦  ❧  ✦',600,510)}
- if(t.style==='nordic'){c.fillStyle=t.accent;c.font='700 34px Georgia';c.fillText('✧  ✧  ✧',600,500)}
- if(t.style==='candy'){c.fillStyle='#fff4e7';c.font='700 30px Georgia';c.fillText('❄  ✦  ❄',600,510)}
- if(t.style==='kerala'){c.fillStyle=t.accent;c.font='700 28px Georgia';c.fillText('✺   ✧   ✺',600,505)}
- if(t.style==='window'){star(c,600,485,50,t.accent,8)}
- if(t.style==='rustic'){c.fillStyle=t.accent;c.font='700 27px Georgia';c.fillText('❧  MERRY & BRIGHT  ❧',600,505)}
- if(t.style==='starlight'){star(c,600,495,46,t.accent,8);c.strokeStyle=t.accent;c.lineWidth=2;c.beginPath();c.arc(600,495,72,0,Math.PI*2);c.stroke()}
- const frame=drawPhotoFrame(t);
- const message=$('message').value.trim()||'May love, peace and happiness fill your home this Christmas.';
- const msgFont='500 31px "'+t.ml+'",sans-serif';
- drawWrapped(c,message,600,1390,990,46,4,msgFont,t.ink);
- c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';
- c.fillText(t.style==='nordic'?'WISHING YOU A PEACEFUL CHRISTMAS':'MERRY CHRISTMAS  ·  HAPPY NEW YEAR',600,1515);
- if(t.style==='snow'){c.fillStyle=t.ink;c.font='700 18px "DM Sans",Arial';c.fillText('LET IT SNOW · LET IT GLOW',600,1560)}
- if(t.style==='rustic'){c.fillStyle=t.ink;c.font='600 20px "'+t.ml+'",sans-serif';c.fillText('സ്നേഹത്തോടെ ആശംസിക്കുന്നു',600,1560)}
+ const c=ctx,w=1200,h=1800,t=activeTemplate;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
+ const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,t.bg);bg.addColorStop(.55,t.bg2);bg.addColorStop(1,t.bg);c.fillStyle=bg;c.fillRect(0,0,w,h);
+ c.save();c.lineJoin='round';c.strokeStyle=t.accent;c.lineWidth=9;c.beginPath();c.roundRect(30,30,1140,1740,32);c.stroke();c.strokeStyle=t.accent2;c.lineWidth=2.5;c.beginPath();c.roundRect(51,51,1098,1698,23);c.stroke();if(t.style==='snow'){c.setLineDash([8,12]);c.strokeStyle=t.ink;c.lineWidth=2;c.beginPath();c.roundRect(70,70,1060,1660,18);c.stroke();c.setLineDash([])}if(t.style==='window'){c.strokeStyle=t.accent2;c.lineWidth=4;c.strokeRect(72,72,1056,1656)}if(t.style==='nordic'){c.strokeStyle=t.accent2;c.lineWidth=3;c.beginPath();c.moveTo(100,90);c.lineTo(100,1710);c.moveTo(1100,90);c.lineTo(1100,1710);c.stroke()}[[83,83],[1117,83],[83,1717],[1117,1717]].forEach(([x,y])=>star(c,x,y,18,t.accent,4));c.restore();
+ if(t.style==='snow'){for(let i=0;i<90;i++){const x=(i*137+33)%w,y=(i*211+41)%h;c.globalAlpha=.16;c.fillStyle=t.ink;c.beginPath();c.arc(x,y,2+i%4,0,Math.PI*2);c.fill()}c.globalAlpha=1}
+ if(['poinsettia','candy','kerala','rustic','starlight'].includes(t.style)){c.save();c.globalAlpha=.25;c.strokeStyle=t.accent2;c.lineWidth=4;for(let i=0;i<10;i++){const x=i%2?1080:120,y=150+i*155;c.beginPath();c.arc(x,y,12+(i%3)*8,0,Math.PI*2);c.stroke()}c.restore()}
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 22px "DM Sans",Arial';c.fillText('A SEASON OF LOVE  ·  PEACE  ·  HOPE',600,112);
+ if(brandLogoImage.complete&&brandLogoImage.naturalWidth){const mw=330,mh=90,sc=Math.min(mw/brandLogoImage.naturalWidth,mh/brandLogoImage.naturalHeight);c.drawImage(brandLogoImage,(w-brandLogoImage.naturalWidth*sc)/2,150,brandLogoImage.naturalWidth*sc,brandLogoImage.naturalHeight*sc)}
+ const ts=fitCanvasText(c,'Merry Christmas',1000,91,57,t.font);c.font='700 '+ts+'px "'+t.font+'",Georgia';c.fillStyle=t.ink;c.fillText('Merry Christmas',600,330);
+ const ms=fitCanvasText(c,'ക്രിസ്മസ് ആശംസകൾ',1000,59,38,t.ml);c.font='700 '+ms+'px "'+t.ml+'", "Noto Sans Malayalam", sans-serif';c.fillStyle=t.accent;c.fillText('ക്രിസ്മസ് ആശംസകൾ',600,420);
+ c.font='600 21px "DM Sans",Arial';c.fillStyle=t.ink;c.fillText(t.style==='kerala'?'സ്നേഹവും സമാധാനവും നിറയട്ടെ':'LOVE  ·  JOY  ·  TOGETHERNESS',600,480);
+ if(['royal','bethlehem','window','starlight'].includes(t.style))star(c,600,520,34,t.accent,8);else if(t.style==='snow'){star(c,170,520,24,t.accent,6);star(c,1030,520,24,t.accent,6)}else{c.fillStyle=t.accent;c.font='700 30px Georgia';c.fillText(t.style==='rustic'?'❧  MERRY & BRIGHT  ❧':'✦   ✧   ✦',600,520)}
+ drawPhotoFrame(t);
+ const message=$('message').value.trim()||'May love, peace and happiness fill your home this Christmas.';drawMessageBlock(c,t,message);
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 22px "DM Sans",Arial';c.fillText(t.style==='nordic'?'WISHING YOU A PEACEFUL CHRISTMAS':'MERRY CHRISTMAS  ·  HAPPY NEW YEAR',600,1660);c.fillStyle=t.ink;c.font='600 18px "DM Sans",Arial';c.fillText('OJILZTAG.COM  ·  WITH LOVE & WARM WISHES',600,1705);
 }
+
 const greetingMessages=[
 {label:"Love & Peace",text:"May love and peace fill every heart this Christmas."},
 {label:"Joyful Christmas",text:"Wishing you a Christmas filled with joy, laughter and warmth."},
@@ -344,13 +293,13 @@ function renderTemplatePicker(){
 function selectTemplate(id){
  const next=templates.find(t=>t.id===id);if(!next)return;activeTemplate=next;design.name=next.name;design.a=next.bg;design.b=next.bg2;design.gold=next.accent;
  renderTemplatePicker();$('templateStatus').textContent='Selected · '+next.name+' — '+next.mood;$('previewTemplateName').textContent=String(templates.indexOf(next)+1).padStart(2,'0')+' · '+next.name;
- trackEvent('design_selected',{channel:next.id});drawCard();
+ trackEvent('design_selected',{channel:next.id});if(document.fonts)document.fonts.load('700 60px \"'+next.ml+'\"').then(drawCard).catch(drawCard);else drawCard();
 }
 renderTemplatePicker();
 function updateMessageChoices(){const sel=$('messageChoice');sel.innerHTML='<option value="">Select a greeting message</option>';greetingMessages.forEach((m,i)=>{const o=document.createElement('option');o.value=m.text;o.textContent=String(i+1).padStart(2,'0')+' · '+m.label;sel.appendChild(o)});}
 updateMessageChoices();
 $('messageChoice').addEventListener('change',()=>{if($('messageChoice').value)$('message').value=$('messageChoice').value;drawCard()});
-$('message').addEventListener('input',drawCard);
+$('message').addEventListener('input',()=>{if(document.fonts)document.fonts.load('500 31px \"'+activeTemplate.ml+'\"').then(drawCard).catch(drawCard);else drawCard()});
 function normalisePhone(v){let n=String(v||'').replace(/[^0-9]/g,'');if(n.length===10)n='91'+n;if(n.length<10||n.length>15)return '';return n}
 $('pickContact').onclick=async()=>{try{if(!navigator.contacts||!navigator.contacts.select){setStatus('mainStatus','Contacts picker is not available in this browser. Enter the number manually.');return}const people=await navigator.contacts.select(['name','tel'],{multiple:false});if(people?.[0]?.tel?.[0])$('recipientPhone').value=people[0].tel[0]}catch(e){if(e.name!=='AbortError')setStatus('mainStatus','Could not select contact. Enter the number manually.')}};
 async function downloadCard(){drawCard();const blob=await blobOf(canvas);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=currentId+'_CHRISTMAS_GREETING.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return blob}
@@ -364,6 +313,6 @@ function startBells(){if(window.__bells)return;const AC=window.AudioContext||win
 $('musicBtn').onclick=()=>window.__bells?stopBells():startBells();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBells()});window.addEventListener('pagehide',stopBells);
 for(let i=0;i<36;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%5?'❄':'✦';f.style.left=Math.random()*100+'%';f.style.animationDuration=(11+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.fontSize=(8+Math.random()*12)+'px';$('snow').append(f)}
-trackEvent('page_view');if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawCard);drawCard();
+trackEvent('page_view');if(document.fonts&&document.fonts.ready){Promise.all([document.fonts.load('700 60px \"'+activeTemplate.ml+'\"'),document.fonts.load('500 31px \"'+activeTemplate.ml+'\"')]).then(drawCard).catch(drawCard)}drawCard();
 </script>
 </body></html>
