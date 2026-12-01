@@ -219,27 +219,27 @@ function drawOrnateBorder(c,t){
 function photoSpec(t){
  // Twenty distinct photo compositions: varied proportions, positions and silhouettes.
  const layouts=[
-  {x:300,y:405,w:600,h:575,shape:'arch'},
-  {x:155,y:465,w:890,h:470,shape:'rounded',r:34},
-  {x:330,y:405,w:540,h:575,shape:'oval'},
-  {x:265,y:430,w:670,h:535,shape:'scallop'},
-  {x:340,y:400,w:520,h:590,shape:'rounded',r:110},
-  {x:320,y:415,w:560,h:560,shape:'circle'},
-  {x:210,y:440,w:780,h:510,shape:'hex'},
-  {x:285,y:410,w:630,h:580,shape:'arch'},
-  {x:145,y:475,w:910,h:450,shape:'rounded',r:18},
-  {x:350,y:420,w:500,h:560,shape:'diamond'},
-  {x:260,y:430,w:680,h:545,shape:'oval'},
-  {x:325,y:410,w:550,h:580,shape:'shield'},
-  {x:185,y:450,w:830,h:510,shape:'ticket'},
-  {x:305,y:430,w:590,h:555,shape:'capsule'},
-  {x:220,y:445,w:760,h:520,shape:'octagon'},
-  {x:355,y:400,w:490,h:590,shape:'leaf'},
-  {x:170,y:455,w:860,h:500,shape:'notched'},
-  {x:285,y:415,w:630,h:570,shape:'scallop'},
-  {x:350,y:420,w:500,h:560,shape:'diamond'},
-  {x:205,y:445,w:790,h:520,shape:'rounded',r:150}
- ];;
+  {x:250,y:380,w:700,h:580,shape:'arch'},
+  {x:120,y:430,w:960,h:520,shape:'rounded',r:34},
+  {x:270,y:380,w:660,h:580,shape:'oval'},
+  {x:230,y:400,w:740,h:560,shape:'scallop'},
+  {x:280,y:380,w:640,h:580,shape:'rounded',r:110},
+  {x:290,y:380,w:620,h:580,shape:'circle'},
+  {x:160,y:410,w:880,h:550,shape:'hex'},
+  {x:250,y:380,w:700,h:580,shape:'arch'},
+  {x:120,y:430,w:960,h:520,shape:'rounded',r:18},
+  {x:250,y:370,w:700,h:590,shape:'diamond'},
+  {x:250,y:390,w:700,h:570,shape:'oval'},
+  {x:290,y:380,w:620,h:580,shape:'shield'},
+  {x:140,y:420,w:920,h:540,shape:'ticket'},
+  {x:260,y:400,w:680,h:560,shape:'capsule'},
+  {x:180,y:400,w:840,h:560,shape:'octagon'},
+  {x:290,y:380,w:620,h:580,shape:'leaf'},
+  {x:140,y:420,w:920,h:540,shape:'notched'},
+  {x:230,y:390,w:740,h:570,shape:'scallop'},
+  {x:230,y:370,w:740,h:590,shape:'diamond'},
+  {x:150,y:410,w:900,h:550,shape:'rounded',r:150}
+ ];;;
  return layouts.map(p=>({...p,y:p.y+20}))[templates.findIndex(item=>item.id===t.id)]||{...layouts[0],y:layouts[0].y+20};
 }
 function tracePhotoShape(c,p,expand=0){
@@ -356,17 +356,17 @@ function drawCard(){
  if(['poinsettia','candy','kerala','rustic','starlight','nativity','chapel','evergreen','wreath','candlelight','angelic','holly','ornament','village','bells'].includes(t.style)){c.save();c.globalAlpha=.2;c.strokeStyle=t.accent2;c.lineWidth=3;for(let i=0;i<8;i++){const x=i%2?1080:120,y=145+i*175;c.beginPath();c.arc(x,y,12+(i%3)*7,0,Math.PI*2);c.stroke()}c.restore()}
  const occasion=$('occasion')?.value||'christmas';
  const titleLines=occasion==='both'?['Merry Christmas &','Happy New Year']:[occasion==='newyear'?'Happy New Year':'Merry Christmas'];
- c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';c.fillText('LOVE · PEACE · HOPE',600,72);
- const titleSize=fitCanvasText(c,titleLines.length===2?titleLines[0]:titleLines[0],1080,titleLines.length===2?91:100,66,'Playfair Display');
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';c.fillText('LOVE · PEACE · HOPE',600,70);
+ const titleSize=fitCanvasText(c,titleLines[0],1080,titleLines.length===2?88:100,64,'Playfair Display');
  c.font='700 '+titleSize+'px "Playfair Display",Georgia,serif';
  const titleGradient=c.createLinearGradient(180,0,1020,0);titleGradient.addColorStop(0,'#fff8e3');titleGradient.addColorStop(.48,t.accent);titleGradient.addColorStop(1,'#fff4d6');c.fillStyle=titleGradient;
- if(titleLines.length===2){c.fillText(titleLines[0],600,165);c.fillText(titleLines[1],600,250)}
- else c.fillText(titleLines[0],600,205);
- c.font='700 24px "DM Sans",Arial';c.fillStyle=t.accent;
+ if(titleLines.length===2){c.fillText(titleLines[0],600,150);c.fillText(titleLines[1],600,238)}
+ else c.fillText(titleLines[0],600,190);
+ c.font='700 22px "DM Sans",Arial';c.fillStyle=t.accent;
  const subtitle=occasion==='newyear'?'A FRESH YEAR · A WORLD OF POSSIBILITIES':occasion==='both'?'CELEBRATING LOVE · JOY · NEW BEGINNINGS':'A SEASON OF LOVE · JOY · TOGETHERNESS';
- const subtitleY=titleLines.length===2?320:300;c.fillText(subtitle,600,subtitleY);star(c,600,subtitleY+38,12,t.accent,8);
+ const subtitleY=titleLines.length===2?300:280;c.fillText(subtitle,600,subtitleY);star(c,600,subtitleY+34,11,t.accent,8);
  const recipient=$('recipientName')?.value.trim()||'',sender=$('senderName')?.value.trim()||'';
- if(recipient){const nameSize=fitCanvasText(c,'FOR '+recipient.toUpperCase(),1000,34,23,'DM Sans');c.fillStyle=t.accent;c.font='600 '+nameSize+'px "DM Sans",Arial';c.fillText('FOR '+recipient.toUpperCase(),600,titleLines.length===2?390:380)}
+ if(recipient){const nameSize=fitCanvasText(c,'FOR '+recipient.toUpperCase(),1000,32,22,'DM Sans');c.fillStyle=t.accent;c.font='600 '+nameSize+'px "DM Sans",Arial';c.fillText('FOR '+recipient.toUpperCase(),600,365)}
  drawTemplateArt(c,t);drawPhotoFrame(t);
  const message=$('message').value.trim()||(occasion==='newyear'?'May the New Year bring fresh hope, good health and happiness.':'May love, peace and happiness fill your home this Christmas.');
  drawMessageBlock(c,t,message);
