@@ -305,7 +305,7 @@ function photoSpec(t){
  const w=widths[index]||505,h=Math.round(w*4/3);
  // Balanced vertical rhythm: give the greeting header breathing room and keep
  // the portrait, message and signature comfortably inside the same 3:4 canvas.
- return {...layouts[index],x:Math.round((1200-w)/2),y:390,w,h};
+ return {...layouts[index],x:Math.round((1200-w)/2),y:365,w,h};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
@@ -359,9 +359,9 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
 function drawMessageBlock(c,t,message){
  // A generous, content-first message panel shared by every card design.
  // Keep the complete greeting visible and let the font fit the available space.
- const x=105,y=985,w=990,h=350;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,28);c.fill();
+ const x=105,y=1000,w=990,h=320;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,28);c.fill();
  c.strokeStyle=t.accent2;c.globalAlpha=.95;c.lineWidth=3;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,22);c.stroke();c.globalAlpha=1;
- const result=wrapTextToFit(c,message,w-92,10,'DM Sans',38,27,'700');c.font='700 '+result.size+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
+ const result=wrapTextToFit(c,message,w-92,9,'DM Sans',38,27,'700');c.font='700 '+result.size+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
  const lh=Math.max(33,result.size*1.13),total=result.lines.length*lh,start=y+h/2-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-112));c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
