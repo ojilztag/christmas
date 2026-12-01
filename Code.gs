@@ -44,6 +44,34 @@ function doPost(e) {
   }
 }
 
+function getCardFolder_(cardId){const root=getRootFolder_();const it=root.getFoldersByName(cardId);return it.hasNext()?it.next():root.createFolder(cardId);}
+function uploadOriginal_(d){
+ if(!d.creationId||!d.originalBase64)throw new Error('Missing original photo data');
+ checkBase64Size_(d.originalBase64,CFG.MAX_ORIGINAL_BYTES,'Original photo');
+ const lock=LockService.getScriptLock();lock.waitLock(15000);
+ try{
+  const cardId=cleanName_(d.creationId),folder=getCardFolder_(cardId),name=cardId+'_ORIGINAL'+extensionFor_(d.originalType);
+  const files=folder.getFilesByName(name);let file=files.hasNext()?files.next():saveBase64_(folder,d.originalBase64,d.originalType||'image/jpeg',name);
+  const rec={cardId:cardId,originalFileId:file.getId(),originalFilename:String(d.originalName||''),uploadedAt:new Date().toISOString()};
+  folder.createFile(cardId+'_ORIGINAL_RECORD.json',JSON.stringify(rec,null,2),MimeType.PLAIN_TEXT);
+  recordEvent_({eventType:'photo_saved',sessionId:cardId,cardId:cardId,referralId:d.ref||'',design:d.design||'',channel:'original_upload'});
+  return json_({ok:true,cardId:cardId,originalFileId:file.getId()});
+ }finally{lock.releaseLock()}
+}
+function uploadCrop_(d){
+ if(!d.creationId||!d.squareBase64)throw new Error('Missing cropped photo data');
+ checkBase64Size_(d.squareBase64,CFG.MAX_SQUARE_BYTES,'Cropped photo');
+ const lock=LockService.getScriptLock();lock.waitLock(15000);
+ try{
+  const cardId=cleanName_(d.creationId),folder=getCardFolder_(cardId),name=cardId+'_CROPPED.jpg';
+  const files=folder.getFilesByName(name);let file=files.hasNext()?files.next():saveBase64_(folder,d.squareBase64,'image/jpeg',name);
+  const rec={cardId:cardId,croppedFileId:file.getId(),crop:{scale:Number(d.cropScale||1),offsetX:Number(d.cropOffsetX||0),offsetY:Number(d.cropOffsetY||0)},savedAt:new Date().toISOString()};
+  folder.createFile(cardId+'_CROP_RECORD.json',JSON.stringify(rec,null,2),MimeType.PLAIN_TEXT);
+  recordEvent_({eventType:'crop_saved',sessionId:cardId,cardId:cardId,referralId:d.ref||'',design:d.design||'',channel:'crop_upload'});
+  return json_({ok:true,cardId:cardId,croppedFileId:file.getId()});
+ }finally{lock.releaseLock()}
+}
+
 function saveCard_(data) {
   validatePayload_(data);
   const lock=LockService.getScriptLock(); lock.waitLock(15000);
@@ -116,7 +144,7 @@ function getSheet_(name) {
 }
 function recordEvent_(d) {
   const type=String(d.eventType||'').slice(0,50);
-  const allowed=['page_view','card_preview','download','share_started','whatsapp_opened','referral_visit','design_selected','photo_selected','crop_applied','crop_cancelled','crop_adjusted','crop_reset','photo_saved'];
+  const allowed=['page_view','card_preview','download','share_started','whatsapp_opened','referral_visit','design_selected','photo_selected','crop_applied','crop_cancelled','crop_adjusted','crop_reset','photo_saved','crop_saved'];
   if(allowed.indexOf(type)<0) throw new Error('Unsupported event type');
   const eventId=Utilities.getUuid();
   const session=cleanName_(d.sessionId||'anonymous'),card=cleanName_(d.cardId||''),ref=cleanName_(d.referralId||''),design=String(d.design||'').slice(0,80),channel=String(d.channel||'').slice(0,40);
