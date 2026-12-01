@@ -240,7 +240,7 @@ function photoSpec(t){
   {x:230,y:370,w:740,h:590,shape:'diamond'},
   {x:150,y:410,w:900,h:550,shape:'rounded',r:150}
  ];;;
- return layouts.map(p=>({...p,y:p.y+20}))[templates.findIndex(item=>item.id===t.id)]||{...layouts[0],y:layouts[0].y+20};
+ return layouts.map(p=>{const w=Math.min(1040,Math.round(p.w*1.22)),h=Math.min(610,Math.round(p.h*1.05));return {...p,x:Math.round((1200-w)/2),y:p.y+60,w,h}})[templates.findIndex(item=>item.id===t.id)]||{...layouts[0],x:80,y:layouts[0].y+60,w:1040,h:610};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
@@ -277,10 +277,10 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
  c.font=weight+' '+minSize+'px "'+fontFamily+'",sans-serif';const result=build();return {lines:result.slice(0,maxLines),size:minSize};
 }
 function drawMessageBlock(c,t,message){
- const x=105,y=1030,w=990,h=265;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,265,26);c.fill();
- c.strokeStyle=t.accent2;c.globalAlpha=.9;c.lineWidth=3;c.beginPath();c.roundRect(x+8,y+8,w-16,249,20);c.stroke();c.globalAlpha=1;
- const result=wrapTextToFit(c,message,w-105,4,'DM Sans',43,30,'700');c.font='700 '+result.size+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
- const lh=Math.max(54,result.size*1.42),total=result.lines.length*lh,start=y+132-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-105));c.restore();
+ const x=105,y=1120,w=990,h=215;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,26);c.fill();
+ c.strokeStyle=t.accent2;c.globalAlpha=.9;c.lineWidth=3;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,20);c.stroke();c.globalAlpha=1;
+ const result=wrapTextToFit(c,message,w-105,4,'DM Sans',40,28,'700');c.font='700 '+result.size+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
+ const lh=Math.max(48,result.size*1.34),total=result.lines.length*lh,start=y+h/2-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-105));c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
  c.save();c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.moveTo(x,y-r-42);c.lineTo(x,y-r);c.stroke();c.fillStyle=color;c.fillRect(x-r*.22,y-r-8,r*.44,12);const g=c.createRadialGradient(x-r*.3,y-r*.3,2,x,y,r);g.addColorStop(0,shine||'#fff2c9');g.addColorStop(.3,color);g.addColorStop(1,'#171018');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.strokeStyle=color;c.lineWidth=2;c.stroke();c.restore();
