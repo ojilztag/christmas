@@ -109,10 +109,8 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
   </div>
   <p class="share-note">Share the finished greeting image with friends and family. On devices that support image sharing, select WhatsApp or your preferred app directly.</p>
   <div class="status" id="mainStatus" role="status" aria-live="polite"></div>
-  <div class="privacy"><span>✧</span><span><strong>Made to be shared.</strong> A little message of love can make someone's Christmas brighter.</span></div>
  </section>
 </main>
-<footer class="footer">Created with love · <b>OJILZTAG.COM</b> · Christmas Greetings 2026</footer>
 </div>
 <div class="modal" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
  <div class="modal-box"><h2 id="cropTitle">Adjust Your Photo</h2><p class="sub" style="text-align:center;margin:0">Drag to position your photo. Use + / − to zoom.</p>
@@ -321,9 +319,9 @@ function drawCard(){
  if(['snow','angelic','village'].includes(t.style)){for(let i=0;i<72;i++){const x=(i*137+33)%w,y=(i*179+41)%h;c.globalAlpha=.14;c.fillStyle=t.ink;c.beginPath();c.arc(x,y,2+i%4,0,Math.PI*2);c.fill()}c.globalAlpha=1}
  if(['poinsettia','candy','kerala','rustic','starlight','nativity','chapel','evergreen','wreath','candlelight','angelic','holly','ornament','village','bells'].includes(t.style)){c.save();c.globalAlpha=.2;c.strokeStyle=t.accent2;c.lineWidth=3;for(let i=0;i<8;i++){const x=i%2?1080:120,y=145+i*175;c.beginPath();c.arc(x,y,12+(i%3)*7,0,Math.PI*2);c.stroke()}c.restore()}
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';c.fillText('A SEASON OF LOVE  ·  PEACE  ·  HOPE',600,72);
- // Exact original transparent PNG, placed at the bottom of the card.
- if(brandLogoImage.complete&&brandLogoImage.naturalWidth){const maxW=500,maxH=68,ratio=Math.min(maxW/brandLogoImage.naturalWidth,maxH/brandLogoImage.naturalHeight),lw=brandLogoImage.naturalWidth*ratio,lh=brandLogoImage.naturalHeight*ratio;c.drawImage(brandLogoImage,(w-lw)/2,1480+(68-lh)/2,lw,lh)}
- const ts=fitCanvasText(c,'Merry Christmas',1080,112,86,t.font);c.font='700 '+ts+'px "'+t.font+'",Georgia';c.fillStyle=t.ink;c.fillText('Merry Christmas',600,260);
+ // OJILZTAG.COM logo at the top, matching the selected premium card concept.
+ if(brandLogoImage.complete&&brandLogoImage.naturalWidth){const maxW=520,maxH=118,ratio=Math.min(maxW/brandLogoImage.naturalWidth,maxH/brandLogoImage.naturalHeight),lw=brandLogoImage.naturalWidth*ratio,lh=brandLogoImage.naturalHeight*ratio;c.drawImage(brandLogoImage,(w-lw)/2,112+(118-lh)/2,lw,lh)}
+ const ts=fitCanvasText(c,'Merry Christmas',1080,112,86,t.font);c.font='700 '+ts+'px "'+t.font+'",Georgia';c.fillStyle=t.ink;c.fillText('Merry Christmas',600,285);
  c.font='700 26px "DM Sans",Arial';c.fillStyle=t.accent;c.fillText('LOVE  ·  JOY  ·  TOGETHERNESS',600,330);star(c,600,365,13,t.accent,8);
  drawTemplateArt(c,t);drawPhotoFrame(t);
  const message=$('message').value.trim()||'May love, peace and happiness fill your home this Christmas.';drawMessageBlock(c,t,message);
