@@ -237,7 +237,7 @@ function photoSpec(t){
   {x:375,y:405,w:450,h:565,shape:'diamond'},
   {x:290,y:440,w:620,h:480,shape:'rounded',r:150}
  ];
- return layouts[templates.findIndex(item=>item.id===t.id)]||layouts[0];
+ return layouts.map(p=>({...p,y:p.y+20}))[templates.findIndex(item=>item.id===t.id)]||{...layouts[0],y:layouts[0].y+20};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
@@ -348,18 +348,19 @@ function drawCard(){
  const occasion=$('occasion')?.value||'christmas';
  const title=occasion==='newyear'?'Happy New Year':occasion==='both'?'Merry Christmas & Happy New Year':'Merry Christmas';
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';c.fillText('LOVE · PEACE · HOPE',600,72);
- const ts=fitCanvasText(c,title,1080,116,78,'Playfair Display');c.font='700 '+ts+'px "Playfair Display",Georgia,serif';c.fillStyle=t.ink;c.fillText(title,600,215);
- c.font='600 24px "DM Sans",Arial';c.fillStyle=t.accent;c.fillText('A SEASON OF JOY AND TOGETHERNESS',600,275);star(c,600,320,13,t.accent,8);
+ const ts=fitCanvasText(c,title,1080,96,66,'Playfair Display');c.font='700 '+ts+'px "Playfair Display",Georgia,serif';c.fillStyle=t.ink;c.fillText(title,600,190);
+ c.font='600 23px "DM Sans",Arial';c.fillStyle=t.accent;c.fillText('A SEASON OF JOY AND TOGETHERNESS',600,290);star(c,600,330,12,t.accent,8);
  const recipient=$('recipientName')?.value.trim()||'',sender=$('senderName')?.value.trim()||'';
- if(recipient){const nameSize=fitCanvasText(c,'FOR '+recipient.toUpperCase(),1000,38,25,'DM Sans');c.fillStyle=t.accent;c.font='600 '+nameSize+'px "DM Sans",Arial';c.fillText('FOR '+recipient.toUpperCase(),600,355)}
+ if(recipient){const nameSize=fitCanvasText(c,'FOR '+recipient.toUpperCase(),1000,34,23,'DM Sans');c.fillStyle=t.accent;c.font='600 '+nameSize+'px "DM Sans",Arial';c.fillText('FOR '+recipient.toUpperCase(),600,370)}
  drawTemplateArt(c,t);drawPhotoFrame(t);
  const message=$('message').value.trim()||(occasion==='newyear'?'May the New Year bring fresh hope, good health and happiness.':'May love, peace and happiness fill your home this Christmas.');
  drawMessageBlock(c,t,message);
- c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 23px "DM Sans",Arial';
- c.fillText(occasion==='newyear'?'WISHING YOU A HAPPY NEW YEAR':occasion==='both'?'WARM WISHES FOR CHRISTMAS & NEW YEAR':'HEARTFELT CHRISTMAS WISHES',600,1365);
- c.fillStyle=t.ink;c.font='600 25px "Noto Sans Malayalam",sans-serif';c.fillText(occasion==='newyear'?'പുതുവത്സരാശംസകൾ':occasion==='both'?'ക്രിസ്മസ്-പുതുവത്സര ആശംസകൾ':'ഏവർക്കും ഹൃദയം നിറഞ്ഞ ക്രിസ്മസ് ആശംസകൾ',600,1405);
- c.fillStyle=t.accent;c.font='700 23px "DM Sans",Arial';c.fillText(sender?'WITH LOVE · '+sender.toUpperCase():'WITH LOVE',600,1450);
- c.fillStyle=t.ink;c.globalAlpha=.92;c.font='500 20px "Noto Sans Malayalam",sans-serif';c.fillText('സ്നേഹത്തോടെ ആശംസിക്കുന്നത്',600,1490);c.globalAlpha=1;
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';
+ c.fillText(occasion==='newyear'?'WISHING YOU A HAPPY NEW YEAR':occasion==='both'?'WARM WISHES FOR CHRISTMAS & NEW YEAR':'HEARTFELT CHRISTMAS WISHES',600,1355);
+ const mlWish=occasion==='newyear'?'ഏവർക്കും ഹൃദയം നിറഞ്ഞ പുതുവത്സരാശംസകൾ':occasion==='both'?'ഏവർക്കും ഹൃദയം നിറഞ്ഞ ക്രിസ്മസ്-പുതുവത്സര ആശംസകൾ':'ഏവർക്കും ഹൃദയം നിറഞ്ഞ ക്രിസ്മസ് ആശംസകൾ';
+ const mlSize=fitCanvasText(c,mlWish,1050,40,30,'Noto Sans Malayalam','600');c.fillStyle=t.ink;c.font='600 '+mlSize+'px "Noto Sans Malayalam",sans-serif';c.fillText(mlWish,600,1410);
+ c.fillStyle=t.accent;c.font='700 25px "DM Sans",Arial';c.fillText(sender?'WITH LOVE · '+sender.toUpperCase():'WITH LOVE',600,1480);
+ c.fillStyle=t.ink;c.globalAlpha=.9;c.font='600 17px "DM Sans",Arial';c.fillText('OJILZTAG.COM  ·  DIGITAL SUPPORT',600,1520);c.globalAlpha=1;
 }
 const greetingMessages=[
 {label:"Love & Peace",text:"May love and peace fill every heart this Christmas."},
