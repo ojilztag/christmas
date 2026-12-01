@@ -366,7 +366,23 @@ function drawCard(){
  const subtitle=occasion==='newyear'?'A FRESH YEAR · A WORLD OF POSSIBILITIES':occasion==='both'?'CELEBRATING LOVE · JOY · NEW BEGINNINGS':'A SEASON OF LOVE · JOY · TOGETHERNESS';
  const subtitleY=titleLines.length===2?300:280;c.fillText(subtitle,600,subtitleY);star(c,600,subtitleY+34,11,t.accent,8);
  const recipient=$('recipientName')?.value.trim()||'',sender=$('senderName')?.value.trim()||'';
- if(recipient){const nameSize=fitCanvasText(c,'FOR '+recipient.toUpperCase(),1000,32,22,'DM Sans');c.fillStyle=t.accent;c.font='600 '+nameSize+'px "DM Sans",Arial';c.fillText('FOR '+recipient.toUpperCase(),600,365)}
+ if(recipient){
+  const nameText='FOR '+recipient.toUpperCase();
+  const nameSize=fitCanvasText(c,nameText,650,36,24,'DM Sans','800');
+  c.save();c.textAlign='center';c.textBaseline='middle';
+  c.font='800 '+nameSize+'px "DM Sans",Arial,sans-serif';
+  const pillW=Math.max(300,Math.min(760,c.measureText(nameText).width+104)),pillH=58,pillX=600-pillW/2,pillY=348;
+  c.shadowColor='#00000070';c.shadowBlur=18;c.shadowOffsetY=6;
+  const pill=c.createLinearGradient(pillX,pillY,pillX+pillW,pillY+pillH);
+  pill.addColorStop(0,'#082f26');pill.addColorStop(.5,'#145b49');pill.addColorStop(1,'#082f26');
+  c.fillStyle=pill;c.beginPath();c.roundRect(pillX,pillY,pillW,pillH,29);c.fill();
+  c.shadowColor='transparent';c.lineWidth=3;c.strokeStyle=t.accent2;c.stroke();
+  c.lineWidth=1;c.strokeStyle='#fff2c6';c.globalAlpha=.72;c.beginPath();c.roundRect(pillX+7,pillY+7,pillW-14,pillH-14,22);c.stroke();
+  const nameGradient=c.createLinearGradient(pillX,0,pillX+pillW,0);
+  nameGradient.addColorStop(0,'#fff5d7');nameGradient.addColorStop(.5,t.accent);nameGradient.addColorStop(1,'#fff5d7');
+  c.globalAlpha=1;c.fillStyle=nameGradient;c.fillText(nameText,600,pillY+pillH/2);
+  c.restore();
+ }
  drawTemplateArt(c,t);drawPhotoFrame(t);
  const message=$('message').value.trim()||(occasion==='newyear'?'May the New Year bring fresh hope, good health and happiness.':'May love, peace and happiness fill your home this Christmas.');
  drawMessageBlock(c,t,message);
