@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071d16">
-<meta name="description" content="Create a beautiful personalised Christmas greeting card with your photo. Share love, peace and joy with friends and family.">
-<meta property="og:title" content="Christmas Greetings 2026 | OJILZTAG.COM">
-<meta property="og:description" content="Create your own Christmas greeting card and share the joy.">
+<meta name="description" content="Create a personalised Christmas and New Year 2027 photo greeting card in English, Malayalam or bilingual style. Share it with friends and family.">
+<meta property="og:title" content="Christmas & New Year Greetings 2027 | OJILZTAG.COM">
+<meta property="og:description" content="Personalise a photo greeting and share the joy with friends and family.">
 <title>Christmas Greetings 2026 | OJILZTAG.COM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -112,12 +112,12 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
    <button class="btn btn-outline wide" id="sendWhatsApp" type="button">WhatsApp to Number</button>
    <button class="btn btn-outline wide" id="copyPage" type="button">Copy Greeting Website Link</button>
   </div>
-  <p class="share-note">The share message includes your personalised greeting and website link, so recipients can create and forward their own cards.
+  <p class="share-note">The share message includes your personalised greeting and website link, so recipients can create and forward their own cards. WhatsApp opens with text and link; attach the downloaded card image before sending. Supported share sheets can send image and text together.
   <div class="status" id="mainStatus" role="status" aria-live="polite"></div>
   <div class="privacy"><span>✧</span><span><strong>Made to be shared.</strong> A little message of love can make someone's Christmas brighter.</span></div>
  </section>
 </main>
-<footer class="footer">Created with love · <b>OJILZTAG.COM</b> · Christmas Greetings 2026</footer>
+<footer class="footer">Create · Personalise · Share the Joy · <b>OJILZTAG.COM</b> · Christmas & New Year 2027</footer>
 </div>
 <div class="modal" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
  <div class="modal-box"><h2 id="cropTitle">Adjust Your Photo</h2><p class="sub" style="text-align:center;margin:0">Drag to position your photo. Use + / − to zoom.</p>
@@ -247,7 +247,7 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
  c.font=weight+' '+minSize+'px "'+fontFamily+'",sans-serif';const result=build();return {lines:result.slice(0,maxLines),size:minSize};
 }
 function drawMessageBlock(c,t,message){
- const x=125,y=1030,w=950,h=265,recipient=$('recipientName').value.trim(),sender=$('senderName').value.trim();c.save();c.fillStyle='#00000024';c.beginPath();c.roundRect(x,y,w,h,22);c.fill();c.strokeStyle=t.accent2;c.globalAlpha=.82;c.lineWidth=2;c.beginPath();c.roundRect(x+7,y+7,w-14,h-14,17);c.stroke();c.globalAlpha=1;
+ const x=125,y=1050,w=950,h=245,recipient=$('recipientName').value.trim(),sender=$('senderName').value.trim();c.save();c.fillStyle='#00000024';c.beginPath();c.roundRect(x,y,w,h,22);c.fill();c.strokeStyle=t.accent2;c.globalAlpha=.82;c.lineWidth=2;c.beginPath();c.roundRect(x+7,y+7,w-14,h-14,17);c.stroke();c.globalAlpha=1;
  let cursor=y+35;if(recipient){c.font='600 25px "DM Sans",sans-serif';c.fillStyle=t.accent;c.textAlign='center';c.textBaseline='middle';c.fillText('Dear '+recipient+',',600,cursor);cursor+=34}
  const result=wrapTextToFit(c,message,w-100,recipient?3:4,'Noto Sans Malayalam',30,21,'600');c.font='600 '+result.size+'px "Noto Sans Malayalam",sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';const lh=Math.max(40,result.size*1.35);result.lines.forEach((line,i)=>c.fillText(line,600,cursor+lh*(i+.5),w-100));if(sender){c.font='600 23px "DM Sans",sans-serif';c.fillStyle=t.accent;c.fillText('With love, '+sender,600,y+h-24)}c.restore();
 }
