@@ -383,14 +383,10 @@ function photoSpec(t){
  {shape:'trapezoid'}
  ];
  const index=Math.max(0,templates.findIndex(item=>item.id===t.id));
- // Keep every portrait photo window on the same 3:4 proportion, with a measured
- // safe gap between the title, photo, message panel and closing lines.
- const widths=Array(30).fill(450);
- const w=widths[index]||505,h=Math.round(w*4/3);
- // Balanced vertical rhythm: give the greeting header breathing room and keep
- // the portrait, message and signature comfortably inside the same 3:4 canvas.
- const y=[400,415,390,405,395][index%5];
-  return {...layouts[index],x:Math.round((1200-w)/2),y,w,h};
+ // One shared portrait geometry for every design keeps the photo-to-message
+ // border gap identical, regardless of the selected mask or colour palette.
+ const w=450,h=600,y=390;
+ return {...layouts[index],x:Math.round((1200-w)/2),y,w,h};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
