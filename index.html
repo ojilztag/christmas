@@ -49,7 +49,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}.actions .btn{width:100%}.actions .wide{grid-column:1/-1}.share-note{margin:13px 0 0;text-align:center;color:#c2d0c5;font-size:11px;line-height:1.8}
 .privacy{margin-top:18px;padding-top:15px;border-top:1px solid #ffffff1b;display:flex;gap:9px;color:#b9c9bf;font-size:10px;line-height:1.7}.privacy strong{color:#e8d49f}
 .footer{text-align:center;padding:0 16px 30px;color:#aabbb0;font-size:11px}.footer b{color:var(--gold)}
-.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:15px;background:#020b08eF;z-index:50}.modal.open{display:flex}.modal-box{width:min(490px,100%);max-height:94vh;overflow:auto;background:#0b2c20;border:1px solid #d8bd79a8;border-radius:17px;padding:18px;box-shadow:0 22px 80px #000a}.modal-box h2{margin:0 0 7px;text-align:center;font:700 21px "Playfair Display",Georgia,serif;color:var(--gold2)}.crop-stage{width:min(100%,380px);aspect-ratio:1/1;margin:14px auto;background:#061a13;border-radius:9px;overflow:hidden;border:1px solid #d8bd79}.crop-stage img{display:block;max-width:100%}.crop-controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px 0}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.modal-actions .btn{width:100%}.full-image{max-width:100%;max-height:78vh;display:block;margin:12px auto;border-radius:8px}
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:15px;background:#020b08eF;z-index:50}.modal.open{display:flex}.modal-box{width:min(490px,100%);max-height:94vh;overflow:auto;background:#0b2c20;border:1px solid #d8bd79a8;border-radius:17px;padding:18px;box-shadow:0 22px 80px #000a}.modal-box h2{margin:0 0 7px;text-align:center;font:700 21px "Playfair Display",Georgia,serif;color:var(--gold2)}.crop-stage{width:min(100%,380px);height:min(52vh,460px);min-height:260px;aspect-ratio:auto;margin:14px auto;background:#061a13;border-radius:9px;overflow:hidden;border:1px solid #d8bd79;position:relative}.crop-stage img{display:block;max-width:100%;max-height:100%;width:auto;height:auto}.crop-controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px 0}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.modal-actions .btn{width:100%}.full-image{max-width:100%;max-height:78vh;display:block;margin:12px auto;border-radius:8px}
 @media(max-width:1100px){.shell{grid-template-columns:1fr;width:min(680px,94%);gap:16px}.preview-section{position:static;grid-row:2}.section{padding:20px 19px}.card-wrap{width:min(100%,520px)}}
 @media(max-width:420px){.top{padding:23px 14px 12px}.brand-logo{width:min(430px,90vw);margin-bottom:7px}.brand-logo{width:min(320px,76vw)}.brand-logo-image{max-height:118px}.brand-tagline{font-size:8px;letter-spacing:2.2px}.hero{font-size:clamp(43px,12vw,56px)}.intro{font-size:12px}.shell{width:92%;margin-top:10px}.section{padding:17px 15px;border-radius:15px}.section-title{font-size:19px}.actions{grid-template-columns:1fr}.actions .wide{grid-column:auto}.row{gap:7px}.btn-small{padding:8px 10px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
@@ -208,17 +208,28 @@ function drawOrnateBorder(c,t){
 }
 function photoSpec(t){
  const specs={
- royal:{x:300,y:615,w:600,h:430,shape:'oval'},snow:{x:310,y:610,w:580,h:500,shape:'circle'},
- bethlehem:{x:300,y:590,w:600,h:470,shape:'arch'},poinsettia:{x:210,y:625,w:780,h:410,shape:'rounded',r:42},
- nordic:{x:330,y:580,w:540,h:480,shape:'rect',r:18},candy:{x:220,y:625,w:760,h:410,shape:'scallop'},
- kerala:{x:310,y:600,w:580,h:460,shape:'oval'},window:{x:330,y:580,w:540,h:480,shape:'arch'},
- rustic:{x:210,y:625,w:780,h:410,shape:'rounded',r:28},starlight:{x:300,y:610,w:600,h:450,shape:'diamond'},
- nativity:{x:330,y:580,w:540,h:480,shape:'arch'},chapel:{x:230,y:625,w:740,h:410,shape:'oval'},
- evergreen:{x:330,y:580,w:540,h:480,shape:'hex'},wreath:{x:320,y:610,w:560,h:500,shape:'circle'},
- candlelight:{x:210,y:625,w:780,h:410,shape:'rounded',r:54},angelic:{x:330,y:580,w:540,h:480,shape:'oval'},
- holly:{x:220,y:625,w:760,h:410,shape:'scallop'},ornament:{x:320,y:610,w:560,h:500,shape:'circle'},
- village:{x:220,y:625,w:760,h:410,shape:'rounded',r:34},bells:{x:300,y:600,w:600,h:460,shape:'hex'}
- };return specs[t.style]||{x:250,y:620,w:700,h:420,shape:'rounded',r:34};
+ royal:{x:330,y:555,w:540,h:600,shape:'oval'},
+ snow:{x:310,y:580,w:580,h:580,shape:'circle'},
+ bethlehem:{x:330,y:545,w:540,h:640,shape:'arch'},
+ poinsettia:{x:330,y:560,w:540,h:620,shape:'rounded',r:42},
+ nordic:{x:330,y:545,w:540,h:650,shape:'rect',r:18},
+ candy:{x:330,y:560,w:540,h:620,shape:'scallop'},
+ kerala:{x:330,y:555,w:540,h:630,shape:'oval'},
+ window:{x:330,y:545,w:540,h:650,shape:'arch'},
+ rustic:{x:320,y:560,w:560,h:620,shape:'rounded',r:28},
+ starlight:{x:330,y:555,w:540,h:630,shape:'diamond'},
+ nativity:{x:330,y:545,w:540,h:650,shape:'arch'},
+ chapel:{x:330,y:555,w:540,h:630,shape:'oval'},
+ evergreen:{x:330,y:545,w:540,h:650,shape:'hex'},
+ wreath:{x:310,y:580,w:580,h:580,shape:'circle'},
+ candlelight:{x:320,y:560,w:560,h:620,shape:'rounded',r:54},
+ angelic:{x:330,y:545,w:540,h:650,shape:'oval'},
+ holly:{x:330,y:560,w:540,h:620,shape:'scallop'},
+ ornament:{x:310,y:580,w:580,h:580,shape:'circle'},
+ village:{x:320,y:560,w:560,h:620,shape:'rounded',r:34},
+ bells:{x:330,y:555,w:540,h:630,shape:'hex'}
+ };
+ return specs[t.style]||{x:330,y:555,w:540,h:620,shape:'rounded',r:34};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
