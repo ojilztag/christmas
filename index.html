@@ -16,7 +16,7 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -12%,#1b573a 0%,#0c3022 38%,#061a13 78%);color:var(--cream);font-family:"DM Sans","Noto Sans Malayalam",sans-serif;overflow-x:hidden}
 button,input,select,textarea{font:inherit}button{touch-action:manipulation}
 .snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}.flake{position:absolute;top:-25px;color:#fff9;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}@keyframes shine{to{background-position:220% center}}@keyframes rise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
-.site{position:relative;z-index:2}.top{padding:28px 18px 18px;text-align:center}.brand-logo{width:min(330px,76vw);margin:0 auto 16px}.brand-logo img{display:block;width:100%;height:auto;max-height:100px;object-fit:contain;filter:drop-shadow(0 8px 18px #0008)}
+.site{position:relative;z-index:2}.top{padding:28px 18px 18px;text-align:center}.brand-logo{width:min(430px,86vw);margin:0 auto 10px}.brand-logo img{display:block;width:100%;height:auto;max-height:128px;object-fit:contain;filter:drop-shadow(0 8px 18px #0008)}
 .eyebrow{font-size:10px;letter-spacing:3.5px;font-weight:800;color:var(--gold)}.hero{font:700 clamp(42px,8vw,72px)/1.04 "Playfair Display",Georgia,serif;margin:13px 0 10px;color:var(--gold2);background:linear-gradient(90deg,#fff7dc,#e9c879,#fff,#dcb35c);background-size:220%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 12s linear infinite}
 .intro{max-width:680px;margin:auto;color:#e0e9e1;font-size:14px;line-height:1.9}.intro .ml{display:block;margin-top:5px;color:#f1dca6;font-family:"Noto Sans Malayalam",sans-serif}
 .music{margin-top:17px;border:1px solid #d8bd7a99;border-radius:30px;padding:10px 17px;background:#ffffff0a;color:var(--gold2);font-weight:700;font-size:12px;cursor:pointer}
@@ -47,8 +47,8 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 .privacy{margin-top:18px;padding-top:15px;border-top:1px solid #ffffff1b;display:flex;gap:9px;color:#b9c9bf;font-size:10px;line-height:1.7}.privacy strong{color:#e8d49f}
 .footer{text-align:center;padding:0 16px 30px;color:#aabbb0;font-size:11px}.footer b{color:var(--gold)}
 .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:15px;background:#020b08eF;z-index:50}.modal.open{display:flex}.modal-box{width:min(490px,100%);max-height:94vh;overflow:auto;background:#0b2c20;border:1px solid #d8bd79a8;border-radius:17px;padding:18px;box-shadow:0 22px 80px #000a}.modal-box h2{margin:0 0 7px;text-align:center;font:700 21px "Playfair Display",Georgia,serif;color:var(--gold2)}.crop-stage{width:min(100%,380px);aspect-ratio:1/1;margin:14px auto;background:#061a13;border-radius:9px;overflow:hidden;border:1px solid #d8bd79}.crop-stage img{display:block;max-width:100%}.crop-controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px 0}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.modal-actions .btn{width:100%}.full-image{max-width:100%;max-height:78vh;display:block;margin:12px auto;border-radius:8px}
-@media(max-width:800px){.shell{grid-template-columns:1fr;width:min(620px,92%);gap:16px}.preview-section{position:static;grid-row:2}.section{padding:20px 19px}.card-wrap{width:min(100%,400px)}}
-@media(max-width:420px){.top{padding:23px 14px 12px}.brand-logo{width:min(270px,75vw)}.hero{font-size:43px}.intro{font-size:12px}.shell{width:92%;margin-top:10px}.section{padding:17px 15px;border-radius:15px}.section-title{font-size:19px}.actions{grid-template-columns:1fr}.actions .wide{grid-column:auto}.row{gap:7px}.btn-small{padding:8px 10px;font-size:11px}}
+@media(max-width:800px){.shell{grid-template-columns:1fr;width:min(680px,94%);gap:16px}.preview-section{position:static;grid-row:2}.section{padding:20px 19px}.card-wrap{width:min(100%,520px)}}
+@media(max-width:420px){.top{padding:23px 14px 12px}.brand-logo{width:min(350px,86vw);margin-bottom:7px}.brand-logo img{max-height:105px}.hero{font-size:clamp(43px,12vw,56px)}.intro{font-size:12px}.shell{width:92%;margin-top:10px}.section{padding:17px 15px;border-radius:15px}.section-title{font-size:19px}.actions{grid-template-columns:1fr}.actions .wide{grid-column:auto}.row{gap:7px}.btn-small{padding:8px 10px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -84,8 +84,8 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
   </div>
   <div class="field">
    <label for="message">Your Greeting Message · ആശംസാ സന്ദേശം</label>
-   <textarea id="message" maxlength="240" placeholder="Write your own Christmas wish…">May love, peace and happiness fill your home this Christmas. Wishing you and your loved ones a blessed Christmas!</textarea>
-   <p class="help">Choose a ready-made wish or edit the message in your own words.</p>
+   <textarea id="message" maxlength="160" aria-describedby="messageHelp messageCounter" placeholder="Write your own Christmas wish…">May love, peace and happiness fill your home this Christmas. Wishing you and your loved ones a blessed Christmas!</textarea>
+   <p class="help" id="messageHelp">Maximum 160 characters. Longer messages are not accepted, keeping the complete greeting inside the card.</p><p class="help" id="messageCounter" aria-live="polite">0 / 160 characters</p>
   </div>
   <div class="field">
    <label for="recipientPhone">WhatsApp Number · WhatsApp നമ്പർ (Optional)</label>
@@ -97,7 +97,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
  <section class="section preview-section">
   <div class="preview-head"><h2>Your Selected Christmas Card</h2><p id="previewTemplateName">01 · Royal Nativity</p><p>Your changes appear here instantly</p></div>
   <div class="card-wrap"><canvas id="card" width="1200" height="1800"></canvas></div>
-  <div style="text-align:center"><span class="card-tag">✦ PREMIUM PORTRAIT GREETING · 3:4 ✦</span></div>
+  <div style="text-align:center"><span class="card-tag">✦ PREMIUM HIGH-RESOLUTION PORTRAIT GREETING ✦</span></div>
   <div class="actions">
    <button class="btn btn-gold" id="download" type="button">↓ Download Card</button>
    <button class="btn btn-green" id="share" type="button">↗ Share Greeting</button>
@@ -262,10 +262,10 @@ function drawCard(){
  if(t.style==='snow'){for(let i=0;i<90;i++){const x=(i*137+33)%w,y=(i*211+41)%h;c.globalAlpha=.16;c.fillStyle=t.ink;c.beginPath();c.arc(x,y,2+i%4,0,Math.PI*2);c.fill()}c.globalAlpha=1}
  if(['poinsettia','candy','kerala','rustic','starlight'].includes(t.style)){c.save();c.globalAlpha=.25;c.strokeStyle=t.accent2;c.lineWidth=4;for(let i=0;i<10;i++){const x=i%2?1080:120,y=150+i*155;c.beginPath();c.arc(x,y,12+(i%3)*8,0,Math.PI*2);c.stroke()}c.restore()}
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 22px "DM Sans",Arial';c.fillText('A SEASON OF LOVE  ·  PEACE  ·  HOPE',600,112);
- if(brandLogoImage.complete&&brandLogoImage.naturalWidth){const mw=330,mh=90,sc=Math.min(mw/brandLogoImage.naturalWidth,mh/brandLogoImage.naturalHeight);c.drawImage(brandLogoImage,(w-brandLogoImage.naturalWidth*sc)/2,150,brandLogoImage.naturalWidth*sc,brandLogoImage.naturalHeight*sc)}
- const ts=fitCanvasText(c,'Merry Christmas',1000,91,57,t.font);c.font='700 '+ts+'px "'+t.font+'",Georgia';c.fillStyle=t.ink;c.fillText('Merry Christmas',600,330);
- const ms=fitCanvasText(c,'ക്രിസ്മസ് ആശംസകൾ',1000,59,38,t.ml);c.font='700 '+ms+'px "'+t.ml+'", "Noto Sans Malayalam", sans-serif';c.fillStyle=t.accent;c.fillText('ക്രിസ്മസ് ആശംസകൾ',600,420);
- c.font='600 21px "DM Sans",Arial';c.fillStyle=t.ink;c.fillText(t.style==='kerala'?'സ്നേഹവും സമാധാനവും നിറയട്ടെ':'LOVE  ·  JOY  ·  TOGETHERNESS',600,480);
+ if(brandLogoImage.complete&&brandLogoImage.naturalWidth){const mw=440,mh=118,sc=Math.min(mw/brandLogoImage.naturalWidth,mh/brandLogoImage.naturalHeight);c.drawImage(brandLogoImage,(w-brandLogoImage.naturalWidth*sc)/2,126,brandLogoImage.naturalWidth*sc,brandLogoImage.naturalHeight*sc)}
+ const ts=fitCanvasText(c,'Merry Christmas',1080,104,62,t.font);c.font='700 '+ts+'px "'+t.font+'",Georgia';c.fillStyle=t.ink;c.fillText('Merry Christmas',600,292);
+ const ms=fitCanvasText(c,'ക്രിസ്മസ് ആശംസകൾ',1080,72,44,t.ml);c.font='700 '+ms+'px "'+t.ml+'", "Noto Sans Malayalam", sans-serif';c.fillStyle=t.accent;c.fillText('ക്രിസ്മസ് ആശംസകൾ',600,382);
+ c.font='700 23px "DM Sans",Arial';c.fillStyle=t.ink;c.fillText(t.style==='kerala'?'സ്നേഹവും സമാധാനവും നിറയട്ടെ':'LOVE  ·  JOY  ·  TOGETHERNESS',600,445);
  if(['royal','bethlehem','window','starlight'].includes(t.style))star(c,600,520,34,t.accent,8);else if(t.style==='snow'){star(c,170,520,24,t.accent,6);star(c,1030,520,24,t.accent,6)}else{c.fillStyle=t.accent;c.font='700 30px Georgia';c.fillText(t.style==='rustic'?'❧  MERRY & BRIGHT  ❧':'✦   ✧   ✦',600,520)}
  drawTemplateArt(c,t);
  drawPhotoFrame(t);
