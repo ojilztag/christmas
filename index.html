@@ -27,7 +27,9 @@
 <div class="field"><label>Choose your photo · നിങ്ങളുടെ ഫോട്ടോ തിരഞ്ഞെടുക്കുക</label><input id="photoInput" type="file" accept="image/*"><p class="hint">ഫോട്ടോ തിരഞ്ഞെടുക്കുമ്പോൾ ക്രോപ്പ് വിൻഡോ സ്വയം തുറക്കും.</p></div><div class="status" id="photoStatus">ഫോട്ടോ തിരഞ്ഞെടുക്കുക.</div>
 <h2 style="margin-top:22px">Your Message</h2>
 <div class="field"><label>To · ആർക്കാണ്?</label><input id="to" maxlength="60" placeholder="Dear Friends & Family"></div>
-<div class="field"><label>Your Christmas Message</label><textarea id="message" maxlength="240">May the magic of Christmas fill your home with love, peace and happiness. ക്രിസ്മസിന്റെ സന്തോഷവും ദൈവാനുഗ്രഹവും എന്നും നിങ്ങളോടൊപ്പം ഉണ്ടാകട്ടെ!</textarea></div>
+<div class="field"><label>Choose Message Category · ആശംസയുടെ വിഭാഗം</label><select id="messageCategory"><option value="all">All Love & Good Wishes · എല്ലാ ആശംസകളും</option><option value="universal">Love, Peace & Humanity · സ്നേഹവും സമാധാനവും</option><option value="christian">Christian Christmas Blessings · ക്രിസ്തീയ ആശംസകൾ</option><option value="hindu">Hindu-friendly Good Wishes · ഹിന്ദു സുഹൃത്തുകൾക്കുള്ള ആശംസകൾ</option><option value="muslim">Muslim-friendly Good Wishes · മുസ്ലിം സുഹൃത്തുകൾക്കുള്ള ആശംസകൾ</option><option value="malayalam">Malayalam Messages · മലയാളം ആശംസകൾ</option><option value="short">Short & Sweet · ചെറിയ ആശംസകൾ</option></select></div>
+<div class="field"><label>Select a Message · ഇഷ്ടമുള്ള സന്ദേശം തിരഞ്ഞെടുക്കുക</label><select id="messageChoice"><option value="May your home be filled with love, peace, kindness and happiness. Wishing you a beautiful Christmas!">Love, peace and happiness</option></select></div>
+<div class="field"><label>Your Christmas Message · സന്ദേശം മാറ്റിയെഴുതാം</label><textarea id="message" maxlength="240">May your home be filled with love, peace, kindness and happiness. Wishing you a beautiful Christmas!</textarea><p class="hint">ഇഷ്ടമുള്ള സന്ദേശം തിരഞ്ഞെടുക്കാം. താഴെയുള്ള ബോക്സിൽ സ്വന്തം വാക്കുകളും ചേർക്കാം.</p></div>
 <div class="field"><label>From · സ്നേഹത്തോടെ</label><input id="from" maxlength="60" placeholder="Your Name"></div>
 <div class="field"><label>Choose a Greeting Design · 10 Premium Styles</label><div class="design-grid" id="designGrid">
 <button class="design-option" type="button" data-design="0" aria-pressed="true"><i class="swatch" style="--s1:#0a5438;--s2:#c51c3e"></i>01 · Royal Noel</button>
@@ -90,7 +92,7 @@ function drawCard(){
  ctx.fillStyle=ink;ctx.font='800 72px Georgia';ctx.fillText('Merry Christmas',w/2,198);
  ctx.fillStyle=t.gold;ctx.font='bold 33px "Noto Sans Malayalam", sans-serif';ctx.fillText('ക്രിസ്മസ് ആശംസകൾ',w/2,254);
  line(270,282,730,282,t.gold,2);
- ctx.fillStyle=soft;ctx.font='23px Georgia';ctx.fillText('May the light of Christ shine in your home',w/2,320);
+ ctx.fillStyle=soft;ctx.font='23px Georgia';ctx.fillText('May love, peace & kindness shine in every home',w/2,320);
  // photo window with double frame and soft shadow
  const x=205,y=350,sz=590;
  ctx.save();ctx.shadowColor='#0009';ctx.shadowBlur=28;ctx.shadowOffsetY=12;rr(x,y,sz,sz,28,t.light?'#fff9ed':'#06150f',t.gold,7);ctx.restore();
@@ -108,7 +110,45 @@ function drawCard(){
  line(310,footerY-27,690,footerY-27,t.gold,1.5);
  ctx.fillStyle=t.gold;ctx.font='bold 27px "Noto Sans Malayalam", Arial';if(from)ctx.fillText('സ്നേഹത്തോടെ · '+from,w/2,footerY+10);else ctx.fillText('With love & prayers',w/2,footerY+10);
  ctx.fillStyle=soft;ctx.font='17px Arial';ctx.fillText('PEACE  ✦  LOVE  ✦  HOPE',w/2,1210);
-}['to','from','message'].forEach(id=>$(id).addEventListener('input',drawCard));
+}
+const greetingMessages=[
+{cat:'universal',label:'Love & Peace',text:'May your home be filled with love, peace, kindness and happiness. Wishing you a beautiful Christmas!'},
+{cat:'universal',label:'Spread Love',text:'This season, let us share love, respect and kindness with everyone. Merry Christmas!'},
+{cat:'universal',label:'Togetherness',text:'May friendship bring us closer and may compassion unite every heart. Season’s greetings!'},
+{cat:'universal',label:'Hope & Happiness',text:'May hope brighten your days, peace fill your heart and happiness stay with your family.'},
+{cat:'universal',label:'Humanity First',text:'Different paths, one humanity. Let love, respect and kindness guide us all. Merry Christmas!'},
+{cat:'universal',label:'Family Blessings',text:'Wishing you and your family good health, joyful moments and countless reasons to smile.'},
+{cat:'christian',label:'Birth of Christ',text:'May the love of Jesus Christ fill your heart and home with peace, hope and joy. Merry Christmas!'},
+{cat:'christian',label:'God’s Grace',text:'May God’s grace guide your family, strengthen your faith and bless you with peace this Christmas.'},
+{cat:'christian',label:'Glory & Peace',text:'Glory to God, peace on earth and goodwill to all. May the joy of Christ be with you.'},
+{cat:'christian',label:'Light of Christ',text:'May the light of Christ lead your way and His love bring comfort, courage and hope.'},
+{cat:'christian',label:'Malayalam Christian',text:'യേശുക്രിസ്തുവിന്റെ സ്നേഹവും സമാധാനവും ദൈവാനുഗ്രഹവും നിങ്ങളുടെ കുടുംബത്തിൽ നിറയട്ടെ. ഹൃദയം നിറഞ്ഞ ക്രിസ്മസ് ആശംസകൾ!'},
+{cat:'christian',label:'Faith & Hope',text:'May this Christmas renew your faith, fill your heart with gratitude and bless you with everlasting hope.'},
+{cat:'hindu',label:'Peace & Prosperity',text:'ഈ ക്രിസ്മസ് കാലം നിങ്ങളുടെ ജീവിതത്തിൽ സന്തോഷവും സമാധാനവും ഐശ്വര്യവും നിറയ്ക്കട്ടെ. ഹൃദയം നിറഞ്ഞ ആശംസകൾ!'},
+{cat:'hindu',label:'Goodwill',text:'May your family be surrounded by happiness, harmony, good health and prosperity. Warm Christmas wishes!'},
+{cat:'hindu',label:'Malayalam Wishes',text:'സ്നേഹവും സൗഹൃദവും സന്തോഷവും നിറഞ്ഞ നല്ല നാളുകൾ നിങ്ങളുടെയും കുടുംബത്തിന്റെയും ജീവിതത്തിൽ ഉണ്ടാകട്ടെ.'},
+{cat:'hindu',label:'Harmony',text:'ആഘോഷങ്ങൾ സ്നേഹത്തിന്റെയും സൗഹൃദത്തിന്റെയും പാലങ്ങളാകട്ടെ. നിങ്ങൾക്കും കുടുംബത്തിനും ഹൃദയം നിറഞ്ഞ ആശംസകൾ!'},
+{cat:'hindu',label:'Blessings',text:'May goodness, peace and prosperity be with you and your loved ones throughout the coming year.'},
+{cat:'muslim',label:'Peace & Mercy',text:'May peace, mercy, compassion and happiness surround you and your family. Warm wishes to you all.'},
+{cat:'muslim',label:'Respect & Friendship',text:'With respect and friendship, wishing you and your family peace, good health and happiness this festive season.'},
+{cat:'muslim',label:'Malayalam Wishes',text:'നിങ്ങളുടെയും കുടുംബത്തിന്റെയും ജീവിതത്തിൽ സമാധാനവും സന്തോഷവും ആരോഗ്യവും നിറയട്ടെ. സ്നേഹപൂർവ്വം ആശംസകൾ!'},
+{cat:'muslim',label:'Good Neighbourhood',text:'May kindness strengthen our friendship and may peace and goodwill be shared by every home.'},
+{cat:'muslim',label:'Harmony & Care',text:'Wishing your family comfort, harmony, good health and many joyful moments. With warm regards.'},
+{cat:'malayalam',label:'മലയാളം സ്നേഹാശംസ',text:'സ്നേഹവും സമാധാനവും സന്തോഷവും നിറഞ്ഞ ഒരു ക്രിസ്മസ് നിങ്ങള്ക്കും കുടുംബത്തിനും ആശംസിക്കുന്നു!'},
+{cat:'malayalam',label:'മനോഹര നിമിഷങ്ങൾ',text:'ഈ ക്രിസ്മസ് നിങ്ങളുടെ ജീവിതത്തിൽ പുതിയ പ്രതീക്ഷകളും മനോഹരമായ ഓർമ്മകളും സമ്മാനിക്കട്ടെ.'},
+{cat:'malayalam',label:'സൗഹൃദം',text:'മതവും ഭാഷയും അതിരുകളും കടന്ന് സ്നേഹവും സൗഹൃദവും നമ്മെ ഒന്നിപ്പിക്കട്ടെ. ക്രിസ്മസ് ആശംസകൾ!'},
+{cat:'malayalam',label:'നന്മയുടെ കാലം',text:'നന്മ പങ്കുവെക്കാം, സ്നേഹം പകരാം, സന്തോഷത്തോടെ ആഘോഷിക്കാം. ഹൃദയം നിറഞ്ഞ ക്രിസ്മസ് ആശംസകൾ!'},
+{cat:'short',label:'Short Greeting 1',text:'Merry Christmas! May love and peace be with you always.'},
+{cat:'short',label:'Short Greeting 2',text:'സ്നേഹവും സന്തോഷവും നിറഞ്ഞ ക്രിസ്മസ് ആശംസകൾ!'},
+{cat:'short',label:'Short Greeting 3',text:'Wishing you peace, joy and a heart full of love.'},
+{cat:'short',label:'Short Greeting 4',text:'സൗഹൃദവും സമാധാനവും എന്നും നിലനിൽക്കട്ടെ!'}
+];
+function updateMessageChoices(){const cat=$('messageCategory').value,sel=$('messageChoice'),items=greetingMessages.filter(m=>cat==='all'||m.cat===cat);sel.innerHTML='';items.forEach((m,i)=>{const o=document.createElement('option');o.value=m.text;o.textContent=m.label+' · '+m.text.slice(0,58)+(m.text.length>58?'…':'');sel.appendChild(o)});if(items.length){sel.value=items[0].text;$('message').value=items[0].text;drawCard()}}
+$('messageCategory').addEventListener('change',updateMessageChoices);
+$('messageChoice').addEventListener('change',()=>{$('message').value=$('messageChoice').value;drawCard()});
+updateMessageChoices();
+
+['to','from','message'].forEach(id=>$(id).addEventListener('input',drawCard));
 $('designGrid').addEventListener('click',e=>{const b=e.target.closest('[data-design]');if(!b)return;selectedDesign=Number(b.dataset.design);document.querySelectorAll('.design-option').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawCard()});
 function blobOf(c,type='image/png'){return new Promise((resolve,reject)=>{try{c.toBlob(b=>b?resolve(b):reject(new Error('Image export failed')),type,.92)}catch(e){reject(e)}})}
 async function downloadCard(){drawCard();const b=await blobOf(canvas);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=currentId+'_GREETING.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);return b}
