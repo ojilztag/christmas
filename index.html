@@ -204,12 +204,13 @@ function drawPhotoFrame(t){
 }
 function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,weight='500'){
  const words=String(text||'').trim().split(/\s+/).filter(Boolean);let size=startSize,lines=[];
- for(;size>=minSize;size--){c.font=weight+' '+size+'px "'+fontFamily+'", "Noto Sans Malayalam", sans-serif';lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(c.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);if(lines.length<=maxLines&&lines.every(v=>c.measureText(v).width<=maxWidth))return {lines,size}}
- c.font=weight+' '+minSize+'px "'+fontFamily+'", "Noto Sans Malayalam", sans-serif';lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(c.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return {lines,size:minSize};
+ const build=()=>{lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(c.measureText(test).width<=maxWidth){line=test;continue}if(line)lines.push(line);line='';if(c.measureText(word).width<=maxWidth){line=word;continue}let part='';for(const ch of Array.from(word)){if(c.measureText(part+ch).width>maxWidth&&part){lines.push(part);part=ch}else part+=ch}line=part}if(line)lines.push(line);return lines};
+ for(;size>=minSize;size--){c.font=weight+' '+size+'px "'+fontFamily+'", "Noto Sans Malayalam", sans-serif';const result=build();if(result.length<=maxLines)return {lines:result,size}}
+ c.font=weight+' '+minSize+'px "'+fontFamily+'", "Noto Sans Malayalam", sans-serif';const result=build();return {lines:result.slice(0,maxLines),size:minSize};
 }
 function drawMessageBlock(c,t,message){
  const x=118,y=1320,w=964,h=285;c.save();c.fillStyle='#00000024';c.beginPath();c.roundRect(x,y,w,h,18);c.fill();c.strokeStyle=t.accent2;c.globalAlpha=.85;c.lineWidth=2;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,13);c.stroke();c.globalAlpha=1;star(c,600,1352,12,t.accent,4);
- const result=wrapTextToFit(c,message,w-90,6,t.ml,31,20,'500');c.font='500 '+result.size+'px "'+t.ml+'", "Noto Sans Malayalam", sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';const lh=Math.min(47,Math.max(30,result.size*1.45)),total=result.lines.length*lh,start=1465-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-90));c.restore();
+ const result=wrapTextToFit(c,message,w-90,6,t.ml,34,17,'500');c.font='500 '+result.size+'px "'+t.ml+'", "Noto Sans Malayalam", sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';const lh=Math.min(47,Math.max(27,result.size*1.4)),total=result.lines.length*lh,start=1470-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-90));c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
  c.save();c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.moveTo(x,y-r-42);c.lineTo(x,y-r);c.stroke();c.fillStyle=color;c.fillRect(x-r*.22,y-r-8,r*.44,12);const g=c.createRadialGradient(x-r*.3,y-r*.3,2,x,y,r);g.addColorStop(0,shine||'#fff2c9');g.addColorStop(.3,color);g.addColorStop(1,'#171018');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.strokeStyle=color;c.lineWidth=2;c.stroke();c.restore();
@@ -343,8 +344,12 @@ function selectTemplate(id){
 renderTemplatePicker();
 function updateMessageChoices(){const sel=$('messageChoice');sel.innerHTML='<option value="">Select a greeting message</option>';greetingMessages.forEach((m,i)=>{const o=document.createElement('option');o.value=m.text;o.textContent=String(i+1).padStart(2,'0')+' · '+m.label;sel.appendChild(o)});}
 updateMessageChoices();
-$('messageChoice').addEventListener('change',()=>{if($('messageChoice').value)$('message').value=$('messageChoice').value;drawCard()});
-$('message').addEventListener('input',()=>{if(document.fonts)document.fonts.load('500 31px \"'+activeTemplate.ml+'\"').then(drawCard).catch(drawCard);else drawCard()});
+const MESSAGE_LIMIT=160;
+function messageGraphemes(value){return window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter('ml',{granularity:'grapheme'}).segment(value),x=>x.segment):Array.from(value)}
+function enforceMessageLimit(){const el=$('message'),parts=messageGraphemes(el.value);if(parts.length>MESSAGE_LIMIT)el.value=parts.slice(0,MESSAGE_LIMIT).join('');const count=messageGraphemes(el.value).length;$('messageCounter').textContent=count+' / '+MESSAGE_LIMIT+' characters';$('messageCounter').style.color=count>=MESSAGE_LIMIT?'#f0cf83':'#bdcec2';return el.value}
+enforceMessageLimit();
+$('messageChoice').addEventListener('change',()=>{if($('messageChoice').value)$('message').value=$('messageChoice').value;enforceMessageLimit();drawCard()});
+$('message').addEventListener('input',()=>{enforceMessageLimit();if(document.fonts)document.fonts.load('500 31px \"'+activeTemplate.ml+'\"').then(drawCard).catch(drawCard);else drawCard()});
 function normalisePhone(v){let n=String(v||'').replace(/[^0-9]/g,'');if(n.length===10)n='91'+n;if(n.length<10||n.length>15)return '';return n}
 $('pickContact').onclick=async()=>{try{if(!navigator.contacts||!navigator.contacts.select){setStatus('mainStatus','Contacts picker is not available in this browser. Enter the number manually.');return}const people=await navigator.contacts.select(['name','tel'],{multiple:false});if(people?.[0]?.tel?.[0])$('recipientPhone').value=people[0].tel[0]}catch(e){if(e.name!=='AbortError')setStatus('mainStatus','Could not select contact. Enter the number manually.')}};
 async function downloadCard(){drawCard();const blob=await blobOf(canvas);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=currentId+'_CHRISTMAS_GREETING.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return blob}
