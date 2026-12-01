@@ -1,84 +1,60 @@
 # OJILZTAG.COM — Christmas Greeting Maker 2026
-Complete setup guide for the public greeting-card website, Google Drive photo storage, Google Sheets master records, analytics and private Admin Dashboard.
 
-## 1. Project files
-- `index.html` — public greeting-card website (GitHub Pages).
-- `Code.gs` — Google Apps Script backend (Drive + Sheets + Admin API).
-- `Admin.html` — private Admin Dashboard page served by Apps Script.
-- `ojilztag-christmas-logo.png` — original transparent logo used by the website.
+## Live project
+- Website: https://ojilztag.github.io/christmas/
+- Repository: https://github.com/ojilztag/christmas
+- Apps Script Web App: https://script.google.com/macros/s/AKfycbwRvL8E3fDHj1xJyi_DYpvswlGF4mAhRZOhqYWmx3AchuUWOKS322IHgss0EjLLJ4MI/exec
+- Admin: append `?admin=1` to the Web App URL.
 
-Repository: https://github.com/ojilztag/christmas  
-Public website: https://ojilztag.github.io/christmas/
+## Features
+- 10 greeting-card designs, 15 universal Christmas messages, 3:4 portrait PNG preview/download/share.
+- Photo upload with crop, drag, zoom and reset.
+- Original and cropped photos stored in private Google Drive. Final greeting PNG is generated in the browser and is not uploaded.
+- Each browser/device receives a personal referral code stored in local storage. Share the personal referral link to invite others.
+- Referral visits count unique browser identifiers per referral code; reloads from the same browser are deduplicated.
+- 10 unique referral visitors makes a referrer eligible for one Gift Box, subject to administrator verification. This is a campaign setting in the current backend; it is not automatic fulfilment.
+- Visitors can submit a star rating and review. Reviews remain pending until an administrator approves them.
+- Admin dashboard includes visitor analytics, photo records, referral performance, Gift Box eligibility and review moderation.
 
-## 2. What this system saves
-When a visitor selects a photo, the original photo is sent to the private Google Drive folder. When the visitor confirms the crop using **Use This Photo**, the cropped photo is sent to Drive. Card details are written to the Google Sheets `Cards` master sheet. The final greeting-card PNG is generated in the browser and downloaded/shared by the visitor; it is NOT uploaded to Drive.
+## Important referral and reward notes
+A referral code is generated per browser/device, not verified human identity. Clearing browser storage or using another device can create another code/visitor identifier. The current deduplication is a practical baseline, not fraud-proof identity verification. Admin should verify unusual traffic and eligibility before approving a Gift Box. Referral visits mean a unique browser identifier visited the referral URL; they do not prove a completed card creation or share.
 
-The master sheet stores card ID, date, selected design, recipient name, sender name, WhatsApp number, referral ID, Drive folder ID, original and cropped file IDs, original filename and crop position/zoom. Do not collect or retain a WhatsApp number unless the visitor has been clearly informed and has agreed.
+## Apps Script installation / update
+1. Open the Apps Script project connected to the current Web App.
+2. Replace the complete `Code.gs` content with the repository's current [Code.gs](https://github.com/ojilztag/christmas/blob/main/Code.gs).
+3. Open the Apps Script HTML file named exactly `Admin` and replace it with the repository's current [Admin.html](https://github.com/ojilztag/christmas/blob/main/Admin.html).
+4. Save. Run `setupChristmasAdmin()` once from the editor and authorize Google Sheets / Drive access. This creates any newly added `Reviews` and `Rewards` sheets while retaining the existing database and Admin Key.
+5. Choose Deploy → Manage deployments → Edit the Web App deployment → select **New version** → Deploy. Keep **Execute as Me** and **Anyone** access as previously configured.
+6. The deployed Web App URL must match `DRIVE_WEB_APP_URL` in `index.html`. If the URL changes, update the constant in GitHub.
+7. The public site is served by GitHub Pages from `main`; commits to `index.html` publish the site after Pages rebuilds.
 
-## 3. Google Apps Script backend installation
-1. Open https://script.google.com/ and create a new Apps Script project (or open the project already used by this website).
-2. Open the repository file [Code.gs](https://github.com/ojilztag/christmas/blob/main/Code.gs).
-3. Copy the ENTIRE file content and replace all content in Apps Script's `Code.gs`.
-4. In Apps Script, click **+** next to Files → **HTML**. Name the file exactly `Admin` (not Admin.html).
-5. Open [Admin.html](https://github.com/ojilztag/christmas/blob/main/Admin.html), copy the entire content and paste it into the Apps Script HTML file named `Admin`.
-6. Save the project.
-7. In the function selector, choose `setupChristmasAdmin` and press **Run**. Approve Google Sheets and Google Drive permissions.
-8. Open **Execution log**. Copy the values labelled `DATABASE` and `ADMIN KEY`. Keep the Admin Key private. The setup function creates the spreadsheet, required tabs and the admin key. Running it again reuses the existing database and key.
-9. The backend creates a private Drive root folder named `CHRISTMAS GREETINGS 2026`. Each visitor/card has a subfolder with original and cropped photos.
+## Admin use
+- Open the Admin URL and enter the private Admin Key from Apps Script → Project Settings → Script Properties (or the original setup execution log).
+- Review moderation: approve or reject submitted reviews.
+- Referral rewards: visitors become eligible at 10 unique referral visitors. Admin can set status to Approved or Gift Sent. The backend will not approve a reward below the threshold.
+- Keep the Admin Key private. Never place it in public website code.
 
-## 4. Deploy the backend
-1. In Apps Script click **Deploy → Manage deployments**.
-2. Edit the existing Web App deployment (pencil icon), or create a new deployment → **Web app**.
-3. Set **Execute as: Me**.
-4. Set **Who has access: Anyone** (required for anonymous website uploads and event tracking).
-5. Choose **New version** and press **Deploy**.
-6. Copy the Web App URL. It should be the same URL configured in the frontend constant `DRIVE_WEB_APP_URL` in `index.html`. If Google gives a different URL, update that constant in GitHub.
-7. Keep the Admin Key private. Never put it in `index.html`, GitHub, or any public file.
+## Google Sheets tabs
+- `Events`: page views, card previews, downloads, share attempts, WhatsApp opens and other activity.
+- `Cards`: card metadata and private Drive photo file IDs.
+- `Shares`: share attempts, not confirmed deliveries.
+- `Referrals`: unique visitor records for each referral code.
+- `DesignStats`: design selections.
+- `DailyStats`: reserved summary tab.
+- `Reviews`: submitted reviews and moderation status.
+- `Rewards`: reward approval / fulfilment status.
 
-Current configured Web App URL:
-`https://script.google.com/macros/s/AKfycbwRvL8E3fDHj1xJyi_DYpvswlGF4mAhRZOhqYWmx3AchuUWOKS322IHgss0EjLLJ4MI/exec`
+## Privacy, limitations and launch checklist
+- Browser event tracking records share/download attempts only; it cannot prove a WhatsApp message was sent or delivered.
+- WhatsApp image sharing depends on browser/device support. Where direct image sharing is unavailable, the user downloads the PNG and attaches it in WhatsApp.
+- Frontend photo upload requests use `no-cors`; the browser cannot confirm Drive save success. Verify the Drive folder or Apps Script Executions.
+- Keep Drive photo folders private and limit spreadsheet access to authorised administrators.
+- Publish a clear privacy notice, obtain consent for photos and contact details, define retention/deletion rules, and avoid collecting unnecessary personal data.
+- Public upload endpoints need additional production hardening (CAPTCHA, stronger rate limiting, abuse monitoring and data-retention controls) before large-scale promotion.
+- Test photo upload, crop save, metadata rows, download/share, referral tracking, review submission, admin approval and reward status after redeployment.
 
-## 5. Open Admin Dashboard
-Open this link in a browser:
-https://script.google.com/macros/s/AKfycbwRvL8E3fDHj1xJyi_DYpvswlGF4mAhRZOhqYWmx3AchuUWOKS322IHgss0EjLLJ4MI/exec?admin=1
-
-Enter the private `ADMIN KEY` copied from the Apps Script Execution log, then click **Open Dashboard**. The dashboard includes visitor metrics, card records, photo Drive links, top designs, referral performance, daily activity and recent events.
-
-If the login page says the Admin file cannot be found, make sure the Apps Script HTML file is named exactly `Admin` and deploy a new version.
-
-## 6. Publish / update the public website
-GitHub Pages is configured from the repository's `main` branch. Edit and commit `index.html` to update the public site. Wait for Pages to rebuild, then refresh the website. On mobile, close and reopen the tab or clear the page cache if an older version remains.
-
-Pages settings: https://github.com/ojilztag/christmas/settings/pages
-
-## 7. Google Sheets tabs
-- `Events` — page views, previews, downloads, share attempts, WhatsApp opens, crop and photo events.
-- `Cards` — master card record and Drive file references.
-- `Shares` — share attempts (not proof that the recipient received the message).
-- `Referrals` — referral visits.
-- `DesignStats` — design selection counts.
-- `DailyStats` — reserved summary tab; dashboard currently derives daily metrics from Events.
-
-## 8. Test checklist before launch
-1. Open the public site on a phone.
-2. Select a small test photo (under 8 MB). Confirm a card subfolder and `_ORIGINAL` file appear in Drive.
-3. Adjust the crop and press **Use This Photo**. Confirm `_CROPPED.jpg` appears in the same folder.
-4. Change recipient and sender names and WhatsApp number; check the `Cards` sheet after photo crop/metadata sync.
-5. Download a card. Confirm the PNG downloads to the visitor's device and is not added to Drive.
-6. Open the Admin Dashboard and verify the card record and private photo links.
-7. Test a referral link by adding `?ref=TEST01` to the public website URL and check the Referrals sheet/dashboard.
-
-## 9. Important limitations and privacy
-- Browser requests currently use `no-cors`; the frontend cannot read the Apps Script response and therefore cannot confirm from the page that Drive saved a file. Verify in Drive or Apps Script → Executions.
-- Share and WhatsApp metrics record attempts/open events only. They cannot confirm that a user actually pressed Send or that a recipient received the card.
-- Admin Dashboard access depends on the secret Admin Key. Keep it confidential and restrict access to trusted administrators.
-- The Web App is public for uploads. Before a wide public launch, add stronger anti-abuse controls such as CAPTCHA, per-session/IP rate limits and stricter file validation. The current daily limit is a basic safeguard, not complete abuse protection.
-- The site stores personal data including names and, if entered, WhatsApp numbers, plus personal photographs. Publish a clear privacy notice, obtain consent, state retention/deletion rules, restrict Drive/Sheet access, and delete data when no longer needed.
-- Do not make the Drive root folder or individual photo folders public. Admin photo links are intended for signed-in authorised Drive users only.
-
-## 10. Quick links
-- Public website: https://ojilztag.github.io/christmas/
-- GitHub repository: https://github.com/ojilztag/christmas
-- Apps Script: https://script.google.com/
-- GitHub Pages settings: https://github.com/ojilztag/christmas/settings/pages
-- Admin Dashboard: use the Web App URL above with `?admin=1` appended.
+## Useful links
+- [Public website](https://ojilztag.github.io/christmas/)
+- [GitHub repository](https://github.com/ojilztag/christmas)
+- [Apps Script](https://script.google.com/)
+- [GitHub Pages settings](https://github.com/ojilztag/christmas/settings/pages)
