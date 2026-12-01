@@ -225,7 +225,7 @@ function photoSpec(t){
  holly:{x:220,y:620,w:760,h:560,shape:'scallop'},ornament:{x:320,y:620,w:560,h:560,shape:'circle'},
  village:{x:220,y:620,w:760,h:560,shape:'rounded',r:34},bells:{x:300,y:590,w:600,h:620,shape:'hex'}
  };
- return specs[t.style]||{x:250,y:600,w:700,h:580,shape:'rounded',r:34};
+ const p=specs[t.style]||{x:250,y:600,w:700,h:580,shape:'rounded',r:34};p.y+=35;return p;
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
@@ -254,7 +254,7 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
  c.font=weight+' '+minSize+'px "'+fontFamily+'",sans-serif';const result=build();return {lines:result.slice(0,maxLines),size:minSize};
 }
 function drawMessageBlock(c,t,message){
- const x=145,y=1300,w=910,h=290;c.save();c.fillStyle='#00000024';c.beginPath();c.roundRect(x,y,w,h,22);c.fill();
+ const x=145,y=1325,w=910,h=285;c.save();c.fillStyle='#00000024';c.beginPath();c.roundRect(x,y,w,h,22);c.fill();
  c.strokeStyle=t.accent2;c.globalAlpha=.82;c.lineWidth=2;c.beginPath();c.roundRect(x+7,y+7,w-14,h-14,17);c.stroke();c.globalAlpha=1;
  const result=wrapTextToFit(c,message,w-100,4,'Noto Sans Malayalam',30,21,'600');c.font='600 '+result.size+'px "Noto Sans Malayalam",sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
  const lh=Math.max(44,result.size*1.58),total=result.lines.length*lh,start=y+h/2-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-100));c.restore();
