@@ -1,100 +1,149 @@
 /**
- * CHRISTMAS MAGIC 2026 — Google Drive upload backend
- * Deploy as a Web App: Execute as ME; access: ANYONE.
- * Keep the destination Drive folder private; never enable link sharing.
- *
- * NOTE: This is a public upload endpoint. Add CAPTCHA / stronger abuse
- * protection before a large public campaign and monitor Apps Script quotas.
+ * OJILZTAG.COM CHRISTMAS GREETING CARD — Drive + Analytics backend
+ * Deploy as Web App: Execute as ME; access ANYONE.
+ * Run setupChristmasAdmin() once from the Apps Script editor.
  */
 const CFG = {
   ROOT_FOLDER_NAME: 'CHRISTMAS GREETINGS 2026',
+  DB_NAME: 'OJILZTAG CHRISTMAS 2026 — ADMIN DATABASE',
   MAX_REQUEST_BYTES: 20 * 1024 * 1024,
   MAX_ORIGINAL_BYTES: 8 * 1024 * 1024,
   MAX_SQUARE_BYTES: 3 * 1024 * 1024,
   MAX_GREETING_BYTES: 3 * 1024 * 1024,
   DAILY_UPLOAD_LIMIT: 150
 };
+const SHEETS = {
+  Events: ['Timestamp','Event ID','Event Type','Session ID','Card ID','Referral ID','Design','Channel','Page URL','User Agent'],
+  Cards: ['Created At','Card ID','Design','Recipient Name','Sender Name','Referral ID','Drive Folder ID','Original File ID','Square File ID','Greeting File ID','Save Status'],
+  Shares: ['Timestamp','Event ID','Card ID','Referral ID','Design','Channel','Status'],
+  Referrals: ['Timestamp','Event ID','Referral ID','Session ID','Landing URL'],
+  DesignStats: ['Design','Selection Count','Last Selected At'],
+  DailyStats: ['Date','Page Views','Card Previews','Downloads','Share Attempts','WhatsApp Opens','Referral Visits','Photo Saves']
+};
 
-function doGet() {
-  return ContentService.createTextOutput(JSON.stringify({
-    ok: true, service: 'Christmas Magic 2026 Drive Storage',
-    message: 'Upload endpoint is ready.'
-  })).setMimeType(ContentService.MimeType.JSON);
+function doGet(e) {
+  if (e && e.parameter && e.parameter.admin === '1') {
+    return HtmlService.createHtmlOutputFromFile('Admin').setTitle('OJILZTAG Christmas Admin').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
+  }
+  return json_({ok:true,service:'OJILZTAG Christmas Storage & Analytics',message:'Service is ready.'});
 }
 
 function doPost(e) {
-  const lock = LockService.getScriptLock();
-  let locked = false;
   try {
     if (!e || !e.postData || !e.postData.contents) throw new Error('Empty request');
-    const raw = e.postData.contents;
+    const raw=e.postData.contents;
     if (Utilities.newBlob(raw).getBytes().length > CFG.MAX_REQUEST_BYTES) throw new Error('Request is too large');
-    const data = JSON.parse(raw);
-    validatePayload_(data);
-    lock.waitLock(15000); locked = true;
+    const data=JSON.parse(raw);
+    if (data.action === 'track') {
+      recordEvent_(data);
+      return json_({ok:true});
+    }
+    return saveCard_(data);
+  } catch(err) {
+    return json_({ok:false,error:String(err && err.message || err)});
+  }
+}
+
+function saveCard_(data) {
+  validatePayload_(data);
+  const lock=LockService.getScriptLock(); lock.waitLock(15000);
+  try {
     checkDailyLimit_();
-
-    const root = getRootFolder_();
-    const creationId = cleanName_(data.creationId || ('XMAS-' + Utilities.getUuid().slice(0, 8)));
-    const folder = root.createFolder(creationId);
-    const original = saveBase64_(folder, data.originalBase64, data.originalType || 'image/jpeg',
-      creationId + '_ORIGINAL' + extensionFor_(data.originalType));
-    const square = saveBase64_(folder, data.squareBase64, 'image/jpeg', creationId + '_SQUARE.jpg');
-    const greeting = saveBase64_(folder, data.greetingBase64, 'image/png', creationId + '_GREETING.png');
-    const record = {
-      creationId: creationId, createdAt: new Date().toISOString(),
-      originalFileId: original.getId(), squareFileId: square.getId(),
-      greetingFileId: greeting.getId(), referralId: cleanName_(data.ref || ''),
-      originalName: cleanName_(data.originalName || 'photo')
-    };
-    folder.createFile(creationId + '_RECORD.json', JSON.stringify(record, null, 2), MimeType.PLAIN_TEXT);
+    const root=getRootFolder_();
+    const cardId=cleanName_(data.creationId || ('XMAS-'+Utilities.getUuid().slice(0,8)));
+    const folder=root.createFolder(cardId);
+    const original=saveBase64_(folder,data.originalBase64,data.originalType || 'image/jpeg',cardId+'_ORIGINAL'+extensionFor_(data.originalType));
+    const square=saveBase64_(folder,data.squareBase64,'image/jpeg',cardId+'_SQUARE.jpg');
+    const greeting=saveBase64_(folder,data.greetingBase64,'image/png',cardId+'_GREETING.png');
+    const record={cardId:cardId,createdAt:new Date().toISOString(),design:String(data.design||''),referralId:cleanName_(data.ref||''),originalFileId:original.getId(),squareFileId:square.getId(),greetingFileId:greeting.getId()};
+    folder.createFile(cardId+'_RECORD.json',JSON.stringify(record,null,2),MimeType.PLAIN_TEXT);
     incrementDailyCount_();
-    return json_({ok:true, creationId:creationId});
-  } catch (err) {
-    return json_({ok:false, error:String(err && err.message || err)});
-  } finally {
-    if (locked) { try { lock.releaseLock(); } catch (_) {} }
-  }
+    const sh=getSheet_('Cards');
+    sh.appendRow([new Date(),cardId,record.design,String(data.to||''),String(data.from||''),record.referralId,folder.getId(),original.getId(),square.getId(),greeting.getId(),'SAVED']);
+    recordEvent_({eventType:'photo_saved',sessionId:cardId,cardId:cardId,referralId:record.referralId,design:record.design,channel:'drive'});
+    return json_({ok:true,cardId:cardId});
+  } finally { lock.releaseLock(); }
 }
 
+function setupChristmasAdmin() {
+  const props=PropertiesService.getScriptProperties();
+  let dbId=props.getProperty('CHRISTMAS_DB_ID');
+  let ss;
+  if(dbId) { try { ss=SpreadsheetApp.openById(dbId); } catch(e) {} }
+  if(!ss) { ss=SpreadsheetApp.create(CFG.DB_NAME); props.setProperty('CHRISTMAS_DB_ID',ss.getId()); }
+  Object.keys(SHEETS).forEach(name=>{
+    let sh=ss.getSheetByName(name);
+    if(!sh) sh=ss.insertSheet(name);
+    if(sh.getLastRow()===0) { sh.appendRow(SHEETS[name]); sh.setFrozenRows(1); }
+  });
+  const first=ss.getSheets()[0];
+  if(first.getName()==='Sheet1' && first.getLastRow()===0) ss.deleteSheet(first);
+  let key=props.getProperty('CHRISTMAS_ADMIN_KEY');
+  if(!key) { key=Utilities.getUuid().replace(/-/g,'')+Utilities.getUuid().replace(/-/g,''); props.setProperty('CHRISTMAS_ADMIN_KEY',key); }
+  Logger.log('DATABASE: '+ss.getUrl());
+  Logger.log('ADMIN KEY (save privately): '+key);
+  Logger.log('After adding Admin.html, deploy a NEW web app version. Admin URL: YOUR_WEB_APP_URL?admin=1');
+  return {databaseUrl:ss.getUrl(),adminKey:key};
+}
+
+function adminGetDashboard(key) {
+  if(!key || key!==PropertiesService.getScriptProperties().getProperty('CHRISTMAS_ADMIN_KEY')) throw new Error('Invalid admin access key');
+  const events=getSheet_('Events').getDataRange().getValues();
+  const rows=events.slice(1);
+  const count=t=>rows.filter(r=>r[2]===t).length;
+  const designs={},refs={},daily={};
+  rows.forEach(r=>{
+    const type=String(r[2]||''),design=String(r[6]||''),ref=String(r[5]||''),date=r[0] instanceof Date?Utilities.formatDate(r[0],Session.getScriptTimeZone(),'yyyy-MM-dd'):String(r[0]).slice(0,10);
+    if(type==='design_selected' && design) designs[design]=(designs[design]||0)+1;
+    if(type==='referral_visit' && ref) refs[ref]=(refs[ref]||0)+1;
+    if(!daily[date]) daily[date]={date:date,visits:0,downloads:0,shares:0,whatsapp:0,saves:0};
+    if(type==='page_view') daily[date].visits++;
+    if(type==='download') daily[date].downloads++;
+    if(type==='share_started') daily[date].shares++;
+    if(type==='whatsapp_opened') daily[date].whatsapp++;
+    if(type==='photo_saved') daily[date].saves++;
+  });
+  const top=(o)=>Object.keys(o).map(k=>({name:k,count:o[k]})).sort((a,b)=>b.count-a.count).slice(0,10);
+  return {ok:true,totals:{pageViews:count('page_view'),cardPreviews:count('card_preview'),downloads:count('download'),shareAttempts:count('share_started'),whatsappOpens:count('whatsapp_opened'),referralVisits:count('referral_visit'),photoSaves:count('photo_saved')},topDesigns:top(designs),topReferrals:top(refs),daily:Object.keys(daily).sort().reverse().slice(0,14).map(k=>daily[k]),recent:rows.slice(-30).reverse().map(r=>({time:r[0] instanceof Date?Utilities.formatDate(r[0],Session.getScriptTimeZone(),'yyyy-MM-dd HH:mm:ss'):r[0],type:r[2],design:r[6],ref:r[5],channel:r[7]}))};
+}
+function getSheet_(name) {
+  const id=PropertiesService.getScriptProperties().getProperty('CHRISTMAS_DB_ID');
+  if(!id) throw new Error('Admin database not initialized. Run setupChristmasAdmin() first.');
+  const ss=SpreadsheetApp.openById(id);
+  let sh=ss.getSheetByName(name);
+  if(!sh) { sh=ss.insertSheet(name); sh.appendRow(SHEETS[name]); sh.setFrozenRows(1); }
+  return sh;
+}
+function recordEvent_(d) {
+  const type=String(d.eventType||'').slice(0,50);
+  const allowed=['page_view','card_preview','download','share_started','whatsapp_opened','referral_visit','design_selected','photo_saved'];
+  if(allowed.indexOf(type)<0) throw new Error('Unsupported event type');
+  const eventId=Utilities.getUuid();
+  const session=cleanName_(d.sessionId||'anonymous'),card=cleanName_(d.cardId||''),ref=cleanName_(d.referralId||''),design=String(d.design||'').slice(0,80),channel=String(d.channel||'').slice(0,40);
+  const url=String(d.pageUrl||'').slice(0,300),ua=String(d.userAgent||'').slice(0,180),now=new Date();
+  getSheet_('Events').appendRow([now,eventId,type,session,card,ref,design,channel,url,ua]);
+  if(type==='share_started') getSheet_('Shares').appendRow([now,eventId,card,ref,design,channel,'INITIATED']);
+  if(type==='referral_visit') getSheet_('Referrals').appendRow([now,eventId,ref,session,url]);
+  if(type==='design_selected') updateDesignStat_(design,now);
+}
+function updateDesignStat_(design,now) {
+  const sh=getSheet_('DesignStats'),values=sh.getDataRange().getValues();
+  for(let i=1;i<values.length;i++) if(values[i][0]===design){sh.getRange(i+1,2).setValue(Number(values[i][1]||0)+1);sh.getRange(i+1,3).setValue(now);return;}
+  sh.appendRow([design,1,now]);
+}
 function validatePayload_(d) {
-  if (!d || typeof d !== 'object') throw new Error('Invalid payload');
-  if (!d.originalBase64 || !d.squareBase64 || !d.greetingBase64) throw new Error('Missing image file');
-  if (!/^image\/(jpeg|png|webp)$/i.test(d.originalType || 'image/jpeg')) throw new Error('Unsupported original image type');
-  checkBase64Size_(d.originalBase64, CFG.MAX_ORIGINAL_BYTES, 'Original photo');
-  checkBase64Size_(d.squareBase64, CFG.MAX_SQUARE_BYTES, 'Square photo');
-  checkBase64Size_(d.greetingBase64, CFG.MAX_GREETING_BYTES, 'Greeting card');
+  if(!d||typeof d!=='object') throw new Error('Invalid payload');
+  if(!d.originalBase64||!d.squareBase64||!d.greetingBase64) throw new Error('Missing image file');
+  if(!/^image\/(jpeg|png|webp)$/i.test(d.originalType||'image/jpeg')) throw new Error('Unsupported original image type');
+  checkBase64Size_(d.originalBase64,CFG.MAX_ORIGINAL_BYTES,'Original photo');
+  checkBase64Size_(d.squareBase64,CFG.MAX_SQUARE_BYTES,'Square photo');
+  checkBase64Size_(d.greetingBase64,CFG.MAX_GREETING_BYTES,'Greeting card');
 }
-function checkBase64Size_(s, max, label) {
-  if (typeof s !== 'string' || s.length < 100) throw new Error(label + ' is invalid');
-  if (Math.floor(s.length * 3 / 4) > max) throw new Error(label + ' exceeds the size limit');
-}
-function saveBase64_(folder, b64, mime, name) {
-  return folder.createFile(Utilities.newBlob(Utilities.base64Decode(b64), mime, name));
-}
-function getRootFolder_() {
-  const props = PropertiesService.getScriptProperties();
-  const id = props.getProperty('CHRISTMAS_ROOT_FOLDER_ID');
-  if (id) { try { return DriveApp.getFolderById(id); } catch (_) {} }
-  const folder = DriveApp.createFolder(CFG.ROOT_FOLDER_NAME);
-  props.setProperty('CHRISTMAS_ROOT_FOLDER_ID', folder.getId());
-  return folder;
-}
-function checkDailyLimit_() {
-  const key = 'UPLOADS_' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd');
-  if (Number(PropertiesService.getScriptProperties().getProperty(key) || 0) >= CFG.DAILY_UPLOAD_LIMIT) {
-    throw new Error('Daily upload limit reached. Please try again tomorrow.');
-  }
-}
-function incrementDailyCount_() {
-  const key = 'UPLOADS_' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd');
-  const p = PropertiesService.getScriptProperties();
-  p.setProperty(key, String(Number(p.getProperty(key) || 0) + 1));
-}
-function cleanName_(s) { return String(s).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0,80) || 'unknown'; }
-function extensionFor_(mime) {
-  return ({'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp'})[mime] || '.jpg';
-}
-function json_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}
+function checkBase64Size_(s,max,label){if(typeof s!=='string'||s.length<100)throw new Error(label+' is invalid');if(Math.floor(s.length*3/4)>max)throw new Error(label+' exceeds the size limit');}
+function saveBase64_(folder,b64,mime,name){return folder.createFile(Utilities.newBlob(Utilities.base64Decode(b64),mime,name));}
+function getRootFolder_(){const p=PropertiesService.getScriptProperties(),id=p.getProperty('CHRISTMAS_ROOT_FOLDER_ID');if(id){try{return DriveApp.getFolderById(id)}catch(e){}}const f=DriveApp.createFolder(CFG.ROOT_FOLDER_NAME);p.setProperty('CHRISTMAS_ROOT_FOLDER_ID',f.getId());return f;}
+function checkDailyLimit_(){const key='UPLOADS_'+Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyyMMdd');if(Number(PropertiesService.getScriptProperties().getProperty(key)||0)>=CFG.DAILY_UPLOAD_LIMIT)throw new Error('Daily upload limit reached. Please try again tomorrow.');}
+function incrementDailyCount_(){const key='UPLOADS_'+Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyyMMdd'),p=PropertiesService.getScriptProperties();p.setProperty(key,String(Number(p.getProperty(key)||0)+1));}
+function cleanName_(s){return String(s).replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,80)||'unknown';}
+function extensionFor_(mime){return ({'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp'})[mime]||'.jpg';}
+function json_(obj){return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);}
