@@ -240,7 +240,7 @@ function drawPhotoFrame(t){
  c.save();c.lineJoin='round';c.lineWidth=9;c.strokeStyle=t.accent;tracePhotoShape(c,p,17);c.stroke();c.lineWidth=2;c.strokeStyle=t.accent2;tracePhotoShape(c,p,6);c.stroke();c.restore();
  c.save();tracePhotoShape(c,p);c.clip();
  if(has){const fitted=getPhotoCanvas(p.w,p.h);c.drawImage(fitted,p.x,p.y,p.w,p.h)}
- else{c.fillStyle=t.panel;c.fillRect(p.x,p.y,p.w,p.h);star(c,p.x+p.w/2,p.y+p.h/2-24,38,t.accent,4);c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';c.font='700 25px "DM Sans",Arial';c.fillText('YOUR PHOTO',p.x+p.w/2,p.y+p.h/2+42)}
+ else{c.fillStyle=t.panel;c.fillRect(p.x,p.y,p.w,p.h);star(c,p.x+p.w/2,p.y+p.h/2-24,38,t.accent,4);c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';c.font='700 28px "DM Sans",Arial';c.fillText('YOUR PHOTO',p.x+p.w/2,p.y+p.h/2+42)}
  c.restore();c.save();c.lineWidth=2;c.strokeStyle=t.ink;c.globalAlpha=.48;tracePhotoShape(c,p,-3);c.stroke();c.restore();return p;
 }
 function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,weight='500'){
@@ -252,8 +252,8 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
 function drawMessageBlock(c,t,message){
  const x=145,y=1120,w=910,h=270;c.save();c.fillStyle='#00000024';c.beginPath();c.roundRect(x,y,w,h,22);c.fill();
  c.strokeStyle=t.accent2;c.globalAlpha=.82;c.lineWidth=2;c.beginPath();c.roundRect(x+7,y+7,w-14,h-14,17);c.stroke();c.globalAlpha=1;
- const result=wrapTextToFit(c,message,w-100,4,'Noto Sans Malayalam',29,20,'600');c.font='600 '+result.size+'px "Noto Sans Malayalam",sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
- const lh=Math.max(42,result.size*1.55),total=result.lines.length*lh,start=y+h/2-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-100));c.restore();
+ const result=wrapTextToFit(c,message,w-100,4,'Noto Sans Malayalam',34,23,'600');c.font='600 '+result.size+'px "Noto Sans Malayalam",sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
+ const lh=Math.max(48,result.size*1.5),total=result.lines.length*lh,start=y+h/2-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-100));c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
  c.save();c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.moveTo(x,y-r-42);c.lineTo(x,y-r);c.stroke();c.fillStyle=color;c.fillRect(x-r*.22,y-r-8,r*.44,12);const g=c.createRadialGradient(x-r*.3,y-r*.3,2,x,y,r);g.addColorStop(0,shine||'#fff2c9');g.addColorStop(.3,color);g.addColorStop(1,'#171018');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.strokeStyle=color;c.lineWidth=2;c.stroke();c.restore();
@@ -327,15 +327,15 @@ function drawCard(){
  const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,t.bg);bg.addColorStop(.48,t.bg2);bg.addColorStop(1,t.bg);c.fillStyle=bg;c.fillRect(0,0,w,h);drawPremiumPosterFrame(c,t);
  if(['snow','angelic','village'].includes(t.style)){for(let i=0;i<72;i++){const x=(i*137+33)%w,y=(i*179+41)%h;c.globalAlpha=.14;c.fillStyle=t.ink;c.beginPath();c.arc(x,y,2+i%4,0,Math.PI*2);c.fill()}c.globalAlpha=1}
  if(['poinsettia','candy','kerala','rustic','starlight','nativity','chapel','evergreen','wreath','candlelight','angelic','holly','ornament','village','bells'].includes(t.style)){c.save();c.globalAlpha=.2;c.strokeStyle=t.accent2;c.lineWidth=3;for(let i=0;i<8;i++){const x=i%2?1080:120,y=145+i*175;c.beginPath();c.arc(x,y,12+(i%3)*7,0,Math.PI*2);c.stroke()}c.restore()}
- c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 17px "DM Sans",Arial';c.fillText('A SEASON OF LOVE  ·  PEACE  ·  HOPE',600,72);
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';c.fillText('A SEASON OF LOVE  ·  PEACE  ·  HOPE',600,72);
  // Exact original transparent PNG, placed at the bottom of the card.
- if(brandLogoImage.complete&&brandLogoImage.naturalWidth){const maxW=500,maxH=105,ratio=Math.min(maxW/brandLogoImage.naturalWidth,maxH/brandLogoImage.naturalHeight),lw=brandLogoImage.naturalWidth*ratio,lh=brandLogoImage.naturalHeight*ratio;c.drawImage(brandLogoImage,(w-lw)/2,1480+(105-lh)/2,lw,lh)}
- const ts=fitCanvasText(c,'Merry Christmas',1040,94,60,t.font);c.font='700 '+ts+'px "'+t.font+'",Georgia';c.fillStyle=t.ink;c.fillText('Merry Christmas',600,355);
- c.font='700 22px "DM Sans",Arial';c.fillStyle=t.accent;c.fillText('LOVE  ·  JOY  ·  TOGETHERNESS',600,420);star(c,600,458,15,t.accent,8);
+ if(brandLogoImage.complete&&brandLogoImage.naturalWidth){const maxW=500,maxH=68,ratio=Math.min(maxW/brandLogoImage.naturalWidth,maxH/brandLogoImage.naturalHeight),lw=brandLogoImage.naturalWidth*ratio,lh=brandLogoImage.naturalHeight*ratio;c.drawImage(brandLogoImage,(w-lw)/2,1480+(68-lh)/2,lw,lh)}
+ const ts=fitCanvasText(c,'Merry Christmas',1040,76,66,t.font);c.font='700 '+ts+'px "'+t.font+'",Georgia';c.fillStyle=t.ink;c.fillText('Merry Christmas',600,355);
+ c.font='700 26px "DM Sans",Arial';c.fillStyle=t.accent;c.fillText('LOVE  ·  JOY  ·  TOGETHERNESS',600,420);star(c,600,458,15,t.accent,8);
  drawTemplateArt(c,t);drawPhotoFrame(t);
  const message=$('message').value.trim()||'May love, peace and happiness fill your home this Christmas.';drawMessageBlock(c,t,message);
- c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 20px "DM Sans",Arial';c.fillText(t.style==='nordic'?'WISHING YOU A PEACEFUL CHRISTMAS':'MERRY CHRISTMAS  ·  HAPPY NEW YEAR',600,1420);
- c.fillStyle=t.ink;c.font='600 16px "DM Sans",Arial';c.fillText('WITH LOVE & WARM WISHES',600,1455);
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 23px "DM Sans",Arial';c.fillText(t.style==='nordic'?'WISHING YOU A PEACEFUL CHRISTMAS':'MERRY CHRISTMAS  ·  HAPPY NEW YEAR',600,1420);
+ c.fillStyle=t.ink;c.font='600 19px "DM Sans",Arial';c.fillText('WITH LOVE & WARM WISHES',600,1455);
 }
 const greetingMessages=[
 {label:"Love & Peace",text:"May love and peace fill every heart this Christmas."},
