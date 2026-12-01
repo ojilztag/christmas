@@ -159,7 +159,50 @@ const templates=[
 {id:'village',name:'Snow Village Story',mood:'Ink blue · Frost white',bg:'#101d35',bg2:'#040a16',panel:'#1b2d49',ink:'#f4f8ff',accent:'#d9e8f8',accent2:'#8eaecb',style:'village',symbol:'🏘️',font:'Playfair Display',ml:'Noto Sans Malayalam'},
 {id:'bells',name:'Bells of Joy',mood:'Deep teal · Copper rose',bg:'#082d31',bg2:'#031215',panel:'#124349',ink:'#fff4e7',accent:'#e8c08b',accent2:'#c78365',style:'bells',symbol:'🔔',font:'DM Sans',ml:'Anek Malayalam'}
 ];
-const brightPalettes=[["#176b54","#0b493d","#287d61","#fff9e9","#ffe19a","#e8a85e"],["#2479a8","#155276","#398fba","#ffffff","#dff6ff","#91d9ed"],["#72519b","#49316f","#8967b0","#fff9ef","#f6d78e","#d9b7ef"],["#b83d50","#81283e","#d45666","#fff8f1","#ffe0b5","#ffb0a6"],["#31815b","#1e5d45","#45966b","#fffdf0","#f7dfa0","#a9dfbd"],["#e65b68","#b8324d","#f07b82","#fffaf5","#ffe9d2","#ffd0c7"],["#168b91","#0b606c","#27a5a2","#fff9e9","#ffe18b","#f2b58b"],["#486bb0","#2d467f","#6689c9","#fff9e9","#ffe19b","#9ed9db"],["#9a623d","#69432d","#b77b4d","#fff5e7","#f4d0a0","#c8d6a2"],["#825078","#593b65","#a86d91","#fff8f4","#f8d0b9","#e8a9c0"],["#23835d","#155c45","#36a275","#fff9e8","#ffe19a","#f0bd70"],["#bd5360","#87364b","#d16d72","#fff8ed","#f8d99c","#f2b5a0"],["#3c9a6d","#236c52","#56b783","#fff9e8","#ffe39a","#c1e3a6"],["#248a78","#145e58","#40a992","#fff9e9","#f7d889","#f2a5a1"],["#9a5e9b","#68406f","#b477b3","#fff8f0","#ffe0a0","#f0b4c8"],["#4d80bd","#31578c","#709bd0","#ffffff","#e0efff","#b6d9f3"],["#a94d63","#71344c","#c96a7b","#fff8ed","#f7dca3","#a8d2a2"],["#b18a3d","#795c25","#d2aa51","#fff9e8","#ffebad","#f4c77a"],["#5684b6","#365e8b","#78a4d1","#fff9ef","#e8f2ff","#b9d7ee"],["#287c83","#18585e","#3999a0","#fff9e9","#f5d79a","#f0b6a4"]];
+const brightPalettes=[
+["#176b54","#0b493d","#287d61","#fff9e9","#ffe19a","#e8a85e"],
+["#2479a8","#155276","#398fba","#ffffff","#dff6ff","#91d9ed"],
+["#72519b","#49316f","#8967b0","#fff9ef","#f6d78e","#d9b7ef"],
+["#b83d50","#81283e","#d45666","#fff8f1","#ffe0b5","#ffb0a6"],
+["#31815b","#1e5d45","#45966b","#fffdf0","#f7dfa0","#a9dfbd"],
+["#e65b68","#b8324d","#f07b82","#fffaf5","#ffe9d2","#ffd0c7"],
+["#168b91","#0b606c","#27a5a2","#fff9e9","#ffe18b","#f2b58b"],
+["#486bb0","#2d467f","#6689c9","#fff9e9","#ffe19b","#9ed9db"],
+["#9a623d","#69432d","#b77b4d","#fff5e7","#f4d0a0","#c8d6a2"],
+["#825078","#593b65","#a86d91","#fff8f4","#f8d0b9","#e8a9c0"],
+["#23835d","#155c45","#36a275","#fff9e8","#ffe19a","#f0bd70"],
+["#bd5360","#87364b","#d16d72","#fff8ed","#f8d99c","#f2b5a0"],
+["#3c9a6d","#236c52","#56b783","#fff9e8","#ffe39a","#c1e3a6"],
+["#248a78","#145e58","#40a992","#fff9e9","#f7d889","#f2a5a1"],
+["#9a5e9b","#68406f","#b477b3","#fff8f0","#ffe0a0","#f0b4c8"],
+["#4d80bd","#31578c","#709bd0","#ffffff","#e0efff","#b6d9f3"],
+["#a94d63","#71344c","#c96a7b","#fff8ed","#f7dca3","#a8d2a2"],
+["#b18a3d","#795c25","#d2aa51","#fff9e8","#ffebad","#f4c77a"],
+["#5684b6","#365e8b","#78a4d1","#fff9ef","#e8f2ff","#b9d7ee"],
+["#287c83","#18585e","#3999a0","#fff9e9","#f5d79a","#f0b6a4"],
+["#d05a38","#8d3529","#e47a4e","#fff8ed","#ffe1a3","#f4b39a"],
+["#426b47","#274a35","#5c8a5b","#fff9e8","#e6d69c","#a7c79c"],
+["#6a5b9a","#41396f","#8877bd","#fff9f4","#f7dba1","#c7b8ed"],
+["#c04c78","#813052","#d86d96","#fff7f2","#ffe0ae","#f6aecb"],
+["#237b9b","#15516d","#3a9fba","#f4fcff","#ffe19a","#a9dce8"],
+["#a86d2d","#70451f","#c18b48","#fff7e8","#f9d38b","#e5b28a"],
+["#5b8d86","#315f5c","#7eaaa0","#fffaf0","#f4d99d","#c8e0d4"],
+["#963f43","#61282f","#bd5a58","#fff6ec","#f6d49a","#e9a7a0"],
+["#4e6597","#2e416e","#728bb8","#fffaf2","#f1d79a","#b9c9e5"],
+["#9b7745","#604b31","#c09b60","#fff8e8","#f7e1a6","#d8c39a"]
+];
+templates.push(
+{id:'aurora',name:'Aurora Glow',mood:'Teal · Arctic mint',style:'snow',symbol:'✧',font:'Playfair Display'},
+{id:'cranberry',name:'Cranberry Velvet',mood:'Berry · Soft gold',style:'poinsettia',symbol:'✿',font:'Playfair Display'},
+{id:'sapphire',name:'Sapphire Celebration',mood:'Sapphire · Silver',style:'window',symbol:'✦',font:'Playfair Display'},
+{id:'blush',name:'Blush Champagne',mood:'Blush · Rose gold',style:'starlight',symbol:'✧',font:'Playfair Display'},
+{id:'citrus',name:'Golden Citrus',mood:'Amber · Cream',style:'bells',symbol:'✺',font:'DM Sans'},
+{id:'meadow',name:'Winter Meadow',mood:'Sage · Ivory',style:'nordic',symbol:'❄',font:'Playfair Display'},
+{id:'orchid',name:'Orchid Dream',mood:'Orchid · Pearl',style:'angelic',symbol:'✧',font:'Playfair Display'},
+{id:'coral',name:'Coral Celebration',mood:'Coral · Peach',style:'candy',symbol:'✦',font:'DM Sans'},
+{id:'glacier',name:'Glacier Lights',mood:'Ice blue · Silver',style:'village',symbol:'❄',font:'Playfair Display'},
+{id:'champagne',name:'Champagne Royale',mood:'Champagne · Bronze',style:'ornament',symbol:'✦',font:'Playfair Display'}
+);
 templates.forEach((t,i)=>{[t.bg,t.bg2,t.panel,t.ink,t.accent,t.accent2]=brightPalettes[i]});
 let activeTemplate=templates[0];
 const design={name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,gold:activeTemplate.accent};
@@ -217,18 +260,18 @@ function drawOrnateBorder(c,t){
  c.restore();
 }
 function photoSpec(t){
- // Twenty distinct photo compositions: varied proportions, positions and silhouettes.
  const layouts=[
-  {shape:'arch'},{shape:'rounded',r:34},{shape:'oval'},{shape:'scallop'},{shape:'rounded',r:100},
-  {shape:'circle'},{shape:'hex'},{shape:'arch'},{shape:'rounded',r:18},{shape:'diamond'},
-  {shape:'oval'},{shape:'shield'},{shape:'ticket'},{shape:'capsule'},{shape:'octagon'},
-  {shape:'leaf'},{shape:'notched'},{shape:'scallop'},{shape:'diamond'},{shape:'rounded',r:130}
+ {shape:'arch'},{shape:'rounded',r:34},{shape:'oval'},{shape:'scallop'},{shape:'rounded',r:100},
+ {shape:'circle'},{shape:'hex'},{shape:'arch'},{shape:'rounded',r:18},{shape:'diamond'},
+ {shape:'oval'},{shape:'shield'},{shape:'ticket'},{shape:'capsule'},{shape:'octagon'},
+ {shape:'leaf'},{shape:'notched'},{shape:'scallop'},{shape:'diamond'},{shape:'rounded',r:130},
+ {shape:'arch'},{shape:'rounded',r:70},{shape:'oval'},{shape:'hex'},{shape:'scallop'},
+ {shape:'shield'},{shape:'capsule'},{shape:'diamond'},{shape:'octagon'},{shape:'rounded',r:48}
  ];
  const index=Math.max(0,templates.findIndex(item=>item.id===t.id));
- const widths=[570,590,560,580,570,560,590,570,590,560,570,560,590,570,590,560,590,580,560,590];
- const w=widths[index]||600,h=Math.round(w*4/3);
- return {...layouts[index],x:Math.round((1200-w)/2),y:350,w,h};;;;
- return layouts.map(p=>{const w=Math.min(1040,Math.round(p.w*1.22)),h=Math.min(610,Math.round(p.h*1.05));return {...p,x:Math.round((1200-w)/2),y:p.y+60,w,h}})[templates.findIndex(item=>item.id===t.id)]||{...layouts[0],x:80,y:layouts[0].y+60,w:1040,h:610};
+ const widths=[680,690,670,680,690,670,690,680,690,670,680,670,690,680,690,670,690,680,670,690,680,690,670,690,680,670,690,680,670,690];
+ const w=widths[index]||680,h=Math.round(w*4/3);
+ return {...layouts[index],x:Math.round((1200-w)/2),y:290,w,h};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
@@ -265,10 +308,10 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
  c.font=weight+' '+minSize+'px "'+fontFamily+'",sans-serif';const result=build();return {lines:result.slice(0,maxLines),size:minSize};
 }
 function drawMessageBlock(c,t,message){
- const x=105,y=1208,w=990,h=175;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,26);c.fill();
+ const x=105,y=1275,w=990,h=145;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,26);c.fill();
  c.strokeStyle=t.accent2;c.globalAlpha=.9;c.lineWidth=3;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,20);c.stroke();c.globalAlpha=1;
- const result=wrapTextToFit(c,message,w-90,3,'DM Sans',38,26,'700');c.font='700 '+result.size+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
- const lh=Math.max(43,result.size*1.25),total=result.lines.length*lh,start=y+h/2-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-105));c.restore();
+ const result=wrapTextToFit(c,message,w-90,3,'DM Sans',34,24,'700');c.font='700 '+result.size+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
+ const lh=Math.max(38,result.size*1.2),total=result.lines.length*lh,start=y+h/2-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-105));c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
  c.save();c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.moveTo(x,y-r-42);c.lineTo(x,y-r);c.stroke();c.fillStyle=color;c.fillRect(x-r*.22,y-r-8,r*.44,12);const g=c.createRadialGradient(x-r*.3,y-r*.3,2,x,y,r);g.addColorStop(0,shine||'#fff2c9');g.addColorStop(.3,color);g.addColorStop(1,'#171018');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.strokeStyle=color;c.lineWidth=2;c.stroke();c.restore();
@@ -356,12 +399,14 @@ function drawCard(){
  const recipient=$('recipientName')?.value.trim()||'',sender=$('senderName')?.value.trim()||'';
 
  drawTemplateArt(c,t);drawPhotoFrame(t);
+
+ const message=$('message').value.trim()||(occasion==='newyear'?'May the New Year bring fresh hope, good health and happiness.':'May love, peace and happiness fill your home this Christmas.');
  if(recipient){
   const nameText=recipient.toUpperCase();
   const nameSize=fitCanvasText(c,nameText,700,40,25,'DM Sans','800');
   c.save();c.textAlign='center';c.textBaseline='middle';
   c.font='800 '+nameSize+'px "DM Sans",Arial,sans-serif';
-  const pillW=Math.max(280,Math.min(760,c.measureText(nameText).width+88)),pillH=54,pillX=600-pillW/2,pillY=1142;
+  const pillW=Math.max(280,Math.min(760,c.measureText(nameText).width+88)),pillH=54,pillX=600-pillW/2,pillY=1210;
   c.shadowColor='#00000055';c.shadowBlur=12;c.shadowOffsetY=4;
   const pill=c.createLinearGradient(pillX,pillY,pillX+pillW,pillY+pillH);
   pill.addColorStop(0,'#082f26');pill.addColorStop(.5,'#145b49');pill.addColorStop(1,'#082f26');
@@ -373,14 +418,14 @@ function drawCard(){
   c.globalAlpha=1;c.fillStyle=nameGradient;c.fillText(nameText,600,pillY+pillH/2);
   c.restore();
  }
- const message=$('message').value.trim()||(occasion==='newyear'?'May the New Year bring fresh hope, good health and happiness.':'May love, peace and happiness fill your home this Christmas.');
+
  drawMessageBlock(c,t,message);
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';
- c.fillText(occasion==='newyear'?'WISHING YOU A HAPPY NEW YEAR':occasion==='both'?'WARM WISHES FOR CHRISTMAS & NEW YEAR':'HEARTFELT CHRISTMAS WISHES',600,1395);
+ c.fillText(occasion==='newyear'?'WISHING YOU A HAPPY NEW YEAR':occasion==='both'?'WARM WISHES FOR CHRISTMAS & NEW YEAR':'HEARTFELT CHRISTMAS WISHES',600,1450);
  const closing=occasion==='newyear'?'WISHING EVERYONE A HAPPY NEW YEAR':occasion==='both'?'WISHING YOU A MERRY CHRISTMAS & A JOYFUL NEW YEAR':'WISHING EVERYONE A HEARTFELT MERRY CHRISTMAS';
- const closingSize=fitCanvasText(c,closing,1080,34,25,'DM Sans','700');c.fillStyle=t.ink;c.font='700 '+closingSize+'px "DM Sans",Arial';c.fillText(closing,600,1440);
- const signOff=sender?'WITH LOVE · '+sender.toUpperCase():'WITH LOVE';const signSize=fitCanvasText(c,signOff,1050,31,23,'DM Sans','700');c.fillStyle=t.accent;c.font='700 '+signSize+'px "DM Sans",Arial';c.fillText(signOff,600,1490);
- c.fillStyle=t.ink;c.globalAlpha=.9;c.font='600 17px "DM Sans",Arial';c.fillText('OJILZTAG.COM  ·  DIGITAL SUPPORT',600,1530);c.globalAlpha=1;
+ const closingSize=fitCanvasText(c,closing,1080,34,25,'DM Sans','700');c.fillStyle=t.ink;c.font='700 '+closingSize+'px "DM Sans",Arial';c.fillText(closing,600,1480);
+ const signOff=sender?'WITH LOVE · '+sender.toUpperCase():'WITH LOVE';const signSize=fitCanvasText(c,signOff,1050,31,23,'DM Sans','700');c.fillStyle=t.accent;c.font='700 '+signSize+'px "DM Sans",Arial';c.fillText(signOff,600,1530);
+ c.fillStyle=t.ink;c.globalAlpha=.9;c.font='600 17px "DM Sans",Arial';c.fillText('OJILZTAG.COM  ·  DIGITAL SUPPORT',600,1565);c.globalAlpha=1;
 }
 const greetingMessages=[
 {label:"Christmas Blessings",text:"May the wonder of Christmas fill your home with peace, your heart with love and every day with reasons to smile."},
