@@ -76,7 +76,8 @@ const designs=[
 ];let selectedDesign=0;
 function drawCard(){
  const w=1000,h=1333,t=designs[selectedDesign],to=$('to').value.trim(),from=$('from').value.trim(),msg=$('message').value.trim();
- ctx.setTransform(1.2,0,0,1.2,0,0);\n const ink=t.light?'#392719':'#fff8e9',soft=t.light?'#604a34':'#f8edcf';
+ ctx.setTransform(1.2,0,0,1.2,0,0);
+ const ink=t.light?'#392719':'#fff8e9',soft=t.light?'#604a34':'#f8edcf';
  const rr=(x,y,ww,hh,r,fill,stroke,line=2)=>{ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}};
  const rule=(x1,y1,x2,y2,color,width=2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()};
  const centered=(v,y,font,color)=>{ctx.textAlign='center';ctx.fillStyle=color;ctx.font=font;ctx.fillText(v,w/2,y)};
