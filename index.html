@@ -14,12 +14,12 @@
 <style>
 :root{--forest:#071d16;--forest2:#0d3425;--forest3:#164832;--gold:#e9c879;--gold2:#f5e6bb;--cream:#fff9ed;--muted:#c1d0c5;--line:#315b45;--white:#fff}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:#071d16;color:var(--cream);font-family:"DM Sans","Noto Sans Malayalam",sans-serif;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:-35%;z-index:0;pointer-events:none;background:linear-gradient(125deg,#052b1c 0%,#0d5837 24%,#6d1826 52%,#a52d35 66%,#0b3c2b 84%,#052318 100%);background-size:260% 260%;animation:christmasAurora 24s ease-in-out infinite alternate;opacity:.78}
+body:before{content:"";position:fixed;inset:-35%;z-index:0;pointer-events:none;background:linear-gradient(125deg,#1b805d 0%,#2e9b78 22%,#d66c72 48%,#e9a65c 66%,#348d82 84%,#176b54 100%);background-size:260% 260%;animation:christmasAurora 24s ease-in-out infinite alternate;opacity:.9}
 @keyframes christmasAurora{0%{background-position:0% 45%;transform:rotate(0deg) scale(1)}50%{background-position:100% 55%;transform:rotate(2deg) scale(1.06)}100%{background-position:35% 100%;transform:rotate(-1deg) scale(1.02)}}
 @media(prefers-reduced-motion:reduce){body:before{animation:none;background-position:50% 50%}}
 button,input,select,textarea{font:inherit}button{touch-action:manipulation}
 .snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}.flake{position:absolute;top:-25px;color:#fff9;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}@keyframes shine{to{background-position:220% center}}@keyframes rise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
-.site{position:relative;z-index:2}.top{padding:25px 18px 16px;text-align:center}.brand-logo{display:none}.brand-logo-image{display:none}
+.site{position:relative;z-index:2}.top{padding:20px 18px 16px;text-align:center}.brand-logo{display:none}.brand-logo-image{display:none}.site-logo{display:block;width:min(190px,48vw);max-height:90px;object-fit:contain;margin:0 auto 12px;filter:drop-shadow(0 5px 12px #0003)}
 .eyebrow{font-size:10px;letter-spacing:3.5px;font-weight:800;color:var(--gold)}.hero{font:700 clamp(42px,8vw,72px)/1.04 "Playfair Display",Georgia,serif;margin:13px 0 10px;color:var(--gold2);background:linear-gradient(90deg,#fff7dc,#e9c879,#fff,#dcb35c);background-size:220%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 12s linear infinite}
 .intro{max-width:680px;margin:auto;color:#e0e9e1;font-size:14px;line-height:1.9}.intro .ml{display:block;margin-top:5px;color:#f1dca6;font-family:"Noto Sans Malayalam",sans-serif}
 .music{margin-top:17px;border:1px solid #d8bd7a99;border-radius:30px;padding:10px 17px;background:#ffffff0a;color:var(--gold2);font-weight:700;font-size:12px;cursor:pointer}
@@ -60,18 +60,19 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 <div class="snow" id="snow" aria-hidden="true"></div>
 <div class="site">
 <header class="top">
+ <img class="site-logo" src="ojilztag-christmas-logo.png" alt="OJILZTAG.COM">
  <div class="eyebrow">LOVE · PEACE · HOPE</div>
- <h1 class="hero">Merry Christmas &amp; Happy New Year</h1>
+ <h1 class="hero">Merry Christmas</h1>
  <p class="intro">Create a premium personalised greeting with your favourite photo, a heartfelt message and your signature.<span class="ml">നിങ്ങളുടെ പ്രിയപ്പെട്ട ഫോട്ടോയും ഹൃദയം നിറഞ്ഞ ആശംസകളും ചേർത്ത് മനോഹരമായ ആശംസാകാർഡ് തയ്യാറാക്കൂ.</span></p>
  <button class="music" id="musicBtn" type="button">♫ <span id="musicLabel">Play Christmas Bells</span></button>
 </header>
 <main class="shell">
  <section class="section">
   <h2 class="section-title"><span class="step">01</span> Create Your Greeting</h2>
-  <p class="sub">A few simple steps to create your own personalised Christmas card.</p>
+  <p class="sub">Create a beautiful Christmas greeting with your photo, a personal message and your signature.</p>
   <div class="template-field">
    <label style="display:block;margin-bottom:9px;color:#f5e5bd;font-weight:700;font-size:13px">Choose Your Card Design</label>
-   <p class="help" style="margin:0 0 12px">20 individually styled designs with varied photo proportions, refined colour palettes and premium decorative frames. Select a design to preview it.</p>
+   <p class="help" style="margin:0 0 12px">Explore 20 unique Christmas designs with different photo shapes, elegant colours, festive artwork and premium layouts.</p>
    <div class="template-grid" id="templateGrid" aria-label="Choose one of twenty Christmas card templates"></div>
    <div class="status" id="templateStatus" aria-live="polite">Template 01 · Royal Nativity selected</div>
   </div>
@@ -158,6 +159,8 @@ const templates=[
 {id:'village',name:'Snow Village Story',mood:'Ink blue · Frost white',bg:'#101d35',bg2:'#040a16',panel:'#1b2d49',ink:'#f4f8ff',accent:'#d9e8f8',accent2:'#8eaecb',style:'village',symbol:'🏘️',font:'Playfair Display',ml:'Noto Sans Malayalam'},
 {id:'bells',name:'Bells of Joy',mood:'Deep teal · Copper rose',bg:'#082d31',bg2:'#031215',panel:'#124349',ink:'#fff4e7',accent:'#e8c08b',accent2:'#c78365',style:'bells',symbol:'🔔',font:'DM Sans',ml:'Anek Malayalam'}
 ];
+const brightPalettes=[["#176b54","#0b493d","#287d61","#fff9e9","#ffe19a","#e8a85e"],["#2479a8","#155276","#398fba","#ffffff","#dff6ff","#91d9ed"],["#72519b","#49316f","#8967b0","#fff9ef","#f6d78e","#d9b7ef"],["#b83d50","#81283e","#d45666","#fff8f1","#ffe0b5","#ffb0a6"],["#31815b","#1e5d45","#45966b","#fffdf0","#f7dfa0","#a9dfbd"],["#e65b68","#b8324d","#f07b82","#fffaf5","#ffe9d2","#ffd0c7"],["#168b91","#0b606c","#27a5a2","#fff9e9","#ffe18b","#f2b58b"],["#486bb0","#2d467f","#6689c9","#fff9e9","#ffe19b","#9ed9db"],["#9a623d","#69432d","#b77b4d","#fff5e7","#f4d0a0","#c8d6a2"],["#825078","#593b65","#a86d91","#fff8f4","#f8d0b9","#e8a9c0"],["#23835d","#155c45","#36a275","#fff9e8","#ffe19a","#f0bd70"],["#bd5360","#87364b","#d16d72","#fff8ed","#f8d99c","#f2b5a0"],["#3c9a6d","#236c52","#56b783","#fff9e8","#ffe39a","#c1e3a6"],["#248a78","#145e58","#40a992","#fff9e9","#f7d889","#f2a5a1"],["#9a5e9b","#68406f","#b477b3","#fff8f0","#ffe0a0","#f0b4c8"],["#4d80bd","#31578c","#709bd0","#ffffff","#e0efff","#b6d9f3"],["#a94d63","#71344c","#c96a7b","#fff8ed","#f7dca3","#a8d2a2"],["#b18a3d","#795c25","#d2aa51","#fff9e8","#ffebad","#f4c77a"],["#5684b6","#365e8b","#78a4d1","#fff9ef","#e8f2ff","#b9d7ee"],["#287c83","#18585e","#3999a0","#fff9e9","#f5d79a","#f0b6a4"]];
+templates.forEach((t,i)=>{[t.bg,t.bg2,t.panel,t.ink,t.accent,t.accent2]=brightPalettes[i]});
 let activeTemplate=templates[0];
 const design={name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,gold:activeTemplate.accent};
 // The greeting artwork is intentionally logo-free; OJILZTAG.COM appears only in the digital-support footer.
@@ -349,7 +352,7 @@ function drawCard(){
  const title=occasion==='newyear'?'Happy New Year':occasion==='both'?'Merry Christmas & Happy New Year':'Merry Christmas';
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';c.fillText('LOVE · PEACE · HOPE',600,72);
  const ts=fitCanvasText(c,title,1080,96,66,'Playfair Display');c.font='700 '+ts+'px "Playfair Display",Georgia,serif';c.fillStyle=t.ink;c.fillText(title,600,190);
- c.font='600 23px "DM Sans",Arial';c.fillStyle=t.accent;c.fillText('A SEASON OF JOY AND TOGETHERNESS',600,290);star(c,600,330,12,t.accent,8);
+ c.font='700 24px "DM Sans",Arial';c.fillStyle=t.accent;c.fillText(occasion==='newyear'?'A FRESH YEAR · A WORLD OF POSSIBILITIES':occasion==='both'?'CELEBRATING LOVE · JOY · NEW BEGINNINGS':'A SEASON OF LOVE · JOY · TOGETHERNESS',600,290);star(c,600,330,12,t.accent,8);
  const recipient=$('recipientName')?.value.trim()||'',sender=$('senderName')?.value.trim()||'';
  if(recipient){const nameSize=fitCanvasText(c,'FOR '+recipient.toUpperCase(),1000,34,23,'DM Sans');c.fillStyle=t.accent;c.font='600 '+nameSize+'px "DM Sans",Arial';c.fillText('FOR '+recipient.toUpperCase(),600,370)}
  drawTemplateArt(c,t);drawPhotoFrame(t);
@@ -363,57 +366,38 @@ function drawCard(){
  c.fillStyle=t.ink;c.globalAlpha=.9;c.font='600 17px "DM Sans",Arial';c.fillText('OJILZTAG.COM  ·  DIGITAL SUPPORT',600,1520);c.globalAlpha=1;
 }
 const greetingMessages=[
-{label:"Love & Peace",text:"May love and peace fill every heart this Christmas."},
-{label:"Joyful Christmas",text:"Wishing you a Christmas filled with joy, laughter and warmth."},
-{label:"Hope & Light",text:"May hope shine brightly in your life this Christmas."},
-{label:"Family Happiness",text:"May your family share beautiful moments and lasting happiness."},
-{label:"Friendship",text:"May friendship and kindness make this season brighter."},
-{label:"Spread Kindness",text:"Share a little kindness and make someone's Christmas special."},
-{label:"Warm Wishes",text:"Sending warm wishes for peace, health and happiness."},
-{label:"Togetherness",text:"May togetherness bring comfort and joy to every home."},
-{label:"New Beginnings",text:"May this season open the door to fresh hopes and new beginnings."},
-{label:"Peaceful Days",text:"Wishing you calm days, a peaceful heart and a joyful Christmas."},
-{label:"Beautiful Memories",text:"May your Christmas be filled with memories to treasure."},
-{label:"Goodwill to All",text:"May goodwill and understanding bring us closer together."},
-{label:"Smiles & Cheer",text:"May your days be bright with smiles and festive cheer."},
-{label:"A Season of Giving",text:"May giving, caring and sharing bring happiness to all."},
-{label:"Heartfelt Wishes",text:"With heartfelt wishes for a wonderful Christmas and a bright year ahead."},
-{label:"Christmas Love",text:"സ്നേഹവും കരുതലും നിറഞ്ഞ മനോഹരമായ ക്രിസ്മസ് ആശംസകൾ."},
-{label:"Peace & Goodwill",text:"എല്ലാ ഹൃദയങ്ങളിലും സമാധാനവും എല്ലാ വീടുകളിലും സന്തോഷവും നിറയട്ടെ."},
-{label:"Share the Joy",text:"സന്തോഷം പങ്കുവെച്ച് ഈ ക്രിസ്മസ് കൂടുതൽ മനോഹരമാക്കാം."},
-{label:"Light of Kindness",text:"നന്മയുടെ വെളിച്ചം നമ്മുടെ ജീവിതത്തിൽ എന്നും പ്രകാശിക്കട്ടെ."},
-{label:"Family Togetherness",text:"കുടുംബത്തോടൊപ്പം സ്നേഹവും സന്തോഷവും നിറഞ്ഞ നിമിഷങ്ങൾ ആശംസിക്കുന്നു."},
-{label:"Friendship",text:"സൗഹൃദവും സ്നേഹവും നമ്മുടെ ബന്ധങ്ങളെ കൂടുതൽ ശക്തമാക്കട്ടെ."},
-{label:"New Hopes",text:"പുതിയ പ്രതീക്ഷകളും നല്ല നാളുകളും നിറഞ്ഞ ക്രിസ്മസ് ആശംസകൾ."},
-{label:"Heartfelt Wishes",text:"നിങ്ങൾക്കും പ്രിയപ്പെട്ടവർക്കും ഹൃദയം നിറഞ്ഞ ക്രിസ്മസ് ആശംസകൾ."},
-{label:"With Love",text:"സ്നേഹം നൽകാം, കരുതൽ പങ്കിടാം, സന്തോഷത്തോടെ മുന്നേറാം."},
-{label:"Spread Kindness",text:"ചെറിയൊരു നന്മ പോലും ഒരാളുടെ ജീവിതത്തിൽ വലിയ സന്തോഷമാകട്ടെ."},
-{label:"World Peace",text:"ലോകമെങ്ങും സമാധാനവും സഹോദര്യവും പുലരട്ടെ."},
-{label:"Days of Hope",text:"പ്രതീക്ഷയും ആത്മവിശ്വാസവും നിറഞ്ഞ നല്ല നാളുകൾ ആശംസിക്കുന്നു."},
-{label:"Gift of Smiles",text:"ഒരു പുഞ്ചിരി സമ്മാനിക്കൂ; ഈ ക്രിസ്മസ് മനോഹരമാക്കൂ."},
-{label:"Strength in Unity",text:"ഒരുമയും പരസ്പര ബഹുമാനവും നമ്മെ എന്നും ചേർത്തുനിർത്തട്ടെ."},
-{label:"Love Beyond Borders",text:"May love and friendship connect hearts beyond every border."},
-{label:"A Gift of Care",text:"The best gift is care, kindness and time shared with others."},
-{label:"Celebrate Together",text:"May we celebrate our differences and cherish what unites us."},
-{label:"Peace Begins Within",text:"May peace begin within us and spread through our actions."},
-{label:"Thankful Hearts",text:"May gratitude make every little moment feel special."},
-{label:"Shine with Hope",text:"Keep hope alive and let your kindness brighten the world."},
-{label:"A Brighter Tomorrow",text:"Wishing you strength, courage and a brighter tomorrow."},
-{label:"Season of Compassion",text:"May compassion guide our words and kindness guide our deeds."},
-{label:"Cherished Moments",text:"May every moment with loved ones become a cherished memory."},
-{label:"Happiness for Everyone",text:"May happiness find its way into every home and every heart."},
-{label:"Love is the Gift",text:"ഈ കാലത്തിന്റെ ഏറ്റവും വലിയ സമ്മാനം സ്നേഹവും കരുതലുമാണ്."},
-{label:"Moving Forward Together",text:"ഒരുമയോടെ കൈകോർത്തു നല്ല നാളുകളിലേക്ക് മുന്നേറാം."},
-{label:"A Brighter Life",text:"നിങ്ങളുടെ ജീവിതപാതയിൽ സന്തോഷത്തിന്റെ വെളിച്ചം നിറയട്ടെ."},
-{label:"Bonds of Love",text:"സ്നേഹബന്ധങ്ങൾ കൂടുതൽ ഊഷ്മളമാകുന്ന ക്രിസ്മസ് ആശംസിക്കുന്നു."},
-{label:"Better Days",text:"ആരോഗ്യവും സന്തോഷവും സമാധാനവും നിറഞ്ഞ നാളുകൾ നേരുന്നു."},
-{label:"Christmas for Everyone",text:"ജാതി മത ഭാഷ വ്യത്യാസമില്ലാതെ എല്ലാവർക്കും ക്രിസ്മസ് ആശംസകൾ."},
-{label:"Hope & Care",text:"പ്രതീക്ഷ പകരാം, കരുതൽ നൽകാം, നന്മ പങ്കുവെക്കാം."},
-{label:"Gift of Happiness",text:"മറ്റുള്ളവരുടെ മുഖത്ത് പുഞ്ചിരി വിരിയിക്കുന്നതാകട്ടെ നമ്മുടെ സമ്മാനം."},
-{label:"Peace in Every Heart",text:"മനസ്സിൽ സമാധാനവും ജീവിതത്തിൽ സന്തോഷവും എന്നും നിലനിൽക്കട്ടെ."},
-{label:"Beautiful Moments",text:"ഈ ക്രിസ്മസ് നിങ്ങൾക്ക് മറക്കാനാവാത്ത മനോഹര നിമിഷങ്ങൾ സമ്മാനിക്കട്ടെ."},
-{label:"Goodness for All",text:"എല്ലാവരുടെയും ജീവിതത്തിൽ നന്മയും സന്തോഷവും നിറയട്ടെ."}
-];
+{label:"Christmas Blessings",text:"May the wonder of Christmas fill your home with peace, your heart with love and every day with reasons to smile."},
+{label:"Love & Peace",text:"May love bring us closer, peace calm our hearts and kindness guide everything we do. Wishing you a beautiful Christmas."},
+{label:"Joy to the World",text:"May the joy of this season brighten your home, lift your spirit and bring happiness to everyone you hold dear."},
+{label:"Family Togetherness",text:"May your home be filled with warm embraces, joyful conversations, treasured memories and the priceless gift of family."},
+{label:"A Season of Hope",text:"May the light of Christmas renew your hope, strengthen your faith and lead you towards brighter days."},
+{label:"Gift of Kindness",text:"May we give more than gifts this Christmas — may we give our time, our kindness, our care and our love."},
+{label:"Peace on Earth",text:"Wishing peace to every home, compassion to every heart and a world where kindness shines brighter every day."},
+{label:"Warm Christmas Wishes",text:"May your Christmas sparkle with laughter, overflow with love and leave you with memories to cherish for years."},
+{label:"Grateful Hearts",text:"May gratitude make the little things beautiful and may the love of family and friends make this season unforgettable."},
+{label:"New Beginnings",text:"May this Christmas open the door to fresh beginnings, renewed dreams and countless moments of happiness."},
+{label:"Friendship & Cheer",text:"To wonderful friends: may your days be merry, your hearts be light and your lives be surrounded by genuine love."},
+{label:"A Message of Faith",text:"May the message of Christmas inspire faith, awaken hope and remind us that love is the greatest gift of all."},
+{label:"For Every Home",text:"May every home know comfort, every child feel joy, every lonely heart find warmth and every family find peace."},
+{label:"Hearts United",text:"May the spirit of Christmas unite us beyond distance and differences, bringing understanding, friendship and goodwill."},
+{label:"Season of Giving",text:"The beauty of Christmas lives in sharing. May your generosity bring smiles and your kindness make a lasting difference."},
+{label:"A Little More Love",text:"May we listen with patience, speak with kindness, forgive with grace and make room for a little more love."},
+{label:"Wonderful Memories",text:"May the songs, lights and laughter of Christmas become beautiful memories that stay with you throughout the coming year."},
+{label:"Blessings of the Season",text:"Wishing you good health, peaceful days, loving relationships and countless blessings this Christmas and always."},
+{label:"Shine with Hope",text:"Like a star in the winter sky, may hope shine brightly in your life and guide you towards all that is good."},
+{label:"Together in Joy",text:"May distance feel smaller, friendships grow stronger and every shared moment remind us how blessed we are."},
+{label:"Christmas for Everyone",text:"Whatever our path or place, may the season bring dignity, safety, joy and the warmth of belonging to everyone."},
+{label:"Love is the Greatest Gift",text:"Beyond ribbons and celebrations, may we discover the greatest gift in love freely given and compassion freely shared."},
+{label:"A Brighter Tomorrow",text:"May the promise of Christmas give you courage for today, confidence for tomorrow and joy along the way."},
+{label:"Peaceful Christmas",text:"May calm fill your mind, love fill your heart and the gentle beauty of Christmas surround you and your family."},
+{label:"Heartfelt Wishes",text:"Sending heartfelt wishes for a blessed Christmas filled with beautiful moments, meaningful connections and lasting happiness."},
+{label:"Light & Happiness",text:"May the light of this festive season brighten every corner of your home and every chapter of your life."},
+{label:"Cherish Every Moment",text:"Celebrate the little joys, treasure the people around you and make this Christmas a season to remember."},
+{label:"Kindness Everywhere",text:"May kindness travel from heart to heart, bringing comfort to those in need and hope to those who need it most."},
+{label:"A Joyful Celebration",text:"Wishing you a celebration filled with cheerful music, delicious moments, loving company and memories that never fade."},
+{label:"With Love & Gratitude",text:"Thank you for being part of life's beautiful journey. May your Christmas be as special as the joy you bring to others."},
+{label:"Merry Christmas",text:"May the peace and love of Christmas remain with you today, tomorrow and throughout the year ahead."}
+]
 function renderTemplatePicker(){
  const grid=$('templateGrid');grid.innerHTML='';
  templates.forEach((t,i)=>{
