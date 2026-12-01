@@ -74,7 +74,7 @@ function setupChristmasAdmin() {
   Object.keys(SHEETS).forEach(name=>{
     let sh=ss.getSheetByName(name);
     if(!sh) sh=ss.insertSheet(name);
-    if(sh.getLastRow()===0) { sh.appendRow(SHEETS[name]); sh.setFrozenRows(1); }
+    if(sh.getLastRow()===0) { sh.appendRow(SHEETS[name]); sh.setFrozenRows(1); } else { const existing=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0].map(String); const missing=SHEETS[name].filter(h=>existing.indexOf(h)<0); if(missing.length) sh.getRange(1,sh.getLastColumn()+1,1,missing.length).setValues([missing]); }
   });
   const first=ss.getSheets()[0];
   if(first.getName()==='Sheet1' && first.getLastRow()===0) ss.deleteSheet(first);
