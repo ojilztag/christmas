@@ -108,17 +108,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
   </div>
   <div class="upload-note"><span>🔒</span><span><b>Your photo privacy matters.</b> Original and adjusted photos are sent to the site's private Google Drive storage for authorised administration only. The final greeting card is created on your device.</span></div>
  </section>
- <section class="section whatsapp-card" aria-labelledby="whatsappHeading">
-  <h2 class="section-title" id="whatsappHeading">WhatsApp Sharing · WhatsApp വഴി അയയ്ക്കുക</h2>
-  <p class="sub">Enter the recipient's WhatsApp number with country code. Your finished greeting image will download, and the chat will open ready to send.</p>
-  <div class="field">
-   <label for="recipientPhone">WhatsApp Number · WhatsApp നമ്പർ (Optional)</label>
-   <input class="input" id="recipientPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210">
-   <p class="help">Example: +91 98765 43210. Include the country code; no contact access is requested.</p>
-  </div>
-  <button class="btn btn-green" id="sendWhatsApp" type="button" style="width:100%">WhatsApp to Number</button>
-  <p class="share-note">The card image is downloaded to your device. Attach it in the opened WhatsApp chat and send it.</p>
- </section>
+
 </main>
 <footer class="footer">Created with love · <a class="footer-brand-link" href="https://digital.ojilztag.com" target="_blank" rel="noopener noreferrer">OJILZTAG.COM</a> · Christmas Greetings 2026</footer>
 
@@ -560,7 +550,6 @@ function normalisePhone(v){let n=String(v||'').replace(/[^0-9]/g,'');if(n.length
 async function downloadCard(){drawCard();const blob=await blobOf(canvas);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=currentId+'_CHRISTMAS_GREETING.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return blob}
 $('download').onclick=async()=>{try{await downloadCard();trackEvent('download');setStatus('mainStatus','✓ Your Christmas greeting card has been downloaded.')}catch(e){setStatus('mainStatus','Download failed: '+e.message)}};
 $('share').onclick=async()=>{try{drawCard();const blob=await blobOf(canvas);const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});const text='Wishing you and your loved ones a beautiful Christmas filled with love, peace and happiness. 🎄✨\\n\\nCreate your own greeting card here: '+location.href;const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your greeting…');await navigator.share({files:[file],title:'Merry Christmas 2026',text});setStatus('mainStatus','✓ Share action completed.')}else{await downloadCard();setStatus('mainStatus','The image is downloaded. Attach it in WhatsApp or your preferred app.')}}catch(e){if(e.name!=='AbortError')setStatus('mainStatus','Share failed: '+e.message)}};
-$('sendWhatsApp').onclick=async()=>{const number=normalisePhone($('recipientPhone').value);if(!number){setStatus('mainStatus','Enter a valid WhatsApp number with country code.');$('recipientPhone').focus();return}try{await downloadCard();const text='Wishing you and your loved ones a beautiful Christmas filled with love, peace and happiness. 🎄✨\\n\\nCreate your own greeting card here: '+location.href;trackEvent('whatsapp_opened',{channel:'whatsapp'});window.open('https://wa.me/'+number+'?text='+encodeURIComponent(text),'_blank','noopener');setStatus('mainStatus','Greeting image downloaded. Attach the image in the opened WhatsApp chat and send it.')}catch(e){setStatus('mainStatus','Could not open WhatsApp: '+e.message)}};
 $('closePreview').onclick=()=>$('previewModal').classList.remove('open');
 function stopBells(){if(window.__bells){window.__bells.stop();window.__bells=null}$('musicLabel').textContent='Play Christmas Bells'}
 function startBells(){if(window.__bells)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC){setStatus('mainStatus','Audio is not supported in this browser.');return}const ac=new AC(),master=ac.createGain();master.gain.value=.1;master.connect(ac.destination);const notes=[659.25,783.99,987.77,783.99,698.46,880,1046.5,880,659.25,783.99,987.77,1174.66];let index=0,stopped=false;function chime(){if(stopped||document.hidden)return;const now=ac.currentTime,f=notes[index++%notes.length];[1,2.01,3.9].forEach((ratio,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*ratio;g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.13/(i+1),now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+1.8);o.connect(g);g.connect(master);o.start(now);o.stop(now+1.85)});window.__bells.timer=setTimeout(chime,850)}window.__bells={stop:()=>{stopped=true;clearTimeout(window.__bells.timer);try{master.gain.setTargetAtTime(.0001,ac.currentTime,.08)}catch(e){}setTimeout(()=>ac.close().catch(()=>{}),400)}};ac.resume().then(chime).catch(()=>{});$('musicLabel').textContent='Pause Christmas Bells'}
