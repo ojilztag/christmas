@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071d16">
-<meta name="description" content="Create a beautiful personalised Christmas greeting card with your photo. Share love, peace and joy with friends and family.">
-<meta property="og:title" content="Christmas Greetings 2026 | OJILZTAG.COM">
-<meta property="og:description" content="Create your own Christmas greeting card and share the joy.">
+<meta name="description" content="Create a personalised Christmas and New Year 2027 photo greeting card in English, Malayalam or bilingual style. Share it with friends and family.">
+<meta property="og:title" content="Christmas & New Year Greetings 2027 | OJILZTAG.COM">
+<meta property="og:description" content="Personalise a photo greeting and share the joy with friends and family.">
 <title>Christmas Greetings 2026 | OJILZTAG.COM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -81,14 +81,19 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
    <p class="help">Select a clear photo. The photo editor opens automatically so you can position and zoom it.</p>
    <div class="status" id="photoStatus">No photo selected yet.</div>
   </div>
+  <div class="field"><label for="recipientName">Recipient Name · Optional</label><input class="input" id="recipientName" maxlength="45" placeholder="e.g. Alex"></div>
+  <div class="field"><label for="senderName">Your Name · Optional</label><input class="input" id="senderName" maxlength="45" placeholder="e.g. John"></div>
+  <div class="field"><label for="greetingType">Greeting Type</label><select id="greetingType"><option value="christmas">Christmas Greeting</option><option value="newyear">New Year 2027 Greeting</option><option value="combined" selected>Christmas + New Year 2027</option></select></div>
+  <div class="field"><label for="greetingStyle">Message Style</label><select id="greetingStyle"><option value="warm">Warm & Personal</option><option value="christian">Christian Blessings</option><option value="family">Family & Friends</option><option value="professional">Professional Wishes</option></select></div>
+  <div class="field"><label for="greetingLanguage">Greeting Language</label><select id="greetingLanguage"><option value="en">English</option><option value="ml">Malayalam</option><option value="mix" selected>English + Malayalam</option></select></div>
   <div class="field">
-   <label for="messageChoice">Choose a Christmas Wish · ആശംസ തിരഞ്ഞെടുക്കുക</label>
+   <label for="messageChoice">Choose a Greeting · ആശംസ തിരഞ്ഞെടുക്കുക</label>
    <select id="messageChoice"><option value="">Select a greeting message</option></select>
   </div>
   <div class="field">
    <label for="message">Your Greeting Message · ആശംസാ സന്ദേശം</label>
    <textarea id="message" maxlength="160" aria-describedby="messageHelp messageCounter" placeholder="Write your own Christmas wish…">May love, peace and happiness fill your home this Christmas. Wishing you and your loved ones a blessed Christmas!</textarea>
-   <p class="help" id="messageHelp">Maximum 160 characters. Longer messages are not accepted, keeping the complete greeting inside the card.</p><p class="help" id="messageCounter" aria-live="polite">0 / 160 characters</p>
+   <p class="help" id="messageHelp">Keep the card message concise. WhatsApp includes a fuller greeting and your website link.</p><p class="help" id="messageCounter" aria-live="polite">0 / 160 characters</p>
   </div>
   <div class="field">
    <label for="recipientPhone">WhatsApp Number · WhatsApp നമ്പർ (Optional)</label>
@@ -107,12 +112,12 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
    <button class="btn btn-outline wide" id="sendWhatsApp" type="button">WhatsApp to Number</button>
    <button class="btn btn-outline wide" id="copyPage" type="button">Copy Greeting Website Link</button>
   </div>
-  <p class="share-note">Share the finished greeting image with friends and family. On devices that support image sharing, select WhatsApp or your preferred app directly.</p>
+  <p class="share-note">The share message includes your personalised greeting and website link, so recipients can create and forward their own cards. WhatsApp opens with text and link; attach the downloaded card image before sending. Supported share sheets can send image and text together.</p>
   <div class="status" id="mainStatus" role="status" aria-live="polite"></div>
   <div class="privacy"><span>✧</span><span><strong>Made to be shared.</strong> A little message of love can make someone's Christmas brighter.</span></div>
  </section>
 </main>
-<footer class="footer">Created with love · <b>OJILZTAG.COM</b> · Christmas Greetings 2026</footer>
+<footer class="footer">Create · Personalise · Share the Joy · <b>OJILZTAG.COM</b> · Christmas & New Year 2027</footer>
 </div>
 <div class="modal" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
  <div class="modal-box"><h2 id="cropTitle">Adjust Your Photo</h2><p class="sub" style="text-align:center;margin:0">Drag to position your photo. Use + / − to zoom.</p>
@@ -208,10 +213,9 @@ function drawOrnateBorder(c,t){
  c.restore();
 }
 function photoSpec(t){
- // One consistent portrait-photo composition across all 20 designs.
- // Keep the complete subject visible; template identity comes from colour,
- // ornamentation and frame finish, not aggressive geometric cropping.
- return {x:340,y:390,w:520,h:590,shape:'rounded',r:34};
+ // Twenty individual frame silhouettes with a comparable portrait photo area.
+ const specs={royal:{x:315,y:390,w:570,h:610,shape:"oval"},snow:{x:300,y:390,w:600,h:610,shape:"rounded",r:54},bethlehem:{x:315,y:390,w:570,h:620,shape:"arch"},poinsettia:{x:320,y:390,w:560,h:610,shape:"scallop"},nordic:{x:300,y:390,w:600,h:610,shape:"rounded",r:18},candy:{x:315,y:390,w:570,h:610,shape:"scallop"},kerala:{x:330,y:390,w:540,h:630,shape:"arch"},window:{x:315,y:390,w:570,h:610,shape:"hex"},rustic:{x:300,y:390,w:600,h:610,shape:"rounded",r:8},starlight:{x:330,y:390,w:540,h:620,shape:"oval"},nativity:{x:315,y:390,w:570,h:620,shape:"arch"},chapel:{x:320,y:390,w:560,h:610,shape:"arch"},evergreen:{x:300,y:390,w:600,h:610,shape:"rounded",r:12},wreath:{x:315,y:390,w:570,h:610,shape:"oval"},candlelight:{x:315,y:390,w:570,h:620,shape:"arch"},angelic:{x:320,y:390,w:560,h:610,shape:"oval"},holly:{x:315,y:390,w:570,h:610,shape:"scallop"},ornament:{x:315,y:390,w:570,h:610,shape:"hex"},village:{x:300,y:390,w:600,h:610,shape:"rounded",r:42},bells:{x:320,y:390,w:560,h:620,shape:"arch"}};
+ return specs[t.id]||{x:300,y:390,w:600,h:610,shape:"rounded",r:30};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
@@ -243,10 +247,9 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
  c.font=weight+' '+minSize+'px "'+fontFamily+'",sans-serif';const result=build();return {lines:result.slice(0,maxLines),size:minSize};
 }
 function drawMessageBlock(c,t,message){
- const x=145,y=1015,w=910,h=270;c.save();c.fillStyle='#00000024';c.beginPath();c.roundRect(x,y,w,h,22);c.fill();
- c.strokeStyle=t.accent2;c.globalAlpha=.82;c.lineWidth=2;c.beginPath();c.roundRect(x+7,y+7,w-14,h-14,17);c.stroke();c.globalAlpha=1;
- const result=wrapTextToFit(c,message,w-100,4,'Noto Sans Malayalam',34,23,'600');c.font='600 '+result.size+'px "Noto Sans Malayalam",sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
- const lh=Math.max(48,result.size*1.5),total=result.lines.length*lh,start=y+h/2-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-100));c.restore();
+ const x=125,y=1050,w=950,h=245,recipient=$('recipientName').value.trim(),sender=$('senderName').value.trim();c.save();c.fillStyle='#00000024';c.beginPath();c.roundRect(x,y,w,h,22);c.fill();c.strokeStyle=t.accent2;c.globalAlpha=.82;c.lineWidth=2;c.beginPath();c.roundRect(x+7,y+7,w-14,h-14,17);c.stroke();c.globalAlpha=1;
+ const lang=$('greetingLanguage').value;let cursor=y+35;if(recipient){const salutation=lang==='ml'?'പ്രിയപ്പെട്ട '+recipient+',':lang==='mix'?'Dear '+recipient+' · പ്രിയപ്പെട്ട '+recipient+',':'Dear '+recipient+',';const salSize=fitCanvasText(c,salutation,w-90,27,22,'DM Sans');c.font='600 '+salSize+'px "DM Sans",sans-serif';c.fillStyle=t.accent;c.textAlign='center';c.textBaseline='middle';c.fillText(salutation,600,cursor);cursor+=34}
+ const result=wrapTextToFit(c,message,w-100,recipient?3:4,'Noto Sans Malayalam',30,21,'600');c.font='600 '+result.size+'px "Noto Sans Malayalam",sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';const lh=Math.max(40,result.size*1.35);result.lines.forEach((line,i)=>c.fillText(line,600,cursor+lh*(i+.5),w-100));if(sender){const sign=lang==='ml'?'സ്നേഹത്തോടെ, '+sender:lang==='mix'?'With love · സ്നേഹത്തോടെ, '+sender:'With love, '+sender;const signSize=fitCanvasText(c,sign,w-80,23,17,'DM Sans');c.font='600 '+signSize+'px "DM Sans",sans-serif';c.fillStyle=t.accent;c.fillText(sign,600,y+h-24)}c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
  c.save();c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.moveTo(x,y-r-42);c.lineTo(x,y-r);c.stroke();c.fillStyle=color;c.fillRect(x-r*.22,y-r-8,r*.44,12);const g=c.createRadialGradient(x-r*.3,y-r*.3,2,x,y,r);g.addColorStop(0,shine||'#fff2c9');g.addColorStop(.3,color);g.addColorStop(1,'#171018');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.strokeStyle=color;c.lineWidth=2;c.stroke();c.restore();
@@ -324,12 +327,41 @@ function drawCard(){
  // Exact original transparent PNG, placed at the bottom of the card.
  if(brandLogoImage.complete&&brandLogoImage.naturalWidth){const maxW=500,maxH=68,ratio=Math.min(maxW/brandLogoImage.naturalWidth,maxH/brandLogoImage.naturalHeight),lw=brandLogoImage.naturalWidth*ratio,lh=brandLogoImage.naturalHeight*ratio;c.drawImage(brandLogoImage,(w-lw)/2,1480+(68-lh)/2,lw,lh)}
  const ts=fitCanvasText(c,'Merry Christmas',1080,112,86,t.font);c.font='700 '+ts+'px "'+t.font+'",Georgia';c.fillStyle=t.ink;c.fillText('Merry Christmas',600,260);
- c.font='700 26px "DM Sans",Arial';c.fillStyle=t.accent;c.fillText('LOVE  ·  JOY  ·  TOGETHERNESS',600,330);star(c,600,365,13,t.accent,8);
+ const kind=$('greetingType').value;c.font='700 26px "DM Sans",Arial';c.fillStyle=t.accent;c.fillText(kind==='newyear'?'WELCOME 2027':kind==='combined'?'CHRISTMAS  ·  HAPPY NEW YEAR 2027':'LOVE  ·  JOY  ·  TOGETHERNESS',600,330);star(c,600,365,13,t.accent,8);
  drawTemplateArt(c,t);drawPhotoFrame(t);
  const message=$('message').value.trim()||'May love, peace and happiness fill your home this Christmas.';drawMessageBlock(c,t,message);
- c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 23px "DM Sans",Arial';c.fillText(t.style==='nordic'?'WISHING YOU A PEACEFUL CHRISTMAS':'MERRY CHRISTMAS  ·  HAPPY NEW YEAR',600,1365);
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 23px "DM Sans",Arial';c.fillText(kind==='newyear'?'HAPPY NEW YEAR 2027':kind==='combined'?'MERRY CHRISTMAS  ·  HAPPY NEW YEAR 2027':'MERRY CHRISTMAS',600,1365);
  c.fillStyle=t.ink;c.font='600 19px "DM Sans",Arial';c.fillText('WITH LOVE & WARM WISHES',600,1405);
 }
+
+const greetingCopy={
+ christmas:{
+  en:{warm:"May this Christmas fill your home with love, peace and joyful moments. Wishing you and your family a beautiful season.",christian:"May the birth of Jesus Christ renew your hope. May God's grace, peace and love bless you and your family this Christmas.",family:"Wishing you and your loved ones a warm Christmas filled with family, laughter, togetherness and treasured memories.",professional:"Season's greetings. Wishing you and your family peace, happiness and continued success this Christmas."},
+  ml:{warm:"ഈ ക്രിസ്മസ് നിങ്ങളുടെ ജീവിതത്തിൽ സ്നേഹവും സമാധാനവും സന്തോഷവും നിറയ്ക്കട്ടെ. നിങ്ങൾക്കും കുടുംബത്തിനും ഹൃദയം നിറഞ്ഞ ആശംസകൾ.",christian:"യേശുക്രിസ്തുവിന്റെ തിരുപ്പിറവി നിങ്ങളുടെ ഹൃദയങ്ങളിൽ പ്രത്യാശയും സമാധാനവും നിറയ്ക്കട്ടെ. ദൈവകൃപയും അനുഗ്രഹവും നിങ്ങളോടും കുടുംബത്തോടും കൂടെയുണ്ടാകട്ടെ.",family:"കുടുംബത്തോടും പ്രിയപ്പെട്ടവരോടുമൊപ്പം സ്നേഹവും ചിരിയും ഒത്തുചേരലും നിറഞ്ഞ മനോഹരമായ ക്രിസ്മസ് ആശംസിക്കുന്നു.",professional:"ഈ ക്രിസ്മസ് നിങ്ങൾക്കും കുടുംബത്തിനും സമാധാനവും സന്തോഷവും വിജയവും സമ്മാനിക്കട്ടെ."},
+  mix:{warm:"May this Christmas fill your home with love, peace and joy. ഈ ക്രിസ്മസ് നിങ്ങളുടെ കുടുംബത്തിൽ സന്തോഷവും സമാധാനവും നിറയ്ക്കട്ടെ.",christian:"May the birth of Jesus Christ renew your hope. യേശുക്രിസ്തുവിന്റെ തിരുപ്പിറവി ദൈവസ്നേഹവും അനുഗ്രഹവും നിങ്ങളുടെ ജീവിതത്തിൽ നിറയ്ക്കട്ടെ.",family:"Wishing you and your family a beautiful Christmas. കുടുംബത്തോടൊപ്പം സ്നേഹവും സന്തോഷവും നിറഞ്ഞ നിമിഷങ്ങൾ ആശംസിക്കുന്നു.",professional:"Season's greetings and best wishes. നിങ്ങൾക്കും കുടുംബത്തിനും സമാധാനവും സന്തോഷവും വിജയവും നേരുന്നു."}
+ },
+ newyear:{
+  en:{warm:"May 2027 bring fresh hope, good health, happiness and new opportunities. Wishing you and your family a bright year ahead.",christian:"May God's grace guide every step in 2027. Praying for good health, renewed faith, peace and abundant blessings for you and your family.",family:"May 2027 bring your family closer, fill your home with laughter and create many beautiful memories. Happy New Year!",professional:"Wishing you a healthy, peaceful and successful 2027, filled with meaningful opportunities and prosperity."},
+  ml:{warm:"2027 പുതിയ പ്രതീക്ഷകളും നല്ല ആരോഗ്യവും സന്തോഷവും വിജയവും കൊണ്ടുവരട്ടെ. നിങ്ങൾക്കും കുടുംബത്തിനും അനുഗ്രഹീതമായ പുതുവത്സരം ആശംസിക്കുന്നു.",christian:"2027-ലെ ഓരോ ചുവടിലും ദൈവകൃപ നിങ്ങളെ നയിക്കട്ടെ. ആരോഗ്യവും വിശ്വാസവും സമാധാനവും അനുഗ്രഹങ്ങളും നേരുന്നു.",family:"2027 നിങ്ങളുടെ കുടുംബത്തിൽ കൂടുതൽ സ്നേഹവും ചിരിയും മനോഹരമായ ഓർമ്മകളും നിറയ്ക്കട്ടെ. ഹൃദയം നിറഞ്ഞ പുതുവത്സരാശംസകൾ!",professional:"ആരോഗ്യവും സമാധാനവും വിജയവും സമൃദ്ധിയും നിറഞ്ഞ 2027 ആശംസിക്കുന്നു."},
+  mix:{warm:"May 2027 bring fresh hope, good health and happiness. 2027 നിങ്ങൾക്കും കുടുംബത്തിനും വിജയവും സമാധാനവും നിറഞ്ഞ വർഷമാകട്ടെ.",christian:"May God's grace guide you throughout 2027. ദൈവകൃപയും അനുഗ്രഹവും ഓരോ ദിവസവും നിങ്ങളോടൊപ്പം ഉണ്ടാകട്ടെ.",family:"Wishing your family a joyful 2027. കുടുംബത്തോടൊപ്പം സ്നേഹവും ചിരിയും നിറഞ്ഞ പുതിയ ഓർമ്മകൾ സൃഷ്ടിക്കട്ടെ.",professional:"Wishing you success, health and prosperity in 2027. പുതിയ വർഷം മികച്ച അവസരങ്ങളും നേട്ടങ്ങളും കൊണ്ടുവരട്ടെ."}
+ },
+ combined:{
+  en:{warm:"May the love and peace of Christmas stay with you throughout the New Year. Wishing you and your family good health, happiness, hope and success in 2027.",christian:"Celebrate the birth of Jesus Christ with a grateful heart. May God's grace bless your Christmas and guide you through a peaceful, healthy and hope-filled 2027.",family:"Merry Christmas to you and your loved ones! May the festive joy continue into 2027 with family happiness, good health, laughter and beautiful memories.",professional:"Season's greetings and best wishes for 2027. May Christmas bring peace and goodwill, and may the New Year bring health, prosperity and success."},
+  ml:{warm:"ക്രിസ്മസിന്റെ സ്നേഹവും സമാധാനവും പുതുവർഷം മുഴുവൻ നിങ്ങളോടൊപ്പം ഉണ്ടാകട്ടെ. 2027 ആരോഗ്യവും സന്തോഷവും പ്രതീക്ഷയും വിജയവും നിറഞ്ഞതാകട്ടെ.",christian:"യേശുക്രിസ്തുവിന്റെ തിരുപ്പിറവി നന്ദിയോടെ ആഘോഷിക്കാം. ക്രിസ്മസിൽ ദൈവകൃപയും 2027-ൽ സമാധാനവും ആരോഗ്യവും പ്രത്യാശയും നിങ്ങളെ നയിക്കട്ടെ.",family:"നിങ്ങൾക്കും പ്രിയപ്പെട്ടവർക്കും ക്രിസ്മസ് ആശംസകൾ! 2027 കുടുംബസന്തോഷവും നല്ല ആരോഗ്യവും ചിരിയും മനോഹരമായ ഓർമ്മകളും നിറഞ്ഞതാകട്ടെ.",professional:"ക്രിസ്മസ് സമാധാനവും നന്മയും പകരട്ടെ. 2027 നിങ്ങൾക്ക് ആരോഗ്യവും സമൃദ്ധിയും വിജയവും പുതിയ അവസരങ്ങളും സമ്മാനിക്കട്ടെ."},
+  mix:{warm:"May the love and peace of Christmas stay with you throughout 2027. പുതുവർഷം നിങ്ങൾക്കും കുടുംബത്തിനും ആരോഗ്യവും സന്തോഷവും വിജയവും കൊണ്ടുവരട്ടെ.",christian:"May the birth of Jesus Christ fill your heart with hope. ദൈവകൃപയും അനുഗ്രഹവും ക്രിസ്മസിലും 2027 മുഴുവനും നിങ്ങളോടൊപ്പം ഉണ്ടാകട്ടെ.",family:"Merry Christmas to you and your family! 2027 സ്നേഹവും ചിരിയും ആരോഗ്യവും മനോഹരമായ കുടുംബനിമിഷങ്ങളും നിറഞ്ഞതാകട്ടെ.",professional:"Season's greetings and best wishes for 2027. പുതിയ വർഷം ആരോഗ്യവും സമാധാനവും സമൃദ്ധിയും വിജയങ്ങളും സമ്മാനിക്കട്ടെ."}
+ }
+};
+function currentGreeting(){return greetingCopy[$('greetingType').value][$('greetingLanguage').value][$('greetingStyle').value]}
+function makeWhatsAppMessage(){
+ const recipient=$('recipientName').value.trim(),sender=$('senderName').value.trim(),kind=$('greetingType').value,lang=$('greetingLanguage').value,link=location.href.split('#')[0];
+ const heading=kind==='christmas'?'🎄 MERRY CHRISTMAS!':kind==='newyear'?'✨ HAPPY NEW YEAR 2027!':'🎄 MERRY CHRISTMAS & HAPPY NEW YEAR 2027!';
+ const opening=lang==='ml'?'പ്രിയപ്പെട്ട '+(recipient||'സുഹൃത്തേ')+',':lang==='mix'?'Dear '+(recipient||'Friend')+' · പ്രിയപ്പെട്ട '+(recipient||'സുഹൃത്തേ')+',':'Dear '+(recipient||'Friend')+',';
+ const signature=sender?(lang==='ml'?'സ്നേഹത്തോടെ,\n'+sender:lang==='mix'?'With love · സ്നേഹത്തോടെ,\n'+sender:'With love,\n'+sender):'';
+ const invite=lang==='ml'?'നിങ്ങൾക്കും സ്വന്തം ഫോട്ടോയും പേരുകളും ചേർത്ത് ആശംസാ കാർഡ് തയ്യാറാക്കാം. ഈ ലിങ്ക് തുറന്ന് സുഹൃത്തുക്കൾക്കും പങ്കുവെക്കൂ:':lang==='mix'?'Create your own personalised greeting with your photo and names. നിങ്ങളുടെ സുഹൃത്തുക്കൾക്കും ഈ ലിങ്ക് പങ്കുവെക്കൂ:':'Create your own personalised greeting with your photo and names. Share this link with your friends too:';
+ const cardMessage=$('message').value.trim(),fullGreeting=currentGreeting(),messageBody=cardMessage&&cardMessage!==fullGreeting?cardMessage+'\n\n'+fullGreeting:fullGreeting;return [heading,opening,messageBody,signature,'━━━━━━━━━━━━━━','🎁 CREATE YOUR OWN GREETING',invite,link,'Share the Joy. Spread the Love! ❤️','OJILZTAG.COM'].filter(Boolean).join('\n');
+}
+function refreshGreeting(){ $('message').value=currentGreeting();enforceMessageLimit();drawCard(); }
+
 const greetingMessages=[
 {label:"Love & Peace",text:"May love and peace fill every heart this Christmas."},
 {label:"Joyful Christmas",text:"Wishing you a Christmas filled with joy, laughter and warmth."},
@@ -405,13 +437,15 @@ function messageGraphemes(value){return window.Intl&&Intl.Segmenter?Array.from(n
 function enforceMessageLimit(){const el=$('message'),parts=messageGraphemes(el.value);if(parts.length>MESSAGE_LIMIT)el.value=parts.slice(0,MESSAGE_LIMIT).join('');const count=messageGraphemes(el.value).length;$('messageCounter').textContent=count+' / '+MESSAGE_LIMIT+' characters';$('messageCounter').style.color=count>=MESSAGE_LIMIT?'#f0cf83':'#bdcec2';return el.value}
 enforceMessageLimit();
 $('messageChoice').addEventListener('change',()=>{if($('messageChoice').value)$('message').value=$('messageChoice').value;enforceMessageLimit();drawCard()});
+['greetingType','greetingStyle','greetingLanguage'].forEach(id=>$(id).addEventListener('change',refreshGreeting));
+['recipientName','senderName'].forEach(id=>$(id).addEventListener('input',drawCard));
 $('message').addEventListener('input',()=>{enforceMessageLimit();if(document.fonts)document.fonts.load('500 31px \"'+activeTemplate.ml+'\"').then(drawCard).catch(drawCard);else drawCard()});
 function normalisePhone(v){let n=String(v||'').replace(/[^0-9]/g,'');if(n.length===10)n='91'+n;if(n.length<10||n.length>15)return '';return n}
 $('pickContact').onclick=async()=>{try{if(!navigator.contacts||!navigator.contacts.select){setStatus('mainStatus','Contacts picker is not available in this browser. Enter the number manually.');return}const people=await navigator.contacts.select(['name','tel'],{multiple:false});if(people?.[0]?.tel?.[0])$('recipientPhone').value=people[0].tel[0]}catch(e){if(e.name!=='AbortError')setStatus('mainStatus','Could not select contact. Enter the number manually.')}};
 async function downloadCard(){drawCard();const blob=await blobOf(canvas);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=currentId+'_CHRISTMAS_GREETING.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return blob}
 $('download').onclick=async()=>{try{await downloadCard();trackEvent('download');setStatus('mainStatus','✓ Your Christmas greeting card has been downloaded.')}catch(e){setStatus('mainStatus','Download failed: '+e.message)}};
-$('share').onclick=async()=>{try{drawCard();const blob=await blobOf(canvas);const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});const text='Wishing you and your loved ones a beautiful Christmas filled with love, peace and happiness. 🎄✨';const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your greeting…');await navigator.share({files:[file],title:'Merry Christmas 2026',text});setStatus('mainStatus','✓ Share action completed.')}else{await downloadCard();setStatus('mainStatus','The image is downloaded. Attach it in WhatsApp or your preferred app.')}}catch(e){if(e.name!=='AbortError')setStatus('mainStatus','Share failed: '+e.message)}};
-$('sendWhatsApp').onclick=async()=>{const number=normalisePhone($('recipientPhone').value);if(!number){setStatus('mainStatus','Enter a valid WhatsApp number with country code.');$('recipientPhone').focus();return}try{await downloadCard();const text='Wishing you and your loved ones a beautiful Christmas filled with love, peace and happiness. 🎄✨';trackEvent('whatsapp_opened',{channel:'whatsapp'});window.open('https://wa.me/'+number+'?text='+encodeURIComponent(text),'_blank','noopener');setStatus('mainStatus','Greeting image downloaded. Attach the image in the opened WhatsApp chat and send it.')}catch(e){setStatus('mainStatus','Could not open WhatsApp: '+e.message)}};
+$('share').onclick=async()=>{try{drawCard();const blob=await blobOf(canvas);const file=new File([blob],currentId+'_GREETING.png',{type:'image/png',lastModified:Date.now()});const text=makeWhatsAppMessage();const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your card, full greeting and website link…');await navigator.share({files:[file],title:'Christmas & New Year 2027 · OJILZTAG.COM',text});setStatus('mainStatus','✓ Share action completed. Website link included.')}else{try{await navigator.clipboard.writeText(text)}catch(e){}await downloadCard();setStatus('mainStatus','Card downloaded and greeting text copied where supported. Attach the image and paste the message in WhatsApp.')}}catch(e){if(e.name!=='AbortError')setStatus('mainStatus','Share failed: '+e.message)}};
+$('sendWhatsApp').onclick=async()=>{const number=normalisePhone($('recipientPhone').value);if(!number){setStatus('mainStatus','Enter a valid WhatsApp number with country code.');$('recipientPhone').focus();return}try{const text=makeWhatsAppMessage();window.open('https://wa.me/'+number+'?text='+encodeURIComponent(text),'_blank','noopener');await downloadCard();trackEvent('whatsapp_opened',{channel:'whatsapp'});setStatus('mainStatus','WhatsApp opened with your full greeting and website link. The card image is downloaded; attach it in the chat before sending.')}catch(e){setStatus('mainStatus','Could not open WhatsApp: '+e.message)}};
 $('copyPage').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);setStatus('mainStatus','✓ Greeting website link copied. Share it with friends and family.')}catch(e){setStatus('mainStatus',location.href)}};
 $('closePreview').onclick=()=>$('previewModal').classList.remove('open');
 function stopBells(){if(window.__bells){window.__bells.stop();window.__bells=null}$('musicLabel').textContent='Play Christmas Bells'}
@@ -421,6 +455,6 @@ $('musicBtn').onclick=()=>window.__bells?stopBells():startBells();
 document.addEventListener('pointerdown',()=>{if(!window.__bells)startBells()},{once:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBells()});window.addEventListener('pagehide',stopBells);
 for(let i=0;i<36;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%5?'❄':'✦';f.style.left=Math.random()*100+'%';f.style.animationDuration=(11+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.fontSize=(8+Math.random()*12)+'px';$('snow').append(f)}
-trackEvent('page_view');if(document.fonts&&document.fonts.ready){Promise.all([document.fonts.load('700 60px \"'+activeTemplate.ml+'\"'),document.fonts.load('500 31px \"'+activeTemplate.ml+'\"')]).then(drawCard).catch(drawCard)}drawCard();
+refreshGreeting();trackEvent('page_view');if(document.fonts&&document.fonts.ready){Promise.all([document.fonts.load('700 60px \"'+activeTemplate.ml+'\"'),document.fonts.load('500 31px \"'+activeTemplate.ml+'\"')]).then(drawCard).catch(drawCard)}drawCard();
 </script>
 </body></html>
