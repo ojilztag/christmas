@@ -117,24 +117,22 @@ function setupChristmasAdmin() {
 
 function adminGetDashboard(key) {
   if(!key || key!==PropertiesService.getScriptProperties().getProperty('CHRISTMAS_ADMIN_KEY')) throw new Error('Invalid admin access key');
-  const events=getSheet_('Events').getDataRange().getValues();
-  const rows=events.slice(1);
-  const count=t=>rows.filter(r=>r[2]===t).length;
-  const designs={},refs={},daily={};
+  const events=getSheet_('Events').getDataRange().getValues(),rows=events.slice(1);
+  const count=t=>rows.filter(r=>r[2]===t).length,designs={},daily={};
   rows.forEach(r=>{
-    const type=String(r[2]||''),design=String(r[6]||''),ref=String(r[5]||''),date=r[0] instanceof Date?Utilities.formatDate(r[0],Session.getScriptTimeZone(),'yyyy-MM-dd'):String(r[0]).slice(0,10);
-    if(type==='design_selected' && design) designs[design]=(designs[design]||0)+1;
-    if(type==='referral_visit' && ref) refs[ref]=(refs[ref]||0)+1;
-    if(!daily[date]) daily[date]={date:date,visits:0,downloads:0,shares:0,whatsapp:0,saves:0};
-    if(type==='page_view') daily[date].visits++;
-    if(type==='download') daily[date].downloads++;
-    if(type==='share_started') daily[date].shares++;
-    if(type==='whatsapp_opened') daily[date].whatsapp++;
-    if(type==='photo_saved') daily[date].saves++;
+    const type=String(r[2]||''),design=String(r[6]||''),date=r[0] instanceof Date?Utilities.formatDate(r[0],Session.getScriptTimeZone(),'yyyy-MM-dd'):String(r[0]).slice(0,10);
+    if(type==='design_selected'&&design)designs[design]=(designs[design]||0)+1;
+    if(!daily[date])daily[date]={date:date,visits:0,downloads:0,shares:0,whatsapp:0,saves:0};
+    if(type==='page_view')daily[date].visits++;if(type==='download')daily[date].downloads++;if(type==='share_started')daily[date].shares++;if(type==='whatsapp_opened')daily[date].whatsapp++;if(type==='photo_saved')daily[date].saves++;
   });
-  const top=(o)=>Object.keys(o).map(k=>({name:k,count:o[k]})).sort((a,b)=>b.count-a.count).slice(0,10);
-  const cardSh=getSheet_('Cards'),cardData=cardSh.getDataRange().getValues(),heads=cardData[0]||[],cards=cardData.slice(1).filter(r=>r[1]).slice(-100).reverse().map(r=>{const o={};heads.forEach((h,i)=>o[h]=r[i]);o.originalUrl=o['Original File ID']?'https://drive.google.com/file/d/'+o['Original File ID']+'/view':'';o.croppedUrl=o['Square File ID']?'https://drive.google.com/file/d/'+o['Square File ID']+'/view':'';return o;});
-  return {ok:true,totals:{pageViews:count('page_view'),cardPreviews:count('card_preview'),downloads:count('download'),shareAttempts:count('share_started'),whatsappOpens:count('whatsapp_opened'),referralVisits:count('referral_visit'),photoSaves:count('photo_saved'),cardRecords:cards.length},topDesigns:top(designs),topReferrals:top(refs),daily:Object.keys(daily).sort().reverse().slice(0,14).map(k=>daily[k]),cards:cards,recent:rows.slice(-30).reverse().map(r=>({time:r[0] instanceof Date?Utilities.formatDate(r[0],Session.getScriptTimeZone(),'yyyy-MM-dd HH:mm:ss'):r[0],type:r[2],design:r[6],ref:r[5],channel:r[7]}))};
+  const top=o=>Object.keys(o).map(k=>({name:k,count:o[k]})).sort((a,b)=>b.count-a.count).slice(0,10);
+  const cardSh=getSheet_('Cards'),cardData=cardSh.getDataRange().getValues(),heads=cardData[0]||[];
+  const cards=cardData.slice(1).filter(r=>r[1]).slice(-100).reverse().map(r=>{const o={};heads.forEach((h,i)=>o[h]=r[i]);o.originalUrl=o['Original File ID']?'https://drive.google.com/file/d/'+o['Original File ID']+'/view':'';o.croppedUrl=o['Square File ID']?'https://drive.google.com/file/d/'+o['Square File ID']+'/view':'';return o;});
+  const referralRows=getSheet_('Referrals').getDataRange().getValues().slice(1),refCounts={};
+  referralRows.forEach(r=>{const c=String(r[2]||'');if(c)refCounts[c]=(refCounts[c]||0)+1;});
+  const referralRewards=Object.keys(refCounts).map(code=>({code:code,visitors:refCounts[code],eligible:refCounts[code]>=10,status:getRewardStatus_(code)})).sort((a,b)=>b.visitors-a.visitors).slice(0,100);
+  const reviews=getSheet_('Reviews').getDataRange().getValues().slice(1).filter(r=>r[0]).reverse().slice(0,100).map(r=>({id:r[0],time:r[1],name:r[2],rating:r[3],message:r[4],status:r[5]}));
+  return {ok:true,totals:{pageViews:count('page_view'),cardPreviews:count('card_preview'),downloads:count('download'),shareAttempts:count('share_started'),whatsappOpens:count('whatsapp_opened'),referralVisits:referralRows.length,photoSaves:count('photo_saved'),cardRecords:cards.length,pendingReviews:reviews.filter(x=>x.status==='PENDING').length},topDesigns:top(designs),topReferrals:top(refCounts),referralRewards:referralRewards,reviews:reviews,daily:Object.keys(daily).sort().reverse().slice(0,14).map(k=>daily[k]),cards:cards,recent:rows.slice(-30).reverse().map(r=>({time:r[0] instanceof Date?Utilities.formatDate(r[0],Session.getScriptTimeZone(),'yyyy-MM-dd HH:mm:ss'):r[0],type:r[2],design:r[6],ref:r[5],channel:r[7]}))};
 }
 function getSheet_(name) {
   const id=PropertiesService.getScriptProperties().getProperty('CHRISTMAS_DB_ID');
