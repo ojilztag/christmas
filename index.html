@@ -45,13 +45,13 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 .upload-note{display:flex;gap:10px;align-items:flex-start;padding:12px 13px;border-radius:10px;background:#ffffff08;border:1px solid #ffffff12;color:#d8e5da;font-size:11px;line-height:1.7}.upload-note b{color:var(--gold2)}
 .row{display:flex;gap:9px;align-items:stretch}.row .input{flex:1;min-width:0}.btn{min-height:46px;border-radius:10px;border:1px solid #e5ca83;padding:11px 16px;font-size:12px;font-weight:800;cursor:pointer;transition:transform .18s,filter .18s}.btn:active{transform:scale(.98)}.btn:hover{filter:brightness(1.1)}.btn-gold{background:linear-gradient(115deg,#f8e9bd,#d3a94f);color:#172519}.btn-green{background:linear-gradient(115deg,#176844,#0b4a31);color:white;border-color:#70a987}.btn-outline{background:transparent;color:var(--gold2);border-color:#d9bd7980}.btn-small{min-height:44px;padding:9px 12px}
 .preview-section{position:sticky;top:16px}.preview-head{text-align:center;margin-bottom:14px}.preview-head h2{margin:0 0 6px;font:700 22px "Playfair Display",Georgia,serif;color:var(--gold2)}.preview-head p{margin:0;color:var(--muted);font-size:11px;line-height:1.7}
-.card-wrap{width:min(100%,520px);margin:0 auto;position:relative}.card-wrap canvas{width:100%;height:auto;display:block;border-radius:8px;box-shadow:0 20px 55px #0008}.card-tag{display:inline-flex;align-items:center;gap:7px;border:1px solid #d9bd7955;border-radius:30px;padding:7px 11px;margin:14px auto 2px;color:#f1dfb0;font-size:10px;letter-spacing:1px}
+.card-wrap{width:min(100%,560px);margin:0 auto;position:relative}.card-wrap canvas{width:100%;height:auto;display:block;border-radius:8px;box-shadow:0 20px 55px #0008}.card-tag{display:inline-flex;align-items:center;gap:7px;border:1px solid #d9bd7955;border-radius:30px;padding:7px 11px;margin:14px auto 2px;color:#f1dfb0;font-size:10px;letter-spacing:1px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}.actions .btn{width:100%}.actions .wide{grid-column:1/-1}.share-note{margin:13px 0 0;text-align:center;color:#c2d0c5;font-size:11px;line-height:1.8}
 .privacy{margin-top:18px;padding-top:15px;border-top:1px solid #ffffff1b;display:flex;gap:9px;color:#b9c9bf;font-size:10px;line-height:1.7}.privacy strong{color:#e8d49f}
 .footer{text-align:center;padding:0 16px 30px;color:#aabbb0;font-size:11px}.footer-brand-link{color:var(--gold);font-weight:800;text-decoration:none}.footer-brand-link:hover,.footer-brand-link:focus-visible{text-decoration:underline;text-underline-offset:3px;outline-offset:3px}
 .digital-footer-note{text-align:center;padding:0 16px 30px;margin-top:-20px;color:#d9c99f;font-size:10px;line-height:1.9;letter-spacing:.35px}.digital-footer-note span{color:#aabbb0;font-size:10px}
 .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:10px;background:#020b08ef;z-index:50}.modal.open{display:flex}.modal-box{width:min(490px,100%);max-height:96dvh;overflow:auto;background:#0b2c20;border:1px solid #d8bd79a8;border-radius:17px;padding:14px;box-shadow:0 22px 80px #000a}.modal-box h2{margin:0 0 7px;text-align:center;font:700 21px "Playfair Display",Georgia,serif;color:var(--gold2)}.crop-stage{width:100%;height:300px;min-height:180px;max-height:45dvh;margin:12px auto;background:#061a13;border-radius:9px;overflow:hidden;border:1px solid #d8bd79;position:relative;flex:none}.crop-stage .cropper-container{width:100%!important;height:100%!important}.crop-stage img{display:block;max-width:none!important;width:auto;height:auto}.crop-controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px 0}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.modal-actions .btn{width:100%}.full-image{max-width:100%;max-height:78vh;display:block;margin:12px auto;border-radius:8px}
-@media(max-width:1100px){.shell{grid-template-columns:1fr;width:min(680px,94%);gap:16px}.preview-section{position:static;grid-row:2}.section{padding:20px 19px}.card-wrap{width:min(100%,520px)}}
+@media(max-width:1100px){.shell{grid-template-columns:1fr;width:min(680px,94%);gap:16px}.preview-section{position:static;grid-row:2}.section{padding:20px 19px}.card-wrap{width:min(100%,560px)}}
 @media(max-width:420px){.top{padding:23px 14px 12px}.brand-logo{display:none}.brand-logo-image{display:none}.hero{font-size:clamp(43px,12vw,56px)}.intro{font-size:12px}.shell{width:92%;margin-top:10px}.section{padding:17px 15px;border-radius:15px}.section-title{font-size:19px}.actions{grid-template-columns:1fr}.actions .wide{grid-column:auto}.row{gap:7px}.btn-small{padding:8px 10px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 </style>
@@ -266,8 +266,8 @@ function photoSpec(t){
  {shape:'bookmark'},{shape:'kite'},{shape:'shield2'},{shape:'round-arch'},{shape:'rounded',r:54}
  ];
  const index=Math.max(0,templates.findIndex(item=>item.id===t.id));
- const widths=[560,570,550,560,570,550,570,560,570,550,560,550,570,560,570,550,570,560,550,570,560,570,550,570,560,550,570,560,550,570];
- const w=widths[index]||560,h=Math.round(w*4/3);
+ const widths=[530,540,520,530,540,520,540,530,540,520,530,520,540,530,540,520,540,530,520,540,530,540,520,540,530,520,540,530,520,540];
+ const w=widths[index]||530,h=Math.round(w*4/3);
  return {...layouts[index],x:Math.round((1200-w)/2),y:340,w,h};
 }
 function tracePhotoShape(c,p,expand=0){
@@ -320,9 +320,9 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
  c.font=weight+' '+minSize+'px "'+fontFamily+'",sans-serif';const result=build();return {lines:result.slice(0,maxLines),size:minSize};
 }
 function drawMessageBlock(c,t,message){
- const x=105,y=1120,w=990,h=170;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,26);c.fill();
+ const x=105,y=1070,w=990,h=185;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,26);c.fill();
  c.strokeStyle=t.accent2;c.globalAlpha=.9;c.lineWidth=3;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,20);c.stroke();c.globalAlpha=1;
- const result=wrapTextToFit(c,message,w-90,3,'DM Sans',34,24,'700');c.font='700 '+result.size+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
+ const result=wrapTextToFit(c,message,w-90,3,'DM Sans',38,27,'700');c.font='700 '+result.size+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
  const lh=Math.max(38,result.size*1.2),total=result.lines.length*lh,start=y+h/2-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-105));c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
@@ -416,11 +416,11 @@ function drawCard(){
 
  drawMessageBlock(c,t,message);
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';
- c.fillText(occasion==='newyear'?'WISHING YOU A HAPPY NEW YEAR':occasion==='both'?'WARM WISHES FOR CHRISTMAS & NEW YEAR':'HEARTFELT CHRISTMAS WISHES',600,1340);
+ c.fillText(occasion==='newyear'?'WISHING YOU A HAPPY NEW YEAR':occasion==='both'?'WARM WISHES FOR CHRISTMAS & NEW YEAR':'HEARTFELT CHRISTMAS WISHES',600,1310);
  const closing=occasion==='newyear'?'WISHING EVERYONE A HAPPY NEW YEAR':occasion==='both'?'WISHING YOU A MERRY CHRISTMAS & A JOYFUL NEW YEAR':'WISHING EVERYONE A HEARTFELT MERRY CHRISTMAS';
- const closingSize=fitCanvasText(c,closing,1080,34,25,'DM Sans','700');c.fillStyle=t.ink;c.font='700 '+closingSize+'px "DM Sans",Arial';c.fillText(closing,600,1390);
- const signOff=sender?'WITH LOVE · '+sender.toUpperCase():'WITH LOVE';const signSize=fitCanvasText(c,signOff,1050,31,23,'DM Sans','700');c.fillStyle=t.accent;c.font='700 '+signSize+'px "DM Sans",Arial';c.fillText(signOff,600,1460);
- c.fillStyle=t.ink;c.globalAlpha=.9;c.font='600 17px "DM Sans",Arial';c.fillText('OJILZTAG.COM  ·  DIGITAL SUPPORT',600,1525);c.globalAlpha=1;
+ const closingSize=fitCanvasText(c,closing,1080,38,28,'DM Sans','700');c.fillStyle=t.ink;c.font='700 '+closingSize+'px "DM Sans",Arial';c.fillText(closing,600,1370);
+ const signOff=sender?'WITH LOVE · '+sender.toUpperCase():'WITH LOVE';const signSize=fitCanvasText(c,signOff,1050,35,26,'DM Sans','700');c.fillStyle=t.accent;c.font='700 '+signSize+'px "DM Sans",Arial';c.fillText(signOff,600,1440);
+ c.fillStyle=t.ink;c.globalAlpha=.9;c.font='700 19px "DM Sans",Arial';c.fillText('OJILZTAG.COM  ·  DIGITAL SUPPORT',600,1500);c.globalAlpha=1;
 }
 const greetingMessages=[
 {label:"Christmas Blessings",text:"May the wonder of Christmas fill your home with peace, your heart with love and every day with reasons to smile."},
