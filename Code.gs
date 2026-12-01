@@ -66,7 +66,7 @@ function uploadCrop_(d){
   const cardId=cleanName_(d.creationId),folder=getCardFolder_(cardId),name=cardId+'_CROPPED.jpg';
   const files=folder.getFilesByName(name);let file=files.hasNext()?files.next():saveBase64_(folder,d.squareBase64,'image/jpeg',name);
   const rec={cardId:cardId,croppedFileId:file.getId(),crop:{scale:Number(d.cropScale||1),offsetX:Number(d.cropOffsetX||0),offsetY:Number(d.cropOffsetY||0)},savedAt:new Date().toISOString()};
-  upsertCardRow_({cardId:cardId,design:d.design||'',recipientName:d.to||'',senderName:d.from||'',whatsAppNumber:d.recipientPhone||'',referralId:d.ref||'',folderId:folder.getId(),originalFileId:findFileId_(folder,cardId+'_ORIGINAL'),croppedFileId:file.getId(),originalFilename:d.originalName||'',cropScale:Number(d.cropScale||1),cropOffsetX:Number(d.cropOffsetX||0),cropOffsetY:Number(d.cropOffsetY||0)});
+  upsertCardRow_({cardId:cardId,design:d.design||'',recipientName:d.to||'',senderName:d.from||'',whatsAppNumber:d.recipientPhone||'',referralId:d.ref||'',folderId:folder.getId(),originalFileId:findOriginalFileId_(folder,cardId),croppedFileId:file.getId(),originalFilename:d.originalName||'',cropScale:Number(d.cropScale||1),cropOffsetX:Number(d.cropOffsetX||0),cropOffsetY:Number(d.cropOffsetY||0)});
   recordEvent_({eventType:'crop_saved',sessionId:cardId,cardId:cardId,referralId:d.ref||'',design:d.design||'',channel:'crop_upload'});
   return json_({ok:true,cardId:cardId,croppedFileId:file.getId()});
  }finally{lock.releaseLock()}
@@ -78,7 +78,7 @@ function saveMetadata_(d){
  upsertCardRow_({cardId:cardId,design:d.design||'',recipientName:d.to||'',senderName:d.from||'',whatsAppNumber:d.recipientPhone||'',referralId:d.ref||'',folderId:folder.getId(),originalFileId:findFileId_(folder,cardId+'_ORIGINAL'),croppedFileId:findFileId_(folder,cardId+'_CROPPED.jpg'),originalFilename:d.originalName||'',cropScale:Number(d.cropScale||1),cropOffsetX:Number(d.cropOffsetX||0),cropOffsetY:Number(d.cropOffsetY||0)});
  return json_({ok:true,cardId:cardId});
 }
-function findFileId_(folder,name){const it=folder.getFilesByName(name);return it.hasNext()?it.next().getId():'';}
+function findFileId_(folder,name){const it=folder.getFilesByName(name);return it.hasNext()?it.next().getId():'';}\nfunction findOriginalFileId_(folder,cardId){const it=folder.getFiles();while(it.hasNext()){const f=it.next();if(f.getName().indexOf(cardId+'_ORIGINAL')===0)return f.getId();}return '';}
 function upsertCardRow_(d){
  const sh=getSheet_('Cards'),headers=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0],last=sh.getLastRow();
  let row=0;
