@@ -350,9 +350,9 @@ function drawCard(){
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';c.fillText('LOVE · PEACE · HOPE',600,72);
  const ts=fitCanvasText(c,title,1080,116,78,'Playfair Display');c.font='700 '+ts+'px "Playfair Display",Georgia,serif';c.fillStyle=t.ink;c.fillText(title,600,215);
  c.font='600 24px "DM Sans",Arial';c.fillStyle=t.accent;c.fillText('A SEASON OF JOY AND TOGETHERNESS',600,275);star(c,600,320,13,t.accent,8);
- drawTemplateArt(c,t);drawPhotoFrame(t);
  const recipient=$('recipientName')?.value.trim()||'',sender=$('senderName')?.value.trim()||'';
- if(recipient){c.fillStyle=t.accent;c.font='600 25px "DM Sans",Arial';c.fillText('FOR '+recipient.toUpperCase(),600,1000)}
+ if(recipient){const nameSize=fitCanvasText(c,'FOR '+recipient.toUpperCase(),1000,38,25,'DM Sans');c.fillStyle=t.accent;c.font='600 '+nameSize+'px "DM Sans",Arial';c.fillText('FOR '+recipient.toUpperCase(),600,355)}
+ drawTemplateArt(c,t);drawPhotoFrame(t);
  const message=$('message').value.trim()||(occasion==='newyear'?'May the New Year bring fresh hope, good health and happiness.':'May love, peace and happiness fill your home this Christmas.');
  drawMessageBlock(c,t,message);
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 23px "DM Sans",Arial';
