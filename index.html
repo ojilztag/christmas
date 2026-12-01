@@ -204,6 +204,38 @@ templates.push(
 templates.forEach((t,i)=>{[t.bg,t.bg2,t.panel,t.ink,t.accent,t.accent2]=brightPalettes[i]});
 let activeTemplate=templates[0];
 const design={name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,gold:activeTemplate.accent};
+
+// Render every one of the 30 actual template definitions as a selectable card.
+// Keep this connected to the live canvas: selecting any tile changes the artwork,
+// palette, photo mask and selected-template label immediately.
+function renderTemplateChoices(){
+ const grid=$('templateGrid');
+ if(!grid)return;
+ grid.innerHTML=templates.map((t,index)=>`
+  <button class="template-choice" type="button" data-template-index="${index}" aria-pressed="${index===0?'true':'false'}" aria-label="Choose ${String(index+1).padStart(2,'0')} ${t.name}">
+   <span class="template-thumb" style="background:linear-gradient(145deg,${t.bg},${t.bg2});--thumb-accent:${t.accent}">
+    <span>${t.symbol||'✦'}</span>
+   </span>
+   <span style="min-width:0;flex:1">
+    <span class="template-name">${String(index+1).padStart(2,'0')} · ${t.name}</span>
+    <span class="template-meta">${t.mood||'Festive colour combination'}</span>
+   </span>
+   <span class="template-check" aria-hidden="true">✓</span>
+  </button>`).join('');
+ grid.addEventListener('click',event=>{
+  const button=event.target.closest('[data-template-index]');
+  if(!button)return;
+  const index=Number(button.dataset.templateIndex);
+  if(!Number.isInteger(index)||!templates[index])return;
+  activeTemplate=templates[index];
+  Object.assign(design,{name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,gold:activeTemplate.accent});
+  grid.querySelectorAll('[data-template-index]').forEach((item,i)=>item.setAttribute('aria-pressed',i===index?'true':'false'));
+  setStatus('templateStatus',`Template ${String(index+1).padStart(2,'0')} · ${activeTemplate.name} selected`);
+  drawCard();
+  trackEvent('design_selected',{channel:activeTemplate.id});
+ });
+}
+renderTemplateChoices();
 // The greeting artwork is intentionally logo-free; OJILZTAG.COM appears only in the digital-support footer.
 function setStatus(id,msg){$(id).textContent=msg}
 function trackEvent(eventType,extra={}){try{const body={action:'track',eventType,sessionId:sessionTrackId,cardId:currentId,design:design.name,channel:extra.channel||'',pageUrl:location.pathname,userAgent:navigator.userAgent};fetch(DRIVE_WEB_APP_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).catch(()=>{})}catch(e){}}
