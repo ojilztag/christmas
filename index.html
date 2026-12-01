@@ -207,29 +207,20 @@ function drawOrnateBorder(c,t){
  c.restore();
 }
 function photoSpec(t){
+ // Fixed portrait-photo zone: no design may intrude into the message panel.
  const specs={
- royal:{x:330,y:555,w:540,h:600,shape:'oval'},
- snow:{x:310,y:580,w:580,h:580,shape:'circle'},
- bethlehem:{x:330,y:545,w:540,h:640,shape:'arch'},
- poinsettia:{x:330,y:560,w:540,h:620,shape:'rounded',r:42},
- nordic:{x:330,y:545,w:540,h:650,shape:'rect',r:18},
- candy:{x:330,y:560,w:540,h:620,shape:'scallop'},
- kerala:{x:330,y:555,w:540,h:630,shape:'oval'},
- window:{x:330,y:545,w:540,h:650,shape:'arch'},
- rustic:{x:320,y:560,w:560,h:620,shape:'rounded',r:28},
- starlight:{x:330,y:555,w:540,h:630,shape:'diamond'},
- nativity:{x:330,y:545,w:540,h:650,shape:'arch'},
- chapel:{x:330,y:555,w:540,h:630,shape:'oval'},
- evergreen:{x:330,y:545,w:540,h:650,shape:'hex'},
- wreath:{x:310,y:580,w:580,h:580,shape:'circle'},
- candlelight:{x:320,y:560,w:560,h:620,shape:'rounded',r:54},
- angelic:{x:330,y:545,w:540,h:650,shape:'oval'},
- holly:{x:330,y:560,w:540,h:620,shape:'scallop'},
- ornament:{x:310,y:580,w:580,h:580,shape:'circle'},
- village:{x:320,y:560,w:560,h:620,shape:'rounded',r:34},
- bells:{x:330,y:555,w:540,h:630,shape:'hex'}
+ royal:{x:330,y:575,w:540,h:480,shape:'oval'},snow:{x:350,y:565,w:500,h:500,shape:'circle'},
+ bethlehem:{x:330,y:560,w:540,h:500,shape:'arch'},poinsettia:{x:330,y:565,w:540,h:490,shape:'rounded',r:42},
+ nordic:{x:330,y:555,w:540,h:500,shape:'rect',r:18},candy:{x:330,y:565,w:540,h:490,shape:'scallop'},
+ kerala:{x:330,y:565,w:540,h:490,shape:'oval'},window:{x:330,y:555,w:540,h:500,shape:'arch'},
+ rustic:{x:320,y:565,w:560,h:490,shape:'rounded',r:28},starlight:{x:330,y:565,w:540,h:490,shape:'diamond'},
+ nativity:{x:330,y:555,w:540,h:500,shape:'arch'},chapel:{x:330,y:565,w:540,h:490,shape:'oval'},
+ evergreen:{x:330,y:555,w:540,h:500,shape:'hex'},wreath:{x:350,y:565,w:500,h:500,shape:'circle'},
+ candlelight:{x:320,y:565,w:560,h:490,shape:'rounded',r:54},angelic:{x:330,y:555,w:540,h:500,shape:'oval'},
+ holly:{x:330,y:565,w:540,h:490,shape:'scallop'},ornament:{x:350,y:565,w:500,h:500,shape:'circle'},
+ village:{x:320,y:565,w:560,h:490,shape:'rounded',r:34},bells:{x:330,y:565,w:540,h:490,shape:'hex'}
  };
- return specs[t.style]||{x:330,y:555,w:540,h:620,shape:'rounded',r:34};
+ return specs[t.style]||{x:330,y:565,w:540,h:490,shape:'rounded',r:34};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
@@ -258,7 +249,7 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
  c.font=weight+' '+minSize+'px "'+fontFamily+'",sans-serif';const result=build();return {lines:result.slice(0,maxLines),size:minSize};
 }
 function drawMessageBlock(c,t,message){
- const x=145,y=1155,w=910,h=255;c.save();c.fillStyle='#00000024';c.beginPath();c.roundRect(x,y,w,h,22);c.fill();
+ const x=145,y=1120,w=910,h=270;c.save();c.fillStyle='#00000024';c.beginPath();c.roundRect(x,y,w,h,22);c.fill();
  c.strokeStyle=t.accent2;c.globalAlpha=.82;c.lineWidth=2;c.beginPath();c.roundRect(x+7,y+7,w-14,h-14,17);c.stroke();c.globalAlpha=1;
  const result=wrapTextToFit(c,message,w-100,4,'Noto Sans Malayalam',29,20,'600');c.font='600 '+result.size+'px "Noto Sans Malayalam",sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
  const lh=Math.max(42,result.size*1.55),total=result.lines.length*lh,start=y+h/2-total/2+lh/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*lh,w-100));c.restore();
