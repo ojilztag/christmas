@@ -54,6 +54,7 @@ function uploadOriginal_(d){
   const files=folder.getFilesByName(name);let file=files.hasNext()?files.next():saveBase64_(folder,d.originalBase64,d.originalType||'image/jpeg',name);
   const rec={cardId:cardId,originalFileId:file.getId(),originalFilename:String(d.originalName||''),uploadedAt:new Date().toISOString()};
   folder.createFile(cardId+'_ORIGINAL_RECORD.json',JSON.stringify(rec,null,2),MimeType.PLAIN_TEXT);
+  upsertCardRow_({cardId:cardId,design:d.design||'',recipientName:d.to||'',senderName:d.from||'',whatsAppNumber:d.recipientPhone||'',referralId:d.ref||'',folderId:folder.getId(),originalFileId:file.getId(),croppedFileId:findFileId_(folder,cardId+'_CROPPED.jpg'),originalFilename:d.originalName||'',cropScale:1,cropOffsetX:0,cropOffsetY:0});
   recordEvent_({eventType:'photo_saved',sessionId:cardId,cardId:cardId,referralId:d.ref||'',design:d.design||'',channel:'original_upload'});
   return json_({ok:true,cardId:cardId,originalFileId:file.getId()});
  }finally{lock.releaseLock()}
