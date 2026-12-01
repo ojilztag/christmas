@@ -208,20 +208,10 @@ function drawOrnateBorder(c,t){
  c.restore();
 }
 function photoSpec(t){
- // Fixed portrait-photo zone: no design may intrude into the message panel.
- const specs={
- royal:{x:330,y:455,w:540,h:480,shape:'oval'},snow:{x:350,y:445,w:500,h:500,shape:'circle'},
- bethlehem:{x:330,y:440,w:540,h:500,shape:'arch'},poinsettia:{x:330,y:445,w:540,h:490,shape:'rounded',r:42},
- nordic:{x:330,y:435,w:540,h:500,shape:'rect',r:18},candy:{x:330,y:445,w:540,h:490,shape:'scallop'},
- kerala:{x:330,y:445,w:540,h:490,shape:'oval'},window:{x:330,y:435,w:540,h:500,shape:'arch'},
- rustic:{x:320,y:445,w:560,h:490,shape:'rounded',r:28},starlight:{x:330,y:445,w:540,h:490,shape:'diamond'},
- nativity:{x:330,y:435,w:540,h:500,shape:'arch'},chapel:{x:330,y:445,w:540,h:490,shape:'oval'},
- evergreen:{x:330,y:435,w:540,h:500,shape:'hex'},wreath:{x:350,y:445,w:500,h:500,shape:'circle'},
- candlelight:{x:320,y:445,w:560,h:490,shape:'rounded',r:54},angelic:{x:330,y:435,w:540,h:500,shape:'oval'},
- holly:{x:330,y:445,w:540,h:490,shape:'scallop'},ornament:{x:350,y:445,w:500,h:500,shape:'circle'},
- village:{x:320,y:445,w:560,h:490,shape:'rounded',r:34},bells:{x:330,y:445,w:540,h:490,shape:'hex'}
- };
- return specs[t.style]||{x:330,y:445,w:540,h:490,shape:'rounded',r:34};
+ // One consistent portrait-photo composition across all 20 designs.
+ // Keep the complete subject visible; template identity comes from colour,
+ // ornamentation and frame finish, not aggressive geometric cropping.
+ return {x:340,y:390,w:520,h:590,shape:'rounded',r:34};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
@@ -236,12 +226,15 @@ function tracePhotoShape(c,p,expand=0){
 }
 function drawPhotoFrame(t){
  const c=ctx,p=photoSpec(t),has=loaded&&photo.complete&&photo.naturalWidth;
- c.save();c.shadowColor='#00000099';c.shadowBlur=26;c.shadowOffsetY=12;c.fillStyle=t.panel;tracePhotoShape(c,p,17);c.fill();c.restore();
- c.save();c.lineJoin='round';c.lineWidth=9;c.strokeStyle=t.accent;tracePhotoShape(c,p,17);c.stroke();c.lineWidth=2;c.strokeStyle=t.accent2;tracePhotoShape(c,p,6);c.stroke();c.restore();
+ // Large portrait window with a restrained, consistent premium frame.
+ c.save();c.shadowColor='#00000099';c.shadowBlur=28;c.shadowOffsetY=12;c.fillStyle=t.panel;tracePhotoShape(c,p,18);c.fill();c.restore();
+ c.save();c.lineJoin='round';c.lineWidth=12;c.strokeStyle=t.accent;tracePhotoShape(c,p,18);c.stroke();
+ c.lineWidth=3;c.strokeStyle=t.accent2;tracePhotoShape(c,p,7);c.stroke();
+ c.lineWidth=1.5;c.strokeStyle=t.ink;c.globalAlpha=.45;tracePhotoShape(c,p,1);c.stroke();c.restore();
  c.save();tracePhotoShape(c,p);c.clip();
  if(has){const fitted=getPhotoCanvas(p.w,p.h);c.drawImage(fitted,p.x,p.y,p.w,p.h)}
  else{c.fillStyle=t.panel;c.fillRect(p.x,p.y,p.w,p.h);star(c,p.x+p.w/2,p.y+p.h/2-24,38,t.accent,4);c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';c.font='700 28px "DM Sans",Arial';c.fillText('YOUR PHOTO',p.x+p.w/2,p.y+p.h/2+42)}
- c.restore();c.save();c.lineWidth=2;c.strokeStyle=t.ink;c.globalAlpha=.48;tracePhotoShape(c,p,-3);c.stroke();c.restore();return p;
+ c.restore();return p;
 }
 function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,weight='500'){
  const words=String(text||'').trim().split(/\s+/).filter(Boolean);let size=startSize,lines=[];
