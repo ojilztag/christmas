@@ -27,8 +27,7 @@
 <div class="field"><label>Choose your photo · നിങ്ങളുടെ ഫോട്ടോ തിരഞ്ഞെടുക്കുക</label><input id="photoInput" type="file" accept="image/*"><p class="hint">ഫോട്ടോ തിരഞ്ഞെടുക്കുമ്പോൾ ക്രോപ്പ് വിൻഡോ സ്വയം തുറക്കും.</p></div><div class="status" id="photoStatus">ഫോട്ടോ തിരഞ്ഞെടുക്കുക.</div>
 <h2 style="margin-top:22px">Your Message</h2>
 <div class="field"><label>To · ആർക്കാണ്?</label><input id="to" maxlength="60" placeholder="Dear Friends & Family"></div>
-<div class="field"><label>Choose Message Category · ആശംസയുടെ വിഭാഗം</label><select id="messageCategory"><option value="all">All Love & Good Wishes · എല്ലാ ആശംസകളും</option><option value="universal">Love, Peace & Humanity · സ്നേഹവും സമാധാനവും</option><option value="christian">Christian Christmas Blessings · ക്രിസ്തീയ ആശംസകൾ</option><option value="hindu">Hindu-friendly Good Wishes · ഹിന്ദു സുഹൃത്തുകൾക്കുള്ള ആശംസകൾ</option><option value="muslim">Muslim-friendly Good Wishes · മുസ്ലിം സുഹൃത്തുകൾക്കുള്ള ആശംസകൾ</option><option value="malayalam">Malayalam Messages · മലയാളം ആശംസകൾ</option><option value="short">Short & Sweet · ചെറിയ ആശംസകൾ</option></select></div>
-<div class="field"><label>Select a Message · ഇഷ്ടമുള്ള സന്ദേശം തിരഞ്ഞെടുക്കുക</label><select id="messageChoice"><option value="May your home be filled with love, peace, kindness and happiness. Wishing you a beautiful Christmas!">Love, peace and happiness</option></select></div>
+<div class="field"><label>Select Your Christmas Wish · ഇഷ്ടമുള്ള ആശംസ തിരഞ്ഞെടുക്കുക</label><select id="messageChoice"><option value="May your home be filled with love, peace, kindness and happiness. Wishing you a beautiful Christmas!">01 · Love, Peace & Happiness</option></select><p class="hint">എല്ലാവർക്കും ഒരുപോലെ അനുയോജ്യമായ 15 സ്നേഹപൂർണ്ണമായ ക്രിസ്മസ് സന്ദേശങ്ങളിൽ നിന്ന് തിരഞ്ഞെടുക്കാം.</p></div>
 <div class="field"><label>Your Christmas Message · സന്ദേശം മാറ്റിയെഴുതാം</label><textarea id="message" maxlength="240">May your home be filled with love, peace, kindness and happiness. Wishing you a beautiful Christmas!</textarea><p class="hint">ഇഷ്ടമുള്ള സന്ദേശം തിരഞ്ഞെടുക്കാം. താഴെയുള്ള ബോക്സിൽ സ്വന്തം വാക്കുകളും ചേർക്കാം.</p></div>
 <div class="field"><label>From · സ്നേഹത്തോടെ</label><input id="from" maxlength="60" placeholder="Your Name"></div>
 <div class="field"><label>Choose a Greeting Design · 10 Premium Styles</label><div class="design-grid" id="designGrid">
@@ -78,72 +77,54 @@ function drawCard(){
  const ink=t.light?'#392719':'#fff8e9',soft=t.light?'#604a34':'#f8edcf';
  const rr=(x,y,ww,hh,r,fill,stroke,line=2)=>{ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}};
  const rule=(x1,y1,x2,y2,color,width=2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()};
- const text=(value,y,font,color=t.gold)=>{ctx.textAlign='center';ctx.fillStyle=color;ctx.font=font;ctx.fillText(value,w/2,y)};
- let g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,t.a);g.addColorStop(.48,t.b);g.addColorStop(1,t.accent);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
- // soft festive starlight
- for(let i=0;i<190;i++){let x=(i*137+31)%w,y=(i*211+43)%h;ctx.fillStyle=i%5===0?'#fff':t.gold;ctx.globalAlpha=.08+(i%4)*.035;ctx.beginPath();ctx.arc(x,y,1.2+i%3,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
- rr(20,20,w-40,h-40,38,null,t.gold,7);rr(40,40,w-80,h-80,30,null,'#ffffff88',2);rr(55,55,w-110,h-110,24,null,t.gold,1);
- // elegant Christmas garland across top
- ctx.strokeStyle=t.gold;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(100,92);ctx.quadraticCurveTo(500,190,900,92);ctx.stroke();
- for(let i=0;i<13;i++){let x=130+i*62,y=100+Math.sin(i/12*Math.PI)*72;ctx.fillStyle=i%2?'#c51c3e':'#f5d88e';ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.strokeStyle=t.gold;ctx.lineWidth=2;ctx.stroke()}
- text('✦  CHRISTMAS 2026  ✦',150,'bold 25px Arial');
- text('Merry Christmas',238,'800 78px Georgia',ink);
- text('ക്രിസ്മസ് ആശംസകൾ',294,'bold 37px "Noto Sans Malayalam", sans-serif',t.gold);
- rule(240,322,760,322,t.gold,2);
- text('A SEASON OF LOVE · PEACE · HOPE',355,'bold 21px Arial',soft);
- // framed personal photograph
- const x=190,y=390,sz=620;
- ctx.save();ctx.shadowColor='#000b';ctx.shadowBlur=30;ctx.shadowOffsetY=14;rr(x,y,sz,sz,30,t.light?'#fff9ed':'#06150f',t.gold,9);ctx.restore();
- if(loaded){let sq=getSquareCanvas(1100);ctx.save();ctx.beginPath();ctx.roundRect(x+13,y+13,sz-26,sz-26,22);ctx.clip();ctx.drawImage(sq,x+13,y+13,sz-26,sz-26);ctx.restore()}
- else{ctx.save();rr(x+13,y+13,sz-26,sz-26,22,t.a,null);text('✧',y+300,'170px Georgia',t.gold);ctx.textAlign='center';ctx.fillStyle=t.gold;ctx.font='bold 25px Arial';ctx.fillText('ADD YOUR FAVOURITE PHOTO',w/2,y+385);ctx.font='22px "Noto Sans Malayalam",sans-serif';ctx.fillText('നിങ്ങളുടെ പ്രിയപ്പെട്ട ചിത്രം ചേർക്കൂ',w/2,y+430);ctx.restore()}
- rr(x,y,sz,sz,30,null,t.gold,8);
- // recipient name gets a dedicated prominent nameplate
- let nameY=1055;
- if(to){rr(170,1030,660,64,18,'#00000024',t.gold,2);ctx.textAlign='center';ctx.fillStyle=t.gold;ctx.font='bold 19px Arial';ctx.fillText('A SPECIAL GREETING FOR',w/2,1054);ctx.fillStyle=ink;ctx.font='bold 31px "Noto Sans Malayalam", Georgia';ctx.fillText(to,w/2,1082);nameY=1130}
- const maxWidth=830,words=msg.split(/\s+/),lines=[];let current='';
- ctx.font='bold 23px "Noto Sans Malayalam", Georgia';
- for(const word of words){const test=current?current+' '+word:word;if(ctx.measureText(test).width>maxWidth&&current){lines.push(current);current=word}else current=test}if(current)lines.push(current);
- const maxLines=to?2:3,shown=lines.slice(0,maxLines);
- shown.forEach((v,i)=>{ctx.textAlign='center';ctx.fillStyle=soft;ctx.font='bold 23px "Noto Sans Malayalam", Georgia';ctx.fillText(v,w/2,nameY+i*31)});
- let fromY=to?1210:1190;
- if(from){ctx.textAlign='center';ctx.fillStyle=t.gold;ctx.font='bold 25px "Noto Sans Malayalam", Georgia';ctx.fillText('WITH LOVE FROM',w/2,fromY-25);ctx.fillStyle=ink;ctx.font='bold 30px "Noto Sans Malayalam", Georgia';ctx.fillText(from,w/2,fromY+12)}
- else{text('WITH LOVE & WARM WISHES',fromY,'bold 22px Arial',t.gold)}
- text('✦  JOY  ·  KINDNESS  ·  TOGETHERNESS  ✦',1240,'bold 16px Arial',soft);
+ const centered=(v,y,font,color)=>{ctx.textAlign='center';ctx.fillStyle=color;ctx.font=font;ctx.fillText(v,w/2,y)};
+ let g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,t.a);g.addColorStop(.52,t.b);g.addColorStop(1,t.accent);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ for(let i=0;i<150;i++){let px=(i*137+31)%w,py=(i*211+43)%h;ctx.fillStyle=i%5===0?'#fff':t.gold;ctx.globalAlpha=.08+(i%4)*.035;ctx.beginPath();ctx.arc(px,py,1.2+i%3,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ rr(20,20,w-40,h-40,36,null,t.gold,7);rr(42,42,w-84,h-84,28,null,'#ffffff88',2);rr(57,57,w-114,h-114,22,null,t.gold,1);
+ // classic festive garland with hanging baubles
+ ctx.strokeStyle=t.gold;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(110,95);ctx.quadraticCurveTo(500,180,890,95);ctx.stroke();
+ for(let i=0;i<11;i++){let px=145+i*71,py=104+Math.sin(i/10*Math.PI)*68;ctx.strokeStyle=t.gold;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,py-13);ctx.lineTo(px,py);ctx.stroke();ctx.fillStyle=i%2?'#c51c3e':'#f5d88e';ctx.beginPath();ctx.arc(px,py+9,10,0,Math.PI*2);ctx.fill();ctx.strokeStyle=t.gold;ctx.stroke()}
+ centered('✦  CHRISTMAS 2026  ✦',185,'bold 24px Arial',t.gold);
+ centered('Merry Christmas',270,'800 78px Georgia',ink);
+ centered('ക്രിസ്മസ് ആശംസകൾ',325,'bold 36px "Noto Sans Malayalam",sans-serif',t.gold);
+ rule(250,350,750,350,t.gold,2);
+ centered('LOVE  ·  PEACE  ·  JOY  ·  GOODWILL',390,'bold 20px Arial',soft);
+ // Large portrait window
+ const x=210,y=420,sz=580;
+ ctx.save();ctx.shadowColor='#000b';ctx.shadowBlur=28;ctx.shadowOffsetY=12;rr(x,y,sz,sz,28,t.light?'#fff9ed':'#06150f',t.gold,9);ctx.restore();
+ if(loaded){let sq=getSquareCanvas(1100);ctx.save();ctx.beginPath();ctx.roundRect(x+13,y+13,sz-26,sz-26,20);ctx.clip();ctx.drawImage(sq,x+13,y+13,sz-26,sz-26);ctx.restore()}
+ else{rr(x+13,y+13,sz-26,sz-26,20,t.a,null);centered('✧',y+280,'150px Georgia',t.gold);centered('ADD YOUR PHOTO',y+365,'bold 27px Arial',t.gold);centered('നിങ്ങളുടെ ഫോട്ടോ ചേർക്കൂ',y+410,'bold 22px "Noto Sans Malayalam",sans-serif',ink)}
+ rr(x,y,sz,sz,28,null,t.gold,8);
+ // Clear recipient name, message and sender hierarchy
+ let yName=1045;
+ if(to){rr(125,1010,750,66,16,'#00000030',t.gold,2);centered('A SPECIAL GREETING FOR',1036,'bold 15px Arial',t.gold);centered(to,1063,'bold 28px "Noto Sans Malayalam",Georgia',ink);yName=1100}
+ const words=msg.split(/\s+/),lines=[];let current='';ctx.font='bold 22px "Noto Sans Malayalam",Georgia';
+ for(const word of words){const test=current?current+' '+word:word;if(ctx.measureText(test).width>840&&current){lines.push(current);current=word}else current=test}if(current)lines.push(current);
+ const shown=lines.slice(0,to?2:3),msgStart=to?1110:1050;
+ shown.forEach((v,i)=>centered(v,msgStart+i*29,'bold 21px "Noto Sans Malayalam",Georgia',soft));
+ const senderY=to?1190:1165;
+ if(from){centered('WITH LOVE FROM',senderY-25,'bold 15px Arial',t.gold);centered(from,senderY+8,'bold 26px "Noto Sans Malayalam",Georgia',ink)}
+ else centered('WITH LOVE & WARM WISHES',senderY,'bold 20px Arial',t.gold);
+ centered('KINDNESS  ✦  TOGETHERNESS  ✦  HOPE',1230,'bold 15px Arial',soft);
 }
 const greetingMessages=[
-{cat:'universal',label:'Love & Peace',text:'May your home be filled with love, peace, kindness and happiness. Wishing you a beautiful Christmas!'},
-{cat:'universal',label:'Spread Love',text:'This season, let us share love, respect and kindness with everyone. Merry Christmas!'},
-{cat:'universal',label:'Togetherness',text:'May friendship bring us closer and may compassion unite every heart. Season’s greetings!'},
-{cat:'universal',label:'Hope & Happiness',text:'May hope brighten your days, peace fill your heart and happiness stay with your family.'},
-{cat:'universal',label:'Humanity First',text:'Different paths, one humanity. Let love, respect and kindness guide us all. Merry Christmas!'},
-{cat:'universal',label:'Family Blessings',text:'Wishing you and your family good health, joyful moments and countless reasons to smile.'},
-{cat:'christian',label:'Birth of Christ',text:'May the love of Jesus Christ fill your heart and home with peace, hope and joy. Merry Christmas!'},
-{cat:'christian',label:'God’s Grace',text:'May God’s grace guide your family, strengthen your faith and bless you with peace this Christmas.'},
-{cat:'christian',label:'Glory & Peace',text:'Glory to God, peace on earth and goodwill to all. May the joy of Christ be with you.'},
-{cat:'christian',label:'Light of Christ',text:'May the light of Christ lead your way and His love bring comfort, courage and hope.'},
-{cat:'christian',label:'Malayalam Christian',text:'യേശുക്രിസ്തുവിന്റെ സ്നേഹവും സമാധാനവും ദൈവാനുഗ്രഹവും നിങ്ങളുടെ കുടുംബത്തിൽ നിറയട്ടെ. ഹൃദയം നിറഞ്ഞ ക്രിസ്മസ് ആശംസകൾ!'},
-{cat:'christian',label:'Faith & Hope',text:'May this Christmas renew your faith, fill your heart with gratitude and bless you with everlasting hope.'},
-{cat:'hindu',label:'Peace & Prosperity',text:'ഈ ക്രിസ്മസ് കാലം നിങ്ങളുടെ ജീവിതത്തിൽ സന്തോഷവും സമാധാനവും ഐശ്വര്യവും നിറയ്ക്കട്ടെ. ഹൃദയം നിറഞ്ഞ ആശംസകൾ!'},
-{cat:'hindu',label:'Goodwill',text:'May your family be surrounded by happiness, harmony, good health and prosperity. Warm Christmas wishes!'},
-{cat:'hindu',label:'Malayalam Wishes',text:'സ്നേഹവും സൗഹൃദവും സന്തോഷവും നിറഞ്ഞ നല്ല നാളുകൾ നിങ്ങളുടെയും കുടുംബത്തിന്റെയും ജീവിതത്തിൽ ഉണ്ടാകട്ടെ.'},
-{cat:'hindu',label:'Harmony',text:'ആഘോഷങ്ങൾ സ്നേഹത്തിന്റെയും സൗഹൃദത്തിന്റെയും പാലങ്ങളാകട്ടെ. നിങ്ങൾക്കും കുടുംബത്തിനും ഹൃദയം നിറഞ്ഞ ആശംസകൾ!'},
-{cat:'hindu',label:'Blessings',text:'May goodness, peace and prosperity be with you and your loved ones throughout the coming year.'},
-{cat:'muslim',label:'Peace & Mercy',text:'May peace, mercy, compassion and happiness surround you and your family. Warm wishes to you all.'},
-{cat:'muslim',label:'Respect & Friendship',text:'With respect and friendship, wishing you and your family peace, good health and happiness this festive season.'},
-{cat:'muslim',label:'Malayalam Wishes',text:'നിങ്ങളുടെയും കുടുംബത്തിന്റെയും ജീവിതത്തിൽ സമാധാനവും സന്തോഷവും ആരോഗ്യവും നിറയട്ടെ. സ്നേഹപൂർവ്വം ആശംസകൾ!'},
-{cat:'muslim',label:'Good Neighbourhood',text:'May kindness strengthen our friendship and may peace and goodwill be shared by every home.'},
-{cat:'muslim',label:'Harmony & Care',text:'Wishing your family comfort, harmony, good health and many joyful moments. With warm regards.'},
-{cat:'malayalam',label:'മലയാളം സ്നേഹാശംസ',text:'സ്നേഹവും സമാധാനവും സന്തോഷവും നിറഞ്ഞ ഒരു ക്രിസ്മസ് നിങ്ങള്ക്കും കുടുംബത്തിനും ആശംസിക്കുന്നു!'},
-{cat:'malayalam',label:'മനോഹര നിമിഷങ്ങൾ',text:'ഈ ക്രിസ്മസ് നിങ്ങളുടെ ജീവിതത്തിൽ പുതിയ പ്രതീക്ഷകളും മനോഹരമായ ഓർമ്മകളും സമ്മാനിക്കട്ടെ.'},
-{cat:'malayalam',label:'സൗഹൃദം',text:'മതവും ഭാഷയും അതിരുകളും കടന്ന് സ്നേഹവും സൗഹൃദവും നമ്മെ ഒന്നിപ്പിക്കട്ടെ. ക്രിസ്മസ് ആശംസകൾ!'},
-{cat:'malayalam',label:'നന്മയുടെ കാലം',text:'നന്മ പങ്കുവെക്കാം, സ്നേഹം പകരാം, സന്തോഷത്തോടെ ആഘോഷിക്കാം. ഹൃദയം നിറഞ്ഞ ക്രിസ്മസ് ആശംസകൾ!'},
-{cat:'short',label:'Short Greeting 1',text:'Merry Christmas! May love and peace be with you always.'},
-{cat:'short',label:'Short Greeting 2',text:'സ്നേഹവും സന്തോഷവും നിറഞ്ഞ ക്രിസ്മസ് ആശംസകൾ!'},
-{cat:'short',label:'Short Greeting 3',text:'Wishing you peace, joy and a heart full of love.'},
-{cat:'short',label:'Short Greeting 4',text:'സൗഹൃദവും സമാധാനവും എന്നും നിലനിൽക്കട്ടെ!'}
+{label:'Love, Peace & Happiness',text:'May your home be filled with love, peace, kindness and happiness. Wishing you a beautiful Christmas!'},
+{label:'Spread the Love',text:'May the spirit of Christmas inspire us to share love, care and kindness with everyone around us.'},
+{label:'A Season of Hope',text:'May hope light your path, peace fill your heart and happiness brighten every day. Merry Christmas!'},
+{label:'Friendship & Togetherness',text:'May friendship bring us closer, understanding unite us and love make every moment beautiful.'},
+{label:'Family Joy',text:'Wishing you and your family warm moments, good health, endless smiles and a home filled with happiness.'},
+{label:'Peace on Earth',text:'May peace begin in every heart and spread to every home. Wishing you a joyful and peaceful Christmas.'},
+{label:'Kindness Matters',text:'Let us make this season special by giving more, caring more and treating everyone with kindness.'},
+{label:'Blessings & Goodwill',text:'May your days be blessed with goodness, your home with harmony and your life with beautiful memories.'},
+{label:'Light & Happiness',text:'May the lights of Christmas remind us that even a little love can brighten someone’s whole world.'},
+{label:'A Beautiful New Beginning',text:'May Christmas bring fresh hopes, new beginnings and countless reasons to be thankful and happy.'},
+{label:'Malayalam · സ്നേഹവും സമാധാനവും',text:'സ്നേഹവും സമാധാനവും സന്തോഷവും നിറഞ്ഞ ക്രിസ്മസ് നിങ്ങള്ക്കും കുടുംബത്തിനും ആശംസിക്കുന്നു!'},
+{label:'Malayalam · സൗഹൃദം',text:'മതവും ഭാഷയും അതിരുകളും കടന്ന് സ്നേഹവും സൗഹൃദവും നമ്മെ ഒന്നിപ്പിക്കട്ടെ. ഹൃദയം നിറഞ്ഞ ക്രിസ്മസ് ആശംസകൾ!'},
+{label:'Malayalam · നന്മയുടെ സന്ദേശം',text:'നന്മ പങ്കുവെക്കാം, സ്നേഹം പകരാം, പരസ്പരം കരുതലോടെ മുന്നേറാം. എല്ലാവർക്കും ക്രിസ്മസ് ആശംസകൾ!'},
+{label:'Malayalam · കുടുംബത്തിനായി',text:'നിങ്ങളുടെ വീട്ടിൽ സന്തോഷവും മനസ്സിൽ സമാധാനവും ജീവിതത്തിൽ പ്രതീക്ഷയും എന്നും നിറഞ്ഞുനിൽക്കട്ടെ.'},
+{label:'Short & Sweet',text:'Merry Christmas! May love, peace and joy be with you and your loved ones always.'}
 ];
-function updateMessageChoices(){const cat=$('messageCategory').value,sel=$('messageChoice'),items=greetingMessages.filter(m=>cat==='all'||m.cat===cat);sel.innerHTML='';items.forEach((m,i)=>{const o=document.createElement('option');o.value=m.text;o.textContent=m.label+' · '+m.text.slice(0,58)+(m.text.length>58?'…':'');sel.appendChild(o)});if(items.length){sel.value=items[0].text;$('message').value=items[0].text;drawCard()}}
-$('messageCategory').addEventListener('change',updateMessageChoices);
+function updateMessageChoices(){const sel=$('messageChoice');sel.innerHTML='';greetingMessages.forEach((m,i)=>{const o=document.createElement('option');o.value=m.text;o.textContent=String(i+1).padStart(2,'0')+' · '+m.label;sel.appendChild(o)});sel.value=greetingMessages[0].text;$('message').value=greetingMessages[0].text;drawCard()}
 $('messageChoice').addEventListener('change',()=>{$('message').value=$('messageChoice').value;drawCard()});
 updateMessageChoices();
 
@@ -162,7 +143,12 @@ const DRIVE_WEB_APP_URL='https://script.google.com/macros/s/AKfycbwRvL8E3fDHj1xJ
 let driveSavePromise=null,driveSaved=false;
 function dataUrl(blob){return new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(blob)})}
 async function saveToDrive(){if(!loaded||!originalFile)return false;if(driveSaved)return true;if(driveSavePromise)return driveSavePromise;driveSavePromise=(async()=>{try{drawCard();const square=await blobOf(getSquareCanvas(1200),'image/jpeg'),greeting=await blobOf(canvas,'image/png');const payload={creationId:currentId,originalName:originalFile.name,originalType:originalFile.type,originalBase64:await dataUrl(originalFile),squareBase64:await dataUrl(square),greetingBase64:await dataUrl(greeting),createdAt:new Date().toISOString(),ref:new URLSearchParams(location.search).get('ref')||'',recipientPhone:$('recipientPhone').value||'',design:designs[selectedDesign].name,to:$('to').value||'',from:$('from').value||''};await fetch(DRIVE_WEB_APP_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});driveSaved=true;setStatus('mainStatus','✓ Private Drive save request sent with your greeting.');return true}catch(e){setStatus('mainStatus','Drive save could not be sent: '+e.message);return false}finally{driveSavePromise=null}})();return driveSavePromise}
-function startBells(){if(window.__bells)return;let AC=window.AudioContext||window.webkitAudioContext;if(!AC){setStatus('mainStatus','This browser does not support audio playback.');return}let ac=new AC(),master=ac.createGain();master.gain.value=.12;master.connect(ac.destination);let notes=[659.25,783.99,987.77,783.99,698.46,880,1046.5,880,659.25,783.99,987.77,1174.66];let index=0,stopped=false;function chime(){if(stopped)return;let now=ac.currentTime,f=notes[index%notes.length];[1,2.01,3.9].forEach((ratio,i)=>{let o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*ratio;g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.16/(i+1),now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+1.8);o.connect(g);g.connect(master);o.start(now);o.stop(now+1.85)});index++;window.__bells.timer=setTimeout(chime,650)}window.__bells={ac:ac,stop:()=>{stopped=true;clearTimeout(window.__bells.timer);master.gain.setTargetAtTime(.0001,ac.currentTime,.08);setTimeout(()=>ac.close(),400)}};chime();$('musicLabel').textContent='Pause Christmas Bells'}$('musicBtn').onclick=()=>{if(window.__bells){window.__bells.stop();window.__bells=null;$('musicLabel').textContent='Play Christmas Bells'}else startBells()};window.addEventListener('load',()=>{startBells();window.addEventListener('pointerdown',()=>{if(window.__bells)window.__bells.ac.resume().catch(()=>{});else startBells()},{once:true})});
+function stopBells(){if(window.__bells){window.__bells.stop();window.__bells=null}$('musicLabel').textContent='Play Christmas Bells'}
+function startBells(){if(window.__bells)return;let AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;let ac=new AC(),master=ac.createGain();master.gain.value=.12;master.connect(ac.destination);let notes=[659.25,783.99,987.77,783.99,698.46,880,1046.5,880,659.25,783.99,987.77,1174.66],index=0,stopped=false;function chime(){if(stopped||document.hidden)return;let now=ac.currentTime,f=notes[index%notes.length];[1,2.01,3.9].forEach((ratio,i)=>{let o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*ratio;g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.16/(i+1),now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+1.8);o.connect(g);g.connect(master);o.start(now);o.stop(now+1.85)});index++;window.__bells.timer=setTimeout(chime,650)}window.__bells={ac,stop:()=>{stopped=true;clearTimeout(window.__bells.timer);try{master.gain.setTargetAtTime(.0001,ac.currentTime,.08)}catch(e){}setTimeout(()=>ac.close().catch(()=>{}),400)}};ac.resume().catch(()=>{});chime();$('musicLabel').textContent='Pause Christmas Bells'}
+$('musicBtn').onclick=()=>{if(window.__bells)stopBells();else startBells()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBells()});
+window.addEventListener('pagehide',stopBells);
+window.addEventListener('load',()=>{if(!document.hidden)startBells()});
 for(let i=0;i<38;i++){let f=document.createElement('span');f.className='flake';f.textContent=i%4?'❄':'✦';f.style.left=Math.random()*100+'%';f.style.animationDuration=(9+Math.random()*15)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.fontSize=(8+Math.random()*13)+'px';$('snow').append(f)}
 const params=new URLSearchParams(location.search);if(params.has('create')){setStatus('mainStatus','Welcome! Upload your own photo and create a personal Christmas greeting.');}
 drawCard();
