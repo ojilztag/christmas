@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b22">
+<title>Christmas Wishes Studio</title>
+<style>
+:root{--green:#12382b;--deep:#09251c;--gold:#e7c77b;--cream:#fff8e9;--red:#a52b36}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Malayalam",sans-serif;background:radial-gradient(circle at top,#285642,#081e18 70%);color:#fff;min-height:100vh}
+header{text-align:center;padding:34px 16px 20px}header .eyebrow{color:var(--gold);letter-spacing:4px;font-size:11px;font-weight:800}h1{font-family:Georgia,serif;font-size:clamp(30px,6vw,54px);margin:10px 0;color:#fff4d9}header p{color:#d8e5dc;margin:0}
+main{width:min(1100px,94%);margin:0 auto 50px;display:grid;grid-template-columns:minmax(280px,390px) 1fr;gap:24px;align-items:start}
+.panel,.preview-panel{background:#ffffff0e;border:1px solid #ffffff24;border-radius:22px;padding:22px;backdrop-filter:blur(10px);box-shadow:0 20px 55px #0003}
+.panel h2,.preview-panel h2{font-size:17px;margin:0 0 18px;color:var(--gold)}
+label{display:block;font-size:13px;color:#e4eee7;margin:14px 0 7px}
+input,textarea,select{width:100%;border:1px solid #ffffff30;background:#071d17;color:white;border-radius:11px;padding:12px;font:inherit;outline:none}
+input[type=file]{padding:9px;font-size:12px}textarea{min-height:86px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+small{color:#b7c9bd;font-size:11px;display:block;margin-top:6px}
+button{border:0;border-radius:12px;padding:12px 15px;font-weight:800;cursor:pointer;font-size:14px}
+.primary{background:linear-gradient(135deg,#f1d58e,#c99d4d);color:#1c2b20}.secondary{background:#ffffff16;color:#fff;border:1px solid #ffffff35}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.actions button{flex:1;min-width:125px}
+.preview-panel{display:flex;flex-direction:column;align-items:center}.preview-panel h2{align-self:flex-start}
+.card-wrap{width:100%;display:flex;justify-content:center}
+canvas{width:min(100%,620px);height:auto;border-radius:12px;box-shadow:0 18px 45px #0007;background:#173d2e}
+.hint{text-align:center;color:#c5d5ca;font-size:12px;margin:14px 0 0}
+footer{text-align:center;color:#9eb5a7;font-size:11px;padding:0 15px 25px}
+@media(max-width:760px){main{grid-template-columns:1fr}.preview-panel{order:-1}.panel{padding:18px}header{padding-top:25px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">CHRISTMAS WISHES STUDIO</div>
+  <h1>Make Your Christmas Card</h1>
+  <p>Add your photo, personalise your greeting and share the festive love.</p>
+</header>
+<main>
+<section class="panel">
+  <h2>✦ Personalise your greeting</h2>
+  <label for="photo">Choose your photo</label>
+  <input id="photo" type="file" accept="image/*">
+  <small>Your photo stays in your browser while you create the card.</small>
+  <label for="recipient">Greeting for</label>
+  <input id="recipient" maxlength="45" placeholder="e.g. Dear Friends & Family">
+  <label for="message">Your Christmas message</label>
+  <textarea id="message" maxlength="220">May the joy of Christmas fill your heart and home with peace, love and happiness. Wishing you a blessed Christmas!</textarea>
+  <label for="sender">From</label>
+  <input id="sender" maxlength="45" placeholder="Your name">
+  <label for="style">Card design</label>
+  <select id="style">
+    <option value="classic">Classic Christmas – Green & Gold</option>
+    <option value="red">Merry & Bright – Red & Gold</option>
+    <option value="night">Silent Night – Midnight Blue</option>
+  </select>
+  <div class="actions">
+    <button class="primary" id="download">⬇ Download Card</button>
+    <button class="secondary" id="share">↗ Share Greeting</button>
+  </div>
+  <p class="hint" style="text-align:left">Tip: For the best result, choose a clear portrait or family photo. Your finished card is created as a shareable image.</p>
+</section>
+<section class="preview-panel">
+  <h2>✦ Live card preview</h2>
+  <div class="card-wrap"><canvas id="card" width="1200" height="1500" aria-label="Christmas greeting card preview"></canvas></div>
+  <p class="hint">Your card updates automatically as you edit the details.</p>
+</section>
+</main>
+<footer>Christmas Wishes Studio · Create a little joy and share it with everyone.</footer>
+<script>
+const $=id=>document.getElementById(id), canvas=$('card'), ctx=canvas.getContext('2d');
+let photo=null;
+const themes={
+ classic:{bg:'#12382b',deep:'#09251c',accent:'#e7c77b',light:'#fff4d9',red:'#a52b36'},
+ red:{bg:'#8e202c',deep:'#4d101c',accent:'#f2d18a',light:'#fff5df',red:'#17432e'},
+ night:{bg:'#14294c',deep:'#09152d',accent:'#e8cf91',light:'#fff7e6',red:'#9b2938'}
+};
+function roundedRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function wrap(text,maxWidth,font){ctx.font=font;let words=text.split(/\s+/),lines=[],line='';for(const word of words){let test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines}
+function draw(){
+ const t=themes[$('style').value];let w=canvas.width,h=canvas.height;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle=t.bg;ctx.fillRect(0,0,w,h);
+ let grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,t.bg);grad.addColorStop(1,t.deep);ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+ for(let i=0;i<42;i++){let x=(i*197+83)%w,y=(i*311+41)%h;ctx.beginPath();ctx.arc(x,y,3+(i%3),0,Math.PI*2);ctx.fillStyle=t.accent;ctx.globalAlpha=.18+(i%4)*.06;ctx.fill();}ctx.globalAlpha=1;
+ ctx.strokeStyle=t.accent;ctx.lineWidth=5;roundedRect(38,38,w-76,h-76,28);ctx.stroke();
+ ctx.strokeStyle=t.accent;ctx.globalAlpha=.45;ctx.lineWidth=2;roundedRect(57,57,w-114,h-114,22);ctx.stroke();ctx.globalAlpha=1;
+ ctx.textAlign='center';ctx.fillStyle=t.accent;ctx.font='bold 27px Arial';ctx.letterSpacing='8px';ctx.fillText('SEASON OF JOY',w/2,135);ctx.letterSpacing='0px';
+ ctx.fillStyle=t.light;ctx.font='bold 92px Georgia';ctx.fillText('Merry',w/2,250);ctx.fillText('Christmas',w/2,345);
+ ctx.strokeStyle=t.accent;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(260,390);ctx.lineTo(940,390);ctx.stroke();
+ ctx.fillStyle=t.accent;ctx.font='42px Georgia';ctx.fillText('✦  ❄  ✦',w/2,445);
+ let px=240,py=490,pw=720,ph=500;
+ ctx.save();roundedRect(px,py,pw,ph,24);ctx.clip();
+ if(photo){
+  let scale=Math.max(pw/photo.width,ph/photo.height),sw=pw/scale,sh=ph/scale,sx=(photo.width-sw)/2,sy=(photo.height-sh)/2;
+  ctx.drawImage(photo,sx,sy,sw,sh,px,py,pw,ph);
+ }else{
+  let pg=ctx.createLinearGradient(px,py,px+pw,py+ph);pg.addColorStop(0,'#275e46');pg.addColorStop(1,'#0a261d');ctx.fillStyle=pg;ctx.fillRect(px,py,pw,ph);
+  ctx.textAlign='center';ctx.fillStyle=t.accent;ctx.font='100px Georgia';ctx.fillText('❄',w/2,py+235);ctx.font='30px Arial';ctx.fillStyle=t.light;ctx.fillText('YOUR PHOTO GOES HERE',w/2,py+300);
+ }
+ ctx.restore();ctx.strokeStyle=t.accent;ctx.lineWidth=5;roundedRect(px,py,pw,ph,24);ctx.stroke();
+ let recipient=$('recipient').value.trim();if(recipient){ctx.fillStyle=t.accent;ctx.font='bold 34px Arial';ctx.fillText(recipient,w/2,1065)}
+ let msg=$('message').value.trim();let lines=wrap(msg,850,'31px Georgia');ctx.fillStyle=t.light;ctx.font='31px Georgia';let start=recipient?1130:1100;lines.slice(0,4).forEach((line,i)=>ctx.fillText(line,w/2,start+i*47));
+ let sender=$('sender').value.trim();if(sender){ctx.fillStyle=t.accent;ctx.font='bold 30px Arial';ctx.fillText('With love, '+sender,w/2,1370)}
+ ctx.fillStyle=t.accent;ctx.font='24px Georgia';ctx.fillText('✧  PEACE · LOVE · HOPE  ✧',w/2,1430);
+}
+['recipient','message','sender','style'].forEach(id=>$(id).addEventListener('input',draw));
+$('photo').addEventListener('change',e=>{let file=e.target.files[0];if(!file)return;if(!file.type.startsWith('image/'))return alert('Please choose an image file.');let url=URL.createObjectURL(file);let img=new Image();img.onload=()=>{photo=img;draw();URL.revokeObjectURL(url)};img.src=url});
+function cardBlob(){return new Promise(resolve=>canvas.toBlob(resolve,'image/png'))}
+$('download').addEventListener('click',async()=>{let blob=await cardBlob();if(!blob)return;let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='christmas-greeting-card.png';a.click();URL.revokeObjectURL(url)});
+$('share').addEventListener('click',async()=>{let blob=await cardBlob();if(!blob)return;let file=new File([blob],'christmas-greeting-card.png',{type:'image/png'});let text='Merry Christmas! Sending you love, peace and joy. 🎄✨';if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({title:'Christmas Greetings',text,files:[file]})}catch(e){}}else{let url='https://wa.me/?text='+encodeURIComponent(text);window.open(url,'_blank');alert('Your card image has not been attached automatically. Download the card first, then attach it in WhatsApp.')}});draw();
+</script>
+</body>
+</html>
