@@ -251,3 +251,18 @@ function authorizeChristmasDrive() {
   Logger.log('Admin database: ' + ss.getUrl());
   return {driveFolderUrl: root.getUrl(), databaseUrl: ss.getUrl()};
 }
+
+/**
+ * Manual diagnostic: creates a small text file in the configured Drive folder.
+ * Run from the Apps Script editor to verify that Drive write access works.
+ */
+function testDriveUpload() {
+  const folder = getRootFolder_();
+  const name = 'DRIVE_WRITE_TEST_' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd_HHmmss') + '.txt';
+  const file = folder.createFile(name, 'Google Drive write test completed at ' + new Date().toISOString(), MimeType.PLAIN_TEXT);
+  Logger.log('DRIVE_WRITE_TEST_OK');
+  Logger.log('File name: ' + file.getName());
+  Logger.log('File URL: ' + file.getUrl());
+  Logger.log('Folder URL: ' + folder.getUrl());
+  return {ok:true, fileUrl:file.getUrl(), folderUrl:folder.getUrl()};
+}
