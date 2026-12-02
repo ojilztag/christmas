@@ -476,7 +476,7 @@ function drawMessageBlock(c,t,message,recipient=''){
  c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,28);c.fill();
  c.strokeStyle=t.accent2;c.globalAlpha=.95;c.lineWidth=3;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,22);c.stroke();c.globalAlpha=1;
  if(recipient){
-  const label='Dear '+recipient.trim()+',',badgeW=Math.min(650,Math.max(420,w-180)),badgeH=50,badgeX=600-badgeW/2,badgeY=y-67;
+  const label='Dear '+recipient.trim()+',',badgeW=Math.min(650,Math.max(420,w-180)),badgeH=FRAME_SYSTEM.rows.recipient.height,badgeX=600-badgeW/2,badgeY=FRAME_SYSTEM.rows.recipient.top;
   c.save();c.shadowColor='#00000055';c.shadowBlur=10;c.shadowOffsetY=3;c.fillStyle=t.panel;c.beginPath();c.roundRect(badgeX,badgeY,badgeW,badgeH,24);c.fill();c.restore();
   c.strokeStyle=t.accent;c.lineWidth=3;c.beginPath();c.roundRect(badgeX,badgeY,badgeW,badgeH,24);c.stroke();
   const nameSize=fitCanvasText(c,label,badgeW-44,38,30,'DM Sans','700');c.font='700 '+nameSize+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.accent;c.textAlign='center';c.textBaseline='middle';c.fillText(label,600,badgeY+badgeH/2,badgeW-44);
@@ -602,7 +602,9 @@ function drawCard(){
  const recipient=$('recipientName')?.value.trim()||'';
  const templateIndex=Math.max(0,templates.findIndex(item=>item.id===t.id));
 
- drawTemplateArt(c,t);drawFestiveBridge(c,t,templateIndex);drawPhotoFrame(t);
+ // Artwork is restricted to the side rails; photo has its own reserved row and mask.
+ c.save();clipToSideRails(c);drawTemplateArt(c,t);drawFestiveBridge(c,t,templateIndex);c.restore();
+ drawPhotoFrame(t);
 
  const message=$('message').value.trim()||(occasion==='newyear'?'May the New Year bring fresh hope, good health and happiness.':'May love, peace and happiness fill your home this Christmas.');
 
