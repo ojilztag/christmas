@@ -149,7 +149,7 @@ const $=id=>document.getElementById(id),canvas=$('card'),ctx=canvas.getContext('
 const DRIVE_WEB_APP_URL='https://script.google.com/macros/s/AKfycbwRvL8E3fDHj1xJyi_DYpvswlGF4mAhRZOhqYWmx3AchuUWOKS322IHgss0EjLLJ4MI/exec';
 const sessionTrackId=(()=>{try{let id=sessionStorage.getItem('ojilztag_greetings_session');if(!id){id='VISIT-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);sessionStorage.setItem('ojilztag_greetings_session',id)}return id}catch(e){return 'VISIT-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)}})();
 let currentId='XMAS-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
-let originalFile=null,photo=new Image(),loaded=false,cropper=null,cropObjectUrl=null,driveSavePromise=null,photoDriveSavePromise=null,photoDriveSaved=false;
+let originalFile=null,photo=new Image(),loaded=false,cropper=null,cropObjectUrl=null,driveSavePromise=null,photoDriveSavePromise=null,photoDriveSaved=false,photoOriginalUploadPromise=null,photoOriginalDriveSaved=false,photoOriginalDriveResult=null;
 const templates=[
 {id:'royal',name:'Royal Nativity',mood:'Midnight navy · Antique gold',bg:'#111a32',bg2:'#050914',panel:'#1b2945',ink:'#fff7e7',accent:'#f0cf83',accent2:'#a77a3e',style:'royal',symbol:'🎄',font:'Playfair Display'},
 {id:'snow',name:'Winter Snow',mood:'Midnight teal · Ice silver',bg:'#102b3a',bg2:'#06131e',panel:'#17394a',ink:'#f5fbff',accent:'#b9e7f5',accent2:'#6eabc9',style:'snow',symbol:'❄',font:'Playfair Display'},
@@ -329,9 +329,28 @@ function destroyCropper(){if(cropper){cropper.destroy();cropper=null}if(cropObje
 function openPhotoCrop(file){if(!window.Cropper){setStatus('photoStatus','Photo editor could not load. Please refresh and try again.');return}destroyCropper();cropObjectUrl=URL.createObjectURL(file);const stage=$('cropStage'),modal=$('cropModal');modal.classList.add('open');const ratio=FRAME_SYSTEM.ratio;const fitStage=()=>{const box=modal.querySelector('.modal-box'),available=Math.max(180,Math.min(480,box.clientWidth-30)),maxHeight=Math.max(180,Math.min(window.innerHeight*.48,520));const width=Math.min(available,maxHeight*ratio);stage.style.width=Math.round(width)+'px';stage.style.height=Math.round(width/ratio)+'px'};fitStage();$('cropImage').onload=()=>{requestAnimationFrame(()=>{fitStage();cropper=new Cropper($('cropImage'),{aspectRatio:ratio,viewMode:1,dragMode:'move',autoCropArea:.96,restore:false,guides:true,center:true,highlight:false,cropBoxMovable:false,cropBoxResizable:false,toggleDragModeOnDblclick:false,background:false,responsive:true,checkOrientation:true,zoomOnTouch:false,zoomOnWheel:false,moveOnTouch:true,ready(){this.cropper.crop();}});});};$('cropImage').src=cropObjectUrl}
 function dataUrl(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(blob)})}
 function blobOf(c,type='image/png'){return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('Could not export image')),type,.94))}
-function loadPhoto(file){if(!file)return;if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){setStatus('photoStatus','Please choose a JPG, PNG or WebP image.');return}if(file.size>8*1024*1024){setStatus('photoStatus','Please choose a photo under 8 MB.');return}originalFile=file;loaded=false;photoDriveSaved=false;photoDriveSavePromise=null;photoOriginalUploadPromise=null;trackEvent('photo_selected',{channel:file.type});photo=new Image();photo.onload=()=>{openPhotoCrop(file);drawCard();uploadOriginalPhotoToDrive().catch(()=>{});};photo.onerror=()=>setStatus('photoStatus','Could not open this image.');photo.src=URL.createObjectURL(file)}
+async function loadPhoto(file){
+ if(!file)return;
+ if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){setStatus('photoStatus','Please choose a JPG, PNG or WebP image.');return}
+ if(file.size>8*1024*1024){setStatus('photoStatus','Please choose a photo under 8 MB.');return}
+ const objectUrl=URL.createObjectURL(file);
+ try{
+  const decoded=new Image();decoded.src=objectUrl;
+  if(typeof decoded.decode==='function')await decoded.decode();
+  else await new Promise((resolve,reject)=>{decoded.onload=resolve;decoded.onerror=()=>reject(new Error('Could not decode image'))});
+  if(!decoded.complete||!decoded.naturalWidth||!decoded.naturalHeight)throw new Error('Image decode did not complete.');
+  originalFile=file;photo=decoded;loaded=false;photoDriveSaved=false;photoDriveSavePromise=null;photoOriginalUploadPromise=null;photoOriginalDriveSaved=false;photoOriginalDriveResult=null;
+  trackEvent('photo_selected',{channel:file.type});openPhotoCrop(file);drawCard();
+  setStatus('photoStatus','Image fully loaded. Saving original photo to Drive…');
+  await uploadOriginalPhotoToDrive();
+  setStatus('photoStatus','✓ Original photo confirmed in Drive. Adjust the crop and apply it to save the cropped photo');
+ }catch(error){
+  originalFile=null;loaded=false;photoDriveSaved=false;photoOriginalDriveSaved=false;
+  setStatus('photoStatus','Photo load or Drive save failed: '+String(error&&error.message||error));
+ }finally{URL.revokeObjectURL(objectUrl)}
+}
 $('photoInput').addEventListener('change',e=>loadPhoto(e.target.files[0]));
-$('applyCrop').onclick=async()=>{if(!cropper)return;const out=cropper.getCroppedCanvas({width:1200,height:1600,fillColor:'#fff',imageSmoothingEnabled:true,imageSmoothingQuality:'high'});if(!out){setStatus('photoStatus','Could not prepare this photo.');return}const cropped=out.toDataURL('image/jpeg',.94);photo=new Image();photo.onload=async()=>{loaded=true;$('cropModal').classList.remove('open');destroyCropper();trackEvent('crop_applied');drawCard();setStatus('photoStatus','ഫോട്ടോ തയ്യാറായി. Drive-ലേക്ക് സേവ് ചെയ്യുന്നു…');try{await savePhotosToDrive();setStatus('photoStatus','ഫോട്ടോ Drive-ൽ സേവ് ചെയ്യാനുള്ള അഭ്യർത്ഥന അയച്ചു.')}catch(err){setStatus('photoStatus','ഫോട്ടോ തയ്യാറായി; Drive സേവ് പിശക്: '+err.message)}};photo.src=cropped};
+$('applyCrop').onclick=async()=>{if(!cropper)return;const out=cropper.getCroppedCanvas({width:1200,height:1600,fillColor:'#fff',imageSmoothingEnabled:true,imageSmoothingQuality:'high'});if(!out){setStatus('photoStatus','Could not prepare this photo.');return}const cropped=out.toDataURL('image/jpeg',.94);photo=new Image();photo.onload=async()=>{loaded=true;$('cropModal').classList.remove('open');destroyCropper();trackEvent('crop_applied');drawCard();setStatus('photoStatus','ഫോട്ടോ തയ്യാറായി. Drive-ലേക്ക് സേവ് ചെയ്യുന്നു…');try{await savePhotosToDrive();setStatus('photoStatus','✓ Cropped photo and metadata confirmed in Drive.')}catch(err){setStatus('photoStatus','ഫോട്ടോ തയ്യാറായി; Drive സേവ് പിശക്: '+err.message)}};photo.src=cropped};
 $('cancelCrop').onclick=()=>{$('cropModal').classList.remove('open');destroyCropper();loaded=false;originalFile=null;$('photoInput').value='';$('cropImage').removeAttribute('src');drawCard();setStatus('photoStatus','Photo selection cancelled.')};
 $('zoomIn').onclick=()=>{if(cropper){cropper.zoom(.1);trackEvent('crop_adjusted',{channel:'plus'})}};
 $('zoomOut').onclick=()=>{if(cropper){cropper.zoom(-.1);trackEvent('crop_adjusted',{channel:'minus'})}};
@@ -656,57 +675,90 @@ $('message').addEventListener('input',()=>{enforceMessageLimit();drawCard()});
 $('recipientName').addEventListener('input',drawCard);
 $('senderName').addEventListener('input',drawCard);
 function normalisePhone(v){let n=String(v||'').replace(/[^0-9]/g,'');if(n.length===10)n='91'+n;if(n.length<10||n.length>15)return '';return n}
+function makeDriveNonce(){
+ const bytes=new Uint32Array(4);
+ if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);
+ else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*0xffffffff);
+ return Array.from(bytes,v=>v.toString(36)).join('-');
+}
 async function sendDriveAction(body){
- const response=await fetch(DRIVE_WEB_APP_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
- return response;
+ const attempts=3;let lastError;
+ for(let attempt=1;attempt<=attempts;attempt++){
+  try{return await new Promise((resolve,reject)=>{
+   const nonce=makeDriveNonce(),frame=document.createElement('iframe'),form=document.createElement('form');
+   frame.name='drive-response-'+nonce;frame.title='Drive upload response';frame.style.cssText='position:absolute;width:1px;height:1px;left:-10000px;border:0';
+   form.method='POST';form.action=DRIVE_WEB_APP_URL;form.target=frame.name;form.style.display='none';
+   const addField=(name,value)=>{const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.appendChild(input)};
+   addField('nonce',nonce);addField('payload',JSON.stringify(body));
+   let settled=false;
+   const cleanup=()=>{window.removeEventListener('message',onMessage);clearTimeout(timeout);form.remove();frame.remove()};
+   const finish=(fn,value)=>{if(settled)return;settled=true;cleanup();fn(value)};
+   const onMessage=event=>{
+    if(event.source!==frame.contentWindow||!event.data||event.data.type!=='ojilztag-drive-result'||event.data.nonce!==nonce)return;
+    const result=event.data.result;
+    if(result&&result.ok===true)finish(resolve,result);
+    else finish(reject,new Error(result&&result.error?String(result.error):'Drive did not confirm the save.'));
+   };
+   const timeout=setTimeout(()=>finish(reject,new Error('Drive response timed out.')),90000);
+   window.addEventListener('message',onMessage);document.body.appendChild(frame);document.body.appendChild(form);
+   try{form.submit()}catch(error){finish(reject,error)}
+  })}catch(error){lastError=error;if(attempt<attempts)await new Promise(resolve=>setTimeout(resolve,1200*attempt))}
+ }
+ throw lastError||new Error('Drive upload failed.');
 }
 function photoDriveBase(){
  return {creationId:currentId,sessionId:sessionTrackId,templateId:activeTemplate.id,design:activeTemplate.name,to:$('recipientName').value.trim(),from:$('senderName').value.trim(),originalName:originalFile?.name||''};
 }
 async function uploadOriginalPhotoToDrive(){
- if(!originalFile)return false;
+ if(!originalFile)return null;
+ if(photoOriginalDriveSaved)return photoOriginalDriveResult;
  if(photoOriginalUploadPromise)return photoOriginalUploadPromise;
  const file=originalFile,base=photoDriveBase();
  photoOriginalUploadPromise=(async()=>{
-   const originalBase64=await dataUrl(file);
-   await sendDriveAction({...base,action:'upload_original',originalBase64,originalType:file.type||'image/jpeg'});
-   return true;
- })().catch(err=>{photoOriginalUploadPromise=null;console.error('Original photo Drive upload failed',err);throw err});
- try{return await photoOriginalUploadPromise}finally{photoOriginalUploadPromise=null}
+  const originalBase64=await dataUrl(file);
+  const result=await sendDriveAction({...base,action:'upload_original',originalBase64,originalType:file.type||'image/jpeg'});
+  if(!result.originalFileId)throw new Error('Drive did not return the original photo file ID.');
+  photoOriginalDriveSaved=true;photoOriginalDriveResult=result;return result;
+ })().catch(err=>{photoOriginalDriveSaved=false;console.error('Original photo Drive upload failed',err);throw err})
+ .finally(()=>{photoOriginalUploadPromise=null});
+ return photoOriginalUploadPromise;
 }
 async function savePhotosToDrive(){
- if(!originalFile||!loaded||photoDriveSaved)return true;
+ if(!originalFile||!loaded)return true;
+ if(photoDriveSaved)return true;
  if(photoDriveSavePromise)return photoDriveSavePromise;
  const base=photoDriveBase();
  photoDriveSavePromise=(async()=>{
-   await uploadOriginalPhotoToDrive();
-   const cropBlob=await blobOf(getPhotoCanvas(1200,1600),'image/jpeg');
-   const squareBase64=await dataUrl(cropBlob);
-   await sendDriveAction({...base,action:'upload_crop',squareBase64,cropScale:1,cropOffsetX:0,cropOffsetY:0});
-   await sendDriveAction({...base,action:'save_metadata'});
-   photoDriveSaved=true;
-   return true;
- })().catch(err=>{photoDriveSavePromise=null;console.error('Photo Drive save failed',err);throw err});
- try{return await photoDriveSavePromise}finally{photoDriveSavePromise=null}
+  await uploadOriginalPhotoToDrive();
+  const cropBlob=await blobOf(getPhotoCanvas(1200,1600),'image/jpeg'),squareBase64=await dataUrl(cropBlob);
+  const cropResult=await sendDriveAction({...base,action:'upload_crop',squareBase64,cropScale:1,cropOffsetX:0,cropOffsetY:0});
+  if(!cropResult.croppedFileId)throw new Error('Drive did not confirm the cropped photo file.');
+  const metadataResult=await sendDriveAction({...base,action:'save_metadata'});
+  if(metadataResult.ok!==true)throw new Error('Drive did not confirm photo metadata.');
+  photoDriveSaved=true;return true;
+ })().catch(err=>{photoDriveSaved=false;console.error('Photo Drive save failed',err);throw err})
+ .finally(()=>{photoDriveSavePromise=null});
+ return photoDriveSavePromise;
 }
 async function saveCardToDrive(){
  if(driveSavePromise)return driveSavePromise;
  driveSavePromise=(async()=>{
   const base={creationId:currentId,sessionId:sessionTrackId,templateId:activeTemplate.id,design:activeTemplate.name,to:$('recipientName').value.trim(),from:$('senderName').value.trim(),originalName:originalFile?.name||''};
-  if(originalFile&&loaded&&!photoDriveSaved)await savePhotosToDrive();
+  if(originalFile){if(!loaded)throw new Error('Please apply the photo crop before saving the greeting card.');await savePhotosToDrive();}
   drawCard();
-  const cardBlob=await blobOf(canvas,'image/png');
-  const cardBase64=await dataUrl(cardBlob);
-  await sendDriveAction({...base,action:'save_card_image',cardBase64});
+  const cardBlob=await blobOf(canvas,'image/png'),cardBase64=await dataUrl(cardBlob);
+  const cardResult=await sendDriveAction({...base,action:'save_card_image',cardBase64});
+  if(!cardResult.cardFileId||!cardResult.cardUrl)throw new Error('Drive did not confirm the greeting card file.');
   await sendDriveAction({...base,action:'save_metadata'});
   trackEvent('card_preview',{channel:'save_to_drive'});
-  setStatus('mainStatus','കാർഡ് Drive-ലേക്ക് സേവ് ചെയ്യാനുള്ള അഭ്യർത്ഥന അയച്ചു. Admin Dashboard-ൽ രേഖ പരിശോധിക്കാം.');
+  setStatus('mainStatus','✓ Greeting card file confirmed in Google Drive.');
   return cardBlob;
- })().catch(err=>{driveSavePromise=null;setStatus('mainStatus','Drive-ലേക്ക് സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല: '+err.message);throw err});
- const saved=await driveSavePromise;driveSavePromise=null;return saved;
+ })().catch(err=>{setStatus('mainStatus','Drive save failed: '+err.message);throw err})
+ .finally(()=>{driveSavePromise=null});
+ return driveSavePromise;
 }
 async function downloadCard(){drawCard();const blob=await blobOf(canvas);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=currentId+'_CHRISTMAS_GREETING.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return blob}
-$('download').onclick=async()=>{try{await saveCardToDrive();await downloadCard();trackEvent('download');setStatus('mainStatus','✓ കാർഡ് ഡൗൺലോഡ് ചെയ്തു. Drive സേവ് അഭ്യർത്ഥനയും അയച്ചു.')}catch(e){try{await downloadCard();trackEvent('download');setStatus('mainStatus','കാർഡ് ഡൗൺലോഡ് ചെയ്തു. Drive സേവ് നില പരിശോധിക്കുക.')}catch(x){setStatus('mainStatus','Download failed: '+x.message)}}};
+$('download').onclick=async()=>{try{await saveCardToDrive();await downloadCard();trackEvent('download');setStatus('mainStatus','✓ കാർഡ് ഡൗൺലോഡ് ചെയ്തു; Drive save confirmed.')}catch(e){try{await downloadCard();trackEvent('download');setStatus('mainStatus','കാർഡ് ഡൗൺലോഡ് ചെയ്തു, പക്ഷേ Drive save സ്ഥിരീകരിച്ചിട്ടില്ല: '+e.message)}catch(x){setStatus('mainStatus','Download failed: '+x.message)}}};
 $('share').onclick=async()=>{try{const blob=await saveCardToDrive();const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});const recipient=$('recipientName').value.trim(),sender=$('senderName').value.trim(),greeting=$('message').value.trim();const text=(recipient?'DEAR '+recipient.toLocaleUpperCase()+',\n\n':'')+greeting.toLocaleUpperCase()+(sender?'\n\nWITH LOVE, '+sender.toLocaleUpperCase():'')+'\n\nMERRY CHRISTMAS & HAPPY NEW YEAR! 🎄✨\nCreate your own greeting card here: '+location.href;const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your greeting…');await navigator.share({files:[file],title:'Merry Christmas 2026',text});setStatus('mainStatus','✓ Share action completed.')}else{await downloadCard();setStatus('mainStatus','The image is downloaded. Attach it in WhatsApp or your preferred app.')}}catch(e){if(e.name!=='AbortError')setStatus('mainStatus','Share failed: '+e.message)}};
 $('closePreview').onclick=()=>$('previewModal').classList.remove('open');
 function stopBells(){if(window.__bells){window.__bells.stop();window.__bells=null}$('musicLabel').textContent='Play Christmas Bells'}
