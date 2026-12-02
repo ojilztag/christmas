@@ -20,7 +20,7 @@ body:before{content:"";position:fixed;inset:-35%;z-index:0;pointer-events:none;b
 @media(prefers-reduced-motion:reduce){body:before{animation:none;background-position:50% 50%}.site{transition:none}}
 button,input,select,textarea{font:inherit}button{touch-action:manipulation}
 .snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}.flake{position:absolute;top:-25px;color:#fff9;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}@keyframes shine{to{background-position:220% center}}@keyframes rise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
-.site{position:relative;z-index:2;transition:opacity .35s ease}.template-concept{display:block;margin-top:4px;color:#f0d9a0;font-family:"Noto Sans Malayalam",sans-serif;font-size:10px;line-height:1.65;overflow-wrap:anywhere}.template-choice>*{min-width:0}.template-choice .template-copy{flex:1;min-width:0;overflow-wrap:anywhere}.preview-concept{margin:7px auto 0!important;max-width:460px;color:#f0d9a0!important;font-family:"Noto Sans Malayalam",sans-serif!important;font-size:11px!important;line-height:1.7!important}.top{padding:20px 18px 16px;text-align:center}.brand-logo{display:none}.brand-logo-image{display:none}.site-logo{display:block;width:min(260px,66vw);max-height:124px;object-fit:contain;margin:0 auto 12px;filter:drop-shadow(0 5px 12px #0003)}
+.site{position:relative;z-index:2;transition:opacity .35s ease}.template-concept{display:block;margin-top:4px;color:#f0d9a0;font-family:"Noto Sans Malayalam",sans-serif;font-size:10px;line-height:1.65;overflow-wrap:anywhere}.template-choice>*{min-width:0}.template-choice .template-copy{flex:1;min-width:0;overflow-wrap:anywhere}.preview-concept{margin:7px auto 0!important;max-width:460px;color:#f0d9a0!important;font-family:"Noto Sans Malayalam",sans-serif!important;font-size:11px!important;line-height:1.55!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.top{padding:20px 18px 16px;text-align:center}.brand-logo{display:none}.brand-logo-image{display:none}.site-logo{display:block;width:min(260px,66vw);max-height:124px;object-fit:contain;margin:0 auto 12px;filter:drop-shadow(0 5px 12px #0003)}
 .eyebrow{font-size:10px;letter-spacing:3.5px;font-weight:800;color:var(--gold)}.hero{font:700 clamp(42px,8vw,72px)/1.04 "Playfair Display",Georgia,serif;margin:13px 0 10px;color:var(--gold2);background:linear-gradient(90deg,#fff7dc,#e9c879,#fff,#dcb35c);background-size:220%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 12s linear infinite}
 .intro{max-width:680px;margin:auto;color:#e0e9e1;font-size:14px;line-height:1.9}.intro .ml{display:block;margin-top:5px;color:#f1dca6;font-family:"DM Sans",sans-serif}
 .music{margin-top:17px;border:1px solid #d8bd7a99;border-radius:30px;padding:10px 17px;background:#ffffff0a;color:var(--gold2);font-weight:700;font-size:12px;cursor:pointer}
@@ -278,8 +278,7 @@ ornament:{en:'Polished ornament details with a sophisticated finish.',ml:"മി
 village:{en:'A storybook winter village with cosy seasonal charm.',ml:"മഞ്ഞുപുതഞ്ഞ ഗ്രാമത്തിന്റെ കഥാപുസ്തകസമാനമായ മനോഹാരിത."},
 bells:{en:'Joyful bell motifs with bright celebratory accents.',ml:"ആഘോഷത്തിന്റെ സന്തോഷം പകരുന്ന മണികളുടെ മനോഹരമായ രൂപങ്ങൾ."}
 };
-const LAYOUT_CONCEPTS=['centered portrait','compact centered portrait','left-aligned portrait','right-aligned portrait','square portrait medallion','wide landscape portrait','left tall portrait','right tall portrait','balanced oval portrait','wide soft-frame portrait'];
-templates.forEach((t,i)=>{const c=STYLE_CONCEPTS[t.style]||{en:'A distinctive festive design with a coordinated colour palette.',ml:'ഒത്തിണങ്ങിയ നിറങ്ങളോടുകൂടിയ പ്രത്യേക ആഘോഷ ഡിസൈൻ.'};t.conceptEn=t.name+': '+c.en+' Christmas warmth meets New Year hope in a '+LAYOUT_CONCEPTS[i%LAYOUT_CONCEPTS.length]+' composition.';t.conceptMl=c.ml;});
+templates.forEach((t,i)=>{const c=STYLE_CONCEPTS[t.style]||{en:'A distinctive festive design with a coordinated colour palette.',ml:'ഒത്തിണങ്ങിയ നിറങ്ങളോടുകൂടിയ പ്രത്യേക ആഘോഷ ഡിസൈൻ.'};t.conceptEn=c.en+' Christmas warmth · New Year hope.';t.conceptMl=c.ml;});
 if(templates.length!==50||new Set(templates.map(t=>t.id)).size!==50||new Set(templates.map(t=>t.name)).size!==50)throw new Error('Template catalogue integrity check failed: expected 50 unique IDs and names.');
 let activeTemplate=templates[0];
 const design={name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,gold:activeTemplate.accent};
@@ -376,9 +375,9 @@ function drawOrnateBorder(c,t){
 // Canonical frame geometry shared by all 50 card templates.
 const FRAME_SYSTEM=Object.freeze({
  width:1200,height:1600,ratio:3/4,
- photo:{width:450,height:600,top:410},
+ photo:{width:450,height:560,top:395},
  poster:{outer:{x:27,y:27,w:1146,h:1546},inner:{x:45,y:45,w:1110,h:1510},safe:{left:72,right:1128,top:72,bottom:1528}},
- message:{x:105,y:1025,w:990,h:285}
+ message:{x:105,y:1005,w:990,h:300}
 });
 const PHOTO_FRAME_SHAPES=["arch","circle","oval","diamond","hex","shield","heart","star","scallop","ticket","capsule","octagon","leaf","notched","cross","pentagon","heptagon","decagon","parallelogram","trapezoid","cloud","burst","quatrefoil","tombstone","wave","bookmark","kite","shield2","round-arch","rounded","rounded-scallop","arch-window","double-arch","pointed-arch","shield-pointed","bracket","concave","wave-top","wave-bottom","ribbon","crest","hex-rounded","leaf-tall","diamond-cut","notched-arch","crown","scallop-oval","ticket-corner","cross-medallion","teardrop"];
 const PHOTO_FRAME_NAMES=["Arch","Circle","Oval","Diamond","Hexagon","Shield","Heart","Star","Scalloped","Ticket","Capsule","Octagon","Leaf","Notched","Cross","Pentagon","Heptagon","Decagon","Parallelogram","Trapezoid","Cloud","Starburst","Quatrefoil","Tombstone","Wave","Bookmark","Kite","Shield Crest","Round Arch","Soft Rectangle","Rounded Scallop","Cathedral Arch","Double Arch","Pointed Arch","Pointed Shield","Bracket","Concave","Wave Top","Wave Bottom","Ribbon","Crest","Rounded Hexagon","Tall Leaf","Cut Diamond","Notched Arch","Crown","Scalloped Oval","Ticket Corner","Cross Medallion","Teardrop"];
@@ -386,12 +385,8 @@ renderTemplateChoices();
 function photoFrameName(t){const i=Math.max(0,templates.findIndex(item=>item.id===t.id));return PHOTO_FRAME_NAMES[i]||'Portrait';}
 function photoSpec(t){
  const index=Math.max(0,templates.findIndex(item=>item.id===t.id));
- const layouts=[
-  {x:375,y:410,w:450,h:600},{x:405,y:430,w:390,h:540},{x:245,y:430,w:390,h:540},{x:565,y:430,w:390,h:540},{x:350,y:455,w:500,h:500},
-  {x:275,y:485,w:650,h:420},{x:225,y:420,w:350,h:560},{x:625,y:420,w:350,h:560},{x:360,y:420,w:480,h:560},{x:320,y:450,w:560,h:480}
- ];
- const layout=layouts[index%layouts.length];
- return {shape:PHOTO_FRAME_SHAPES[index]||'rounded',r:30,...layout};
+// Identical portrait slot and silhouette across all templates prevents layout drift.
+ return {shape:'arch',r:30,x:375,y:395,w:450,h:560};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
@@ -472,8 +467,8 @@ function drawMessageBlock(c,t,message,recipient=''){
  c.strokeStyle=t.accent2;c.globalAlpha=.95;c.lineWidth=3;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,22);c.stroke();c.globalAlpha=1;
  c.textAlign='center';c.textBaseline='middle';const innerW=w-112;
  let messageTop=y+34,messageHeight=h-68;
- if(recipient){const salutation='Dear '+recipient.trim()+',';const size=fitCanvasText(c,salutation,innerW,34,20,'DM Sans','700');c.font='700 '+size+'px "DM Sans",sans-serif';c.fillStyle=t.accent;c.fillText(salutation,600,y+48,innerW);messageTop=y+82;messageHeight=h-112;}
- const result=wrapTextToFit(c,message,innerW,recipient?8:10,'DM Sans',recipient?31:34,16,'700');c.font='700 '+result.size+'px "DM Sans",sans-serif';c.fillStyle=t.ink;
+ if(recipient){const salutation='Dear '+recipient.trim()+',';const size=fitCanvasText(c,salutation,innerW,32,18,'DM Sans','700');c.font='700 '+size+'px "DM Sans",sans-serif';c.fillStyle=t.accent;c.fillText(salutation,600,y+42,innerW);messageTop=y+76;messageHeight=h-104;}
+ const result=wrapTextToFit(c,message,innerW,recipient?9:11,'DM Sans',recipient?30:33,15,'700');c.font='700 '+result.size+'px "DM Sans",sans-serif';c.fillStyle=t.ink;
  const lh=Math.max(18,result.size*1.18),fitScale=Math.min(1,(messageHeight-12)/(result.lines.length*lh)),finalLineHeight=lh*fitScale,total=result.lines.length*finalLineHeight,start=messageTop+messageHeight/2-total/2+finalLineHeight/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*finalLineHeight,innerW));c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
@@ -540,7 +535,8 @@ function drawSnowVillage(c,x,y,s,t){c.save();c.fillStyle=t.panel;c.strokeStyle=t
 function drawBells(c,x,y,s,t){c.save();c.strokeStyle=t.accent;c.lineWidth=4;c.beginPath();c.moveTo(x-s*.35,y-s*.7);c.quadraticCurveTo(x,y-s*1.1,x+s*.35,y-s*.7);c.stroke();drawBell(c,x-s*.2,y,s*.36,t);drawBell(c,x+s*.2,y+s*.04,s*.36,t);c.fillStyle='#a52d3d';c.beginPath();c.arc(x,y-s*.57,s*.1,0,Math.PI*2);c.fill();c.restore()}
 function drawPremiumPosterFrame(c,t){
  const frame=FRAME_SYSTEM.poster,outer=frame.outer,inner=frame.inner;
- const index=templates.findIndex(item=>item.id===t.id),variant=((index%5)+5)%5;
+ // One authoritative poster frame for all 50 designs; theme artwork and palettes vary.
+ const variant=0;
  c.save();c.lineJoin='round';c.strokeStyle=t.accent;
  c.lineWidth=variant===1?5:variant===3?11:8;c.beginPath();
  if(variant===2)c.rect(outer.x,outer.y,outer.w,outer.h);
@@ -562,10 +558,13 @@ function drawPremiumPosterFrame(c,t){
  c.restore();
 }
 function drawFestiveBridge(c,t,index){
- // Christmas ornaments and New Year fireworks are paired on every design.
- const centres=[[145,390],[1055,390]],r=28+(index%3)*4;c.save();c.globalAlpha=.82;
- centres.forEach(([x,y],side)=>{c.strokeStyle=side?t.accent2:t.accent;c.lineWidth=3;c.lineCap='round';for(let i=0;i<10;i++){const a=i*Math.PI/5,inner=r*.42,outer=r;c.beginPath();c.moveTo(x+Math.cos(a)*inner,y+Math.sin(a)*inner);c.lineTo(x+Math.cos(a)*outer,y+Math.sin(a)*outer);c.stroke()}star(c,x,y,8,t.accent,4)});
- const motifs=['✦','❄','🎄','✧','🔔','✶','✺','❋','✧','✦'];c.fillStyle=t.accent;c.font='700 24px "DM Sans",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(motifs[index%motifs.length],145,450);c.font='700 18px "DM Sans",sans-serif';c.fillText('2027',1055,450);c.restore();
+ // The same seasonal pairing is used in every card: Christmas ornament + New Year burst.
+ c.save();c.globalAlpha=.9;
+ drawBauble(c,145,425,25,t.accent,t.accent2);
+ const x=1055,y=425,r=34;c.strokeStyle=t.accent2;c.lineWidth=3;c.lineCap='round';
+ for(let i=0;i<12;i++){const a=i*Math.PI/6;c.beginPath();c.moveTo(x+Math.cos(a)*r*.38,y+Math.sin(a)*r*.38);c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);c.stroke()}
+ star(c,x,y,10,t.accent,8);c.fillStyle=t.ink;c.font='700 18px "DM Sans",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('2027',x,y+54);
+ c.restore();
 }
 function drawCard(){
  const c=ctx,w=FRAME_SYSTEM.width,h=FRAME_SYSTEM.height,t=activeTemplate;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
@@ -595,7 +594,7 @@ function drawCard(){
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 24px "DM Sans",Arial';
  c.fillText('CHRISTMAS JOY · NEW YEAR HOPE',600,1360);
  const closing='MAY LOVE, PEACE & HAPPINESS BE WITH YOU ALWAYS';
- const closingSize=fitCanvasText(c,closing,1080,42,29,'DM Sans','700');c.fillStyle=t.ink;c.font='700 '+closingSize+'px "DM Sans",Arial';c.fillText(closing,600,1415);
+ const closingSize=fitCanvasText(c,closing,1080,40,27,'DM Sans','700');c.fillStyle=t.ink;c.font='700 '+closingSize+'px "DM Sans",Arial';c.fillText(closing,600,1415);
  const signOff=sender?'WITH LOVE · '+sender.toUpperCase():'WITH LOVE';const signSize=fitCanvasText(c,signOff,1050,40,30,'DM Sans','700');c.fillStyle=t.accent;c.font='700 '+signSize+'px "DM Sans",Arial';c.fillText(signOff,600,1470);
  c.fillStyle=t.ink;c.globalAlpha=.9;c.font='700 21px "DM Sans",Arial';c.fillText('OJILZTAG.COM  ·  DIGITAL.OJILZTAG.COM',600,1525);c.globalAlpha=1;
 }
