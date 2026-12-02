@@ -17,10 +17,10 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:#071d16;color:var(--cream);font-family:"DM Sans","DM Sans",sans-serif;overflow-x:hidden}
 body:before{content:"";position:fixed;inset:-35%;z-index:0;pointer-events:none;background:linear-gradient(125deg,#063d2d 0%,#075b3e 24%,#35101a 48%,#780f22 68%,#3d0713 86%,#052b20 100%);background-size:300% 300%;animation:christmasAurora 22s ease-in-out infinite alternate;opacity:.98}
 @keyframes christmasAurora{0%{background-position:0% 45%;transform:rotate(0deg) scale(1)}50%{background-position:100% 55%;transform:rotate(2deg) scale(1.06)}100%{background-position:35% 100%;transform:rotate(-1deg) scale(1.02)}}
-@media(prefers-reduced-motion:reduce){body:before{animation:none;background-position:50% 50%}.page-loader,.site{transition:none}.loader-mark{animation:none!important}}
+@media(prefers-reduced-motion:reduce){body:before{animation:none;background-position:50% 50%}}
 button,input,select,textarea{font:inherit}button{touch-action:manipulation}
 .snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}.flake{position:absolute;top:-25px;color:#fff9;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}@keyframes shine{to{background-position:220% center}}@keyframes rise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
-.site{position:relative;z-index:2;transition:opacity .35s ease}.site-loading .site{opacity:.12;pointer-events:none}.page-loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(ellipse at top,#17432e,#061a12 72%);opacity:1;visibility:visible;transition:opacity .35s ease,visibility .35s ease}.page-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}.loader-content{text-align:center;padding:24px}.loader-mark{width:54px;height:54px;margin:0 auto 16px;border:3px solid #ffffff30;border-top-color:var(--gold);border-right-color:var(--gold2);border-radius:50%;animation:loaderSpin .9s linear infinite}.loader-title{font:700 23px "Playfair Display",Georgia,serif;color:var(--gold2)}.loader-copy{margin-top:8px;color:#d9e5dc;font-size:12px;line-height:1.9}.loader-copy .ml{display:block;color:#f1dca6;font-family:"DM Sans",sans-serif}@keyframes loaderSpin{to{transform:rotate(360deg)}}.template-concept{display:block;margin-top:4px;color:#f0d9a0;font-family:"Noto Sans Malayalam",sans-serif;font-size:10px;line-height:1.65;overflow-wrap:anywhere}.template-choice>*{min-width:0}.template-choice .template-copy{flex:1;min-width:0;overflow-wrap:anywhere}.preview-concept{margin:7px auto 0!important;max-width:460px;color:#f0d9a0!important;font-family:"Noto Sans Malayalam",sans-serif!important;font-size:11px!important;line-height:1.7!important}.top{padding:20px 18px 16px;text-align:center}.brand-logo{display:none}.brand-logo-image{display:none}.site-logo{display:block;width:min(260px,66vw);max-height:124px;object-fit:contain;margin:0 auto 12px;filter:drop-shadow(0 5px 12px #0003)}
+.site{position:relative;z-index:2}.template-concept{display:block;margin-top:4px;color:#f0d9a0;font-family:"Noto Sans Malayalam",sans-serif;font-size:10px;line-height:1.65;overflow-wrap:anywhere}.template-choice>*{min-width:0}.template-choice .template-copy{flex:1;min-width:0;overflow-wrap:anywhere}.preview-concept{margin:7px auto 0!important;max-width:460px;color:#f0d9a0!important;font-family:"Noto Sans Malayalam",sans-serif!important;font-size:11px!important;line-height:1.7!important}.top{padding:20px 18px 16px;text-align:center}.brand-logo{display:none}.brand-logo-image{display:none}.site-logo{display:block;width:min(260px,66vw);max-height:124px;object-fit:contain;margin:0 auto 12px;filter:drop-shadow(0 5px 12px #0003)}
 .eyebrow{font-size:10px;letter-spacing:3.5px;font-weight:800;color:var(--gold)}.hero{font:700 clamp(42px,8vw,72px)/1.04 "Playfair Display",Georgia,serif;margin:13px 0 10px;color:var(--gold2);background:linear-gradient(90deg,#fff7dc,#e9c879,#fff,#dcb35c);background-size:220%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 12s linear infinite}
 .intro{max-width:680px;margin:auto;color:#e0e9e1;font-size:14px;line-height:1.9}.intro .ml{display:block;margin-top:5px;color:#f1dca6;font-family:"DM Sans",sans-serif}
 .music{margin-top:17px;border:1px solid #d8bd7a99;border-radius:30px;padding:10px 17px;background:#ffffff0a;color:var(--gold2);font-weight:700;font-size:12px;cursor:pointer}
@@ -75,8 +75,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 @media(max-width:560px){.template-grid{grid-template-columns:minmax(0,1fr);gap:10px}.template-choice{min-height:112px;padding:12px}.template-choice[aria-pressed="true"]{padding:11px}.template-thumb{width:66px;min-width:66px}.template-name{font-size:14px}.template-meta{font-size:11px}.template-concept{font-size:12px;line-height:1.5}}
 .frame-shape-name{position:absolute;z-index:2;left:3px;right:3px;bottom:4px;padding:2px 3px;border-radius:4px;background:#06150fd9;color:#fff2cf;font:700 7px/1.15 "DM Sans",Arial,sans-serif;text-align:center;letter-spacing:.2px;text-transform:uppercase;overflow-wrap:anywhere}.template-thumb{isolation:isolate}</style>
 </head>
-<body class="site-loading">
-<div class="page-loader" id="pageLoader" role="status" aria-live="polite"><div class="loader-content"><div class="loader-mark" aria-hidden="true"></div><div class="loader-title">Christmas Greetings 2026</div><div class="loader-copy">Preparing your greeting studio…</div></div></div>
+<body>
 <div class="snow" id="snow" aria-hidden="true"></div>
 <div class="site">
 <header class="top">
@@ -606,8 +605,6 @@ const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion
 if(!reduceMotion){for(let i=0;i<18;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%5?'❄':'✦';f.style.left=Math.random()*100+'%';f.style.animationDuration=(14+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.fontSize=(8+Math.random()*12)+'px';$('snow').append(f)}}
 trackEvent('page_view');
 drawCard();
-const revealStudio=()=>{document.body.classList.remove('site-loading');const loader=$('pageLoader');if(loader){loader.classList.add('is-hidden');loader.setAttribute('aria-hidden','true');}};
-requestAnimationFrame(revealStudio);
-setTimeout(revealStudio,2500);
+
 </script>
 </body></html>
