@@ -147,7 +147,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 <script>
 const $=id=>document.getElementById(id),canvas=$('card'),ctx=canvas.getContext('2d');
 const DRIVE_WEB_APP_URL='https://script.google.com/macros/s/AKfycbwRvL8E3fDHj1xJyi_DYpvswlGF4mAhRZOhqYWmx3AchuUWOKS322IHgss0EjLLJ4MI/exec';
-const sessionTrackId='VISIT-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+const sessionTrackId=(()=>{try{let id=sessionStorage.getItem('ojilztag_greetings_session');if(!id){id='VISIT-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);sessionStorage.setItem('ojilztag_greetings_session',id)}return id}catch(e){return 'VISIT-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)}})();
 let currentId='XMAS-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
 let originalFile=null,photo=new Image(),loaded=false,cropper=null,cropObjectUrl=null,driveSavePromise=null;
 const templates=[
