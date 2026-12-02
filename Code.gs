@@ -134,8 +134,8 @@ function adminGetDashboard(key) {
   const count=t=>rows.filter(r=>r[2]===t).length,designs={},daily={};
   rows.forEach(r=>{
     const type=String(r[2]||''),design=String(r[6]||''),date=r[0] instanceof Date?Utilities.formatDate(r[0],Session.getScriptTimeZone(),'yyyy-MM-dd'):String(r[0]).slice(0,10);
-    if(type==='design_selected'&&design){designs[design]=(designs[design]||0)+1;daily[date].templates++;}
     if(!daily[date])daily[date]={date:date,visits:0,templates:0,photos:0,created:0,downloads:0,shares:0,whatsapp:0,saves:0};
+    if(type==='design_selected'&&design){designs[design]=(designs[design]||0)+1;daily[date].templates++;}
     if(type==='page_view')daily[date].visits++;if(type==='download')daily[date].downloads++;if(type==='share_started')daily[date].shares++;if(type==='whatsapp_opened')daily[date].whatsapp++;if(type==='photo_selected')daily[date].photos++;if(type==='card_created')daily[date].created++;if(type==='photo_saved')daily[date].saves++;
   });
   const top=o=>Object.keys(o).map(k=>({name:k,count:o[k]})).sort((a,b)=>b.count-a.count).slice(0,10);
