@@ -317,7 +317,7 @@ function renderTemplateChoices(){
   trackEvent('design_selected',{channel:activeTemplate.id});
  });
 }
-renderTemplateChoices();
+
 $('previewTemplateName').textContent='01 · '+templates[0].name;
 $('previewConcept').innerHTML='<span class="en"></span><span class="ml" lang="ml"></span>';$('previewConcept').querySelector('.en').textContent=templates[0].conceptEn;$('previewConcept').querySelector('.ml').textContent=templates[0].conceptMl;
 // The greeting artwork is intentionally logo-free; OJILZTAG.COM appears only in the digital-support footer.
@@ -380,6 +380,7 @@ const FRAME_SYSTEM=Object.freeze({
 });
 const PHOTO_FRAME_SHAPES=["arch","circle","oval","diamond","hex","shield","heart","star","scallop","ticket","capsule","octagon","leaf","notched","cross","pentagon","heptagon","decagon","parallelogram","trapezoid","cloud","burst","quatrefoil","tombstone","wave","bookmark","kite","shield2","round-arch","rounded","rounded-scallop","arch-window","double-arch","pointed-arch","shield-pointed","bracket","concave","wave-top","wave-bottom","ribbon","crest","hex-rounded","leaf-tall","diamond-cut","notched-arch","crown","scallop-oval","ticket-corner","cross-medallion","teardrop"];
 const PHOTO_FRAME_NAMES=["Arch","Circle","Oval","Diamond","Hexagon","Shield","Heart","Star","Scalloped","Ticket","Capsule","Octagon","Leaf","Notched","Cross","Pentagon","Heptagon","Decagon","Parallelogram","Trapezoid","Cloud","Starburst","Quatrefoil","Tombstone","Wave","Bookmark","Kite","Shield Crest","Round Arch","Soft Rectangle","Rounded Scallop","Cathedral Arch","Double Arch","Pointed Arch","Pointed Shield","Bracket","Concave","Wave Top","Wave Bottom","Ribbon","Crest","Rounded Hexagon","Tall Leaf","Cut Diamond","Notched Arch","Crown","Scalloped Oval","Ticket Corner","Cross Medallion","Teardrop"];
+renderTemplateChoices();
 function photoFrameName(t){const i=Math.max(0,templates.findIndex(item=>item.id===t.id));return PHOTO_FRAME_NAMES[i]||'Portrait';}
 function photoSpec(t){
  const index=Math.max(0,templates.findIndex(item=>item.id===t.id));
