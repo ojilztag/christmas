@@ -114,8 +114,8 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
    <p class="help">Add a clear portrait, then drag to position and use zoom controls to fit it beautifully inside your selected frame.<span class="ml" lang="ml">വ്യക്തമായ ഫോട്ടോ ചേർത്ത് ഫ്രെയിമിനുള്ളിൽ സ്ഥാനം ക്രമീകരിക്കാനും സൂം ചെയ്യാനും കഴിയും.</span></p>
    <div class="status" id="photoStatus">No photo selected yet.</div>
   </div>
-  <div class="field"><label for="senderName">Your Name · Signature ·  </label><input class="input" id="senderName" type="text" maxlength="36" placeholder="Enter your name">
-  </div>
+  <div class="field"><label for="recipientName">Greeting Recipient · Dear Name (Optional)</label><input class="input" id="recipientName" type="text" maxlength="36" autocomplete="name" placeholder="Enter recipient name (optional)"><p class="help">If you add a name, “Dear [Name],” appears inside the greeting message box. Leave it blank for a clean greeting.</p></div>
+  <div class="field"><label for="senderName">Your Name · Signature (Optional)</label><input class="input" id="senderName" type="text" maxlength="36" autocomplete="name" placeholder="Enter your name"></div>
   <div class="field"><label for="occasion">Greeting Occasion ·  </label><div class="occasion-fixed">Merry Christmas &amp; Happy New Year</div><input type="hidden" id="occasion" value="both">
   </div>
   <div class="field"><label for="messageChoice">Choose Your Message ·  </label>
@@ -377,7 +377,7 @@ const FRAME_SYSTEM=Object.freeze({
  width:1200,height:1600,ratio:3/4,
  photo:{width:450,height:600,top:410},
  poster:{outer:{x:27,y:27,w:1146,h:1546},inner:{x:45,y:45,w:1110,h:1510},safe:{left:72,right:1128,top:72,bottom:1528}},
- message:{x:105,y:1060,w:990,h:260}
+ message:{x:105,y:1025,w:990,h:285}
 });
 const PHOTO_FRAME_SHAPES=["arch","circle","oval","diamond","hex","shield","heart","star","scallop","ticket","capsule","octagon","leaf","notched","cross","pentagon","heptagon","decagon","parallelogram","trapezoid","cloud","burst","quatrefoil","tombstone","wave","bookmark","kite","shield2","round-arch","rounded","rounded-scallop","arch-window","double-arch","pointed-arch","shield-pointed","bracket","concave","wave-top","wave-bottom","ribbon","crest","hex-rounded","leaf-tall","diamond-cut","notched-arch","crown","scallop-oval","ticket-corner","cross-medallion","teardrop"];
 const PHOTO_FRAME_NAMES=["Arch","Circle","Oval","Diamond","Hexagon","Shield","Heart","Star","Scalloped","Ticket","Capsule","Octagon","Leaf","Notched","Cross","Pentagon","Heptagon","Decagon","Parallelogram","Trapezoid","Cloud","Starburst","Quatrefoil","Tombstone","Wave","Bookmark","Kite","Shield Crest","Round Arch","Soft Rectangle","Rounded Scallop","Cathedral Arch","Double Arch","Pointed Arch","Pointed Shield","Bracket","Concave","Wave Top","Wave Bottom","Ribbon","Crest","Rounded Hexagon","Tall Leaf","Cut Diamond","Notched Arch","Crown","Scalloped Oval","Ticket Corner","Cross Medallion","Teardrop"];
@@ -385,8 +385,12 @@ renderTemplateChoices();
 function photoFrameName(t){const i=Math.max(0,templates.findIndex(item=>item.id===t.id));return PHOTO_FRAME_NAMES[i]||'Portrait';}
 function photoSpec(t){
  const index=Math.max(0,templates.findIndex(item=>item.id===t.id));
- const {width:w,height:h,top:y}=FRAME_SYSTEM.photo;
- return {shape:PHOTO_FRAME_SHAPES[index]||'rounded',r:30,x:Math.round((FRAME_SYSTEM.width-w)/2),y,w,h};
+ const layouts=[
+  {x:375,y:410,w:450,h:600},{x:405,y:430,w:390,h:540},{x:245,y:430,w:390,h:540},{x:565,y:430,w:390,h:540},{x:350,y:455,w:500,h:500},
+  {x:275,y:485,w:650,h:420},{x:225,y:420,w:350,h:560},{x:625,y:420,w:350,h:560},{x:360,y:420,w:480,h:560},{x:320,y:450,w:560,h:480}
+ ];
+ const layout=layouts[index%layouts.length];
+ return {shape:PHOTO_FRAME_SHAPES[index]||'rounded',r:30,...layout};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
@@ -462,12 +466,14 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
  for(size=minSize-1;size>=14;size--){c.font=weight+' '+size+'px "'+fontFamily+'",sans-serif';const result=build();if(result.length<=maxLines)return {lines:result,size}}
  c.font=weight+' 14px "'+fontFamily+'",sans-serif';return {lines:build(),size:14};
 }
-function drawMessageBlock(c,t,message){
- // Use the same message-grid coordinates for every card template.
+function drawMessageBlock(c,t,message,recipient=''){
  const {x,y,w,h}=FRAME_SYSTEM.message;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,28);c.fill();
  c.strokeStyle=t.accent2;c.globalAlpha=.95;c.lineWidth=3;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,22);c.stroke();c.globalAlpha=1;
- const messageFont='DM Sans';const result=wrapTextToFit(c,message,w-92,10,messageFont,34,17,'700');c.font='700 '+result.size+'px "'+messageFont+'","DM Sans",sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
- const lh=Math.max(18,result.size*1.18),maxTextHeight=h-48,fitScale=Math.min(1,maxTextHeight/(result.lines.length*lh)),finalLineHeight=lh*fitScale,total=result.lines.length*finalLineHeight,start=y+h/2-total/2+finalLineHeight/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*finalLineHeight,w-112));c.restore();
+ c.textAlign='center';c.textBaseline='middle';const innerW=w-112;
+ let messageTop=y+34,messageHeight=h-68;
+ if(recipient){const salutation='Dear '+recipient.trim()+',';const size=fitCanvasText(c,salutation,innerW,34,20,'DM Sans','700');c.font='700 '+size+'px "DM Sans",sans-serif';c.fillStyle=t.accent;c.fillText(salutation,600,y+48,innerW);messageTop=y+82;messageHeight=h-112;}
+ const result=wrapTextToFit(c,message,innerW,recipient?8:10,'DM Sans',recipient?31:34,16,'700');c.font='700 '+result.size+'px "DM Sans",sans-serif';c.fillStyle=t.ink;
+ const lh=Math.max(18,result.size*1.18),fitScale=Math.min(1,(messageHeight-12)/(result.lines.length*lh)),finalLineHeight=lh*fitScale,total=result.lines.length*finalLineHeight,start=messageTop+messageHeight/2-total/2+finalLineHeight/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*finalLineHeight,innerW));c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
  c.save();c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.moveTo(x,y-r-42);c.lineTo(x,y-r);c.stroke();c.fillStyle=color;c.fillRect(x-r*.22,y-r-8,r*.44,12);const g=c.createRadialGradient(x-r*.3,y-r*.3,2,x,y,r);g.addColorStop(0,shine||'#fff2c9');g.addColorStop(.3,color);g.addColorStop(1,'#171018');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.strokeStyle=color;c.lineWidth=2;c.stroke();c.restore();
@@ -554,6 +560,12 @@ function drawPremiumPosterFrame(c,t){
  }
  c.restore();
 }
+function drawFestiveBridge(c,t,index){
+ // Christmas ornaments and New Year fireworks are paired on every design.
+ const centres=[[145,390],[1055,390]],r=28+(index%3)*4;c.save();c.globalAlpha=.82;
+ centres.forEach(([x,y],side)=>{c.strokeStyle=side?t.accent2:t.accent;c.lineWidth=3;c.lineCap='round';for(let i=0;i<10;i++){const a=i*Math.PI/5,inner=r*.42,outer=r;c.beginPath();c.moveTo(x+Math.cos(a)*inner,y+Math.sin(a)*inner);c.lineTo(x+Math.cos(a)*outer,y+Math.sin(a)*outer);c.stroke()}star(c,x,y,8,t.accent,4)});
+ const motifs=['✦','❄','🎄','✧','🔔','✶','✺','❋','✧','✦'];c.fillStyle=t.accent;c.font='700 24px "DM Sans",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(motifs[index%motifs.length],145,450);c.fillText(index%2?'✦':'✧',1055,450);c.restore();
+}
 function drawCard(){
  const c=ctx,w=FRAME_SYSTEM.width,h=FRAME_SYSTEM.height,t=activeTemplate;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
  const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,t.bg);bg.addColorStop(.48,t.bg2);bg.addColorStop(1,t.bg);c.fillStyle=bg;c.fillRect(0,0,w,h);drawPremiumPosterFrame(c,t);
@@ -571,16 +583,18 @@ function drawCard(){
  const subtitle=occasion==='newyear'?'A FRESH YEAR · A WORLD OF POSSIBILITIES':occasion==='both'?'CELEBRATING LOVE · JOY · NEW BEGINNINGS':'A SEASON OF LOVE · JOY · TOGETHERNESS';
  const subtitleY=titleLines.length===2?340:310;c.fillText(subtitle,600,subtitleY);star(c,600,subtitleY+25,8,t.accent,8);
  const sender=$('senderName')?.value.trim()||'';
+ const recipient=$('recipientName')?.value.trim()||'';
+ const templateIndex=Math.max(0,templates.findIndex(item=>item.id===t.id));
 
- drawTemplateArt(c,t);drawPhotoFrame(t);
+ drawTemplateArt(c,t);drawFestiveBridge(c,t,templateIndex);drawPhotoFrame(t);
 
  const message=$('message').value.trim()||(occasion==='newyear'?'May the New Year bring fresh hope, good health and happiness.':'May love, peace and happiness fill your home this Christmas.');
 
- drawMessageBlock(c,t,message);
+ drawMessageBlock(c,t,message,recipient);
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 24px "DM Sans",Arial';
- c.fillText('WARM WISHES FOR CHRISTMAS & NEW YEAR',600,1360);
- const closing='WISHING YOU A MERRY CHRISTMAS & A JOYFUL NEW YEAR';
- const closingSize=fitCanvasText(c,closing,1080,43,31,'DM Sans','700');c.fillStyle=t.ink;c.font='700 '+closingSize+'px "DM Sans",Arial';c.fillText(closing,600,1415);
+ c.fillText('CHRISTMAS JOY · NEW YEAR HOPE',600,1360);
+ const closing='MAY LOVE, PEACE & HAPPINESS BE WITH YOU ALWAYS';
+ const closingSize=fitCanvasText(c,closing,1080,42,29,'DM Sans','700');c.fillStyle=t.ink;c.font='700 '+closingSize+'px "DM Sans",Arial';c.fillText(closing,600,1415);
  const signOff=sender?'WITH LOVE · '+sender.toUpperCase():'WITH LOVE';const signSize=fitCanvasText(c,signOff,1050,40,30,'DM Sans','700');c.fillStyle=t.accent;c.font='700 '+signSize+'px "DM Sans",Arial';c.fillText(signOff,600,1470);
  c.fillStyle=t.ink;c.globalAlpha=.9;c.font='700 21px "DM Sans",Arial';c.fillText('OJILZTAG.COM  ·  DIGITAL.OJILZTAG.COM',600,1525);c.globalAlpha=1;
 }
@@ -593,11 +607,12 @@ function enforceMessageLimit(){const el=$('message'),parts=messageGraphemes(el.v
 enforceMessageLimit();
 $('messageChoice').addEventListener('change',()=>{if($('messageChoice').value)$('message').value=$('messageChoice').value;enforceMessageLimit();drawCard()});
 $('message').addEventListener('input',()=>{enforceMessageLimit();drawCard()});
+$('recipientName').addEventListener('input',drawCard);
 $('senderName').addEventListener('input',drawCard);
 function normalisePhone(v){let n=String(v||'').replace(/[^0-9]/g,'');if(n.length===10)n='91'+n;if(n.length<10||n.length>15)return '';return n}
 async function downloadCard(){drawCard();const blob=await blobOf(canvas);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=currentId+'_CHRISTMAS_GREETING.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return blob}
 $('download').onclick=async()=>{try{await downloadCard();trackEvent('download');setStatus('mainStatus','✓ Your Christmas greeting card has been downloaded.')}catch(e){setStatus('mainStatus','Download failed: '+e.message)}};
-$('share').onclick=async()=>{try{drawCard();const blob=await blobOf(canvas);const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});const text='Wishing you and your loved ones a beautiful Christmas filled with love, peace and happiness. 🎄✨\\n\\nCreate your own greeting card here: '+location.href;const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your greeting…');await navigator.share({files:[file],title:'Merry Christmas 2026',text});setStatus('mainStatus','✓ Share action completed.')}else{await downloadCard();setStatus('mainStatus','The image is downloaded. Attach it in WhatsApp or your preferred app.')}}catch(e){if(e.name!=='AbortError')setStatus('mainStatus','Share failed: '+e.message)}};
+$('share').onclick=async()=>{try{drawCard();const blob=await blobOf(canvas);const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});const recipient=$('recipientName').value.trim(),sender=$('senderName').value.trim(),greeting=$('message').value.trim();const text=(recipient?'Dear '+recipient+',\\n\\n':'')+greeting+(sender?'\\n\\nWith love, '+sender:'')+'\\n\\nMerry Christmas & Happy New Year! 🎄✨\\nCreate your own greeting card here: '+location.href;const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your greeting…');await navigator.share({files:[file],title:'Merry Christmas 2026',text});setStatus('mainStatus','✓ Share action completed.')}else{await downloadCard();setStatus('mainStatus','The image is downloaded. Attach it in WhatsApp or your preferred app.')}}catch(e){if(e.name!=='AbortError')setStatus('mainStatus','Share failed: '+e.message)}};
 $('closePreview').onclick=()=>$('previewModal').classList.remove('open');
 function stopBells(){if(window.__bells){window.__bells.stop();window.__bells=null}$('musicLabel').textContent='Play Christmas Bells'}
 function startBells(){if(window.__bells)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC){setStatus('mainStatus','Audio is not supported in this browser.');return}const ac=new AC(),master=ac.createGain();master.gain.value=.1;master.connect(ac.destination);const notes=[659.25,783.99,987.77,783.99,698.46,880,1046.5,880,659.25,783.99,987.77,1174.66];let index=0,stopped=false;function chime(){if(stopped||document.hidden)return;const now=ac.currentTime,f=notes[index++%notes.length];[1,2.01,3.9].forEach((ratio,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*ratio;g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.13/(i+1),now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+1.8);o.connect(g);g.connect(master);o.start(now);o.stop(now+1.85)});window.__bells.timer=setTimeout(chime,850)}window.__bells={stop:()=>{stopped=true;clearTimeout(window.__bells.timer);try{master.gain.setTargetAtTime(.0001,ac.currentTime,.08)}catch(e){}setTimeout(()=>ac.close().catch(()=>{}),400)}};ac.resume().then(chime).catch(()=>{});$('musicLabel').textContent='Pause Christmas Bells'}
