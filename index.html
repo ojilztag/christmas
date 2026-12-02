@@ -4,9 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071d16">
 <meta name="description" content="Create a personalised Christmas and New Year greeting card with your photo. നിങ്ങളുടെ ഫോട്ടോ ചേർത്ത് മനോഹരമായ ക്രിസ്മസ്, പുതുവത്സര ആശംസാകാർഡ് തയ്യാറാക്കൂ.">
-<meta property="og:title" content="Christmas Greetings 2026 | OJILZTAG.COM">
-<meta property="og:description" content="Create a personalised Christmas and New Year greeting card. നിങ്ങളുടെ സ്വന്തം ആശംസാകാർഡ് ഡിസൈൻ ചെയ്ത് പങ്കിടൂ.">
-<title>Christmas Greetings 2026 | OJILZTAG.COM</title>
+<meta property="og:title" content="Christmas &amp; New Year Greetings 2026 | OJILZTAG.COM">
+<meta property="og:description" content="Create a personalised Christmas and New Year greeting card with 50 unique designs. 50 വ്യത്യസ്ത ഡിസൈനുകളോടെ നിങ്ങളുടെ സ്വന്തം ആശംസാകാർഡ് തയ്യാറാക്കൂ.">
+<title>Christmas &amp; New Year Greetings 2026 | OJILZTAG.COM</title>
+<link rel="canonical" href="https://greetings.ojilztag.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Noto+Serif+Malayalam:wght@400;500;600;700&family=Manjari:wght@400;700&family=Gayathri:wght@400;700&family=Anek+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -497,7 +498,7 @@ function drawMessageBlock(c,t,message){
  // Use the same message-grid coordinates for every card template.
  const {x,y,w,h}=FRAME_SYSTEM.message;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,28);c.fill();
  c.strokeStyle=t.accent2;c.globalAlpha=.95;c.lineWidth=3;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,22);c.stroke();c.globalAlpha=1;
- const result=wrapTextToFit(c,message,w-92,10,'Noto Sans Malayalam',34,17,'700');c.font='700 '+result.size+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
+ const messageFont='Noto Sans Malayalam';const result=wrapTextToFit(c,message,w-92,10,messageFont,34,17,'700');c.font='700 '+result.size+'px "'+messageFont+'","DM Sans",sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
  const lh=Math.max(18,result.size*1.18),maxTextHeight=h-48,fitScale=Math.min(1,maxTextHeight/(result.lines.length*lh)),finalLineHeight=lh*fitScale,total=result.lines.length*finalLineHeight,start=y+h/2-total/2+finalLineHeight/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*finalLineHeight,w-112));c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
@@ -593,8 +594,8 @@ function drawCard(){
  const occasion='both';
  const titleLines=occasion==='both'?['Merry Christmas &','Happy New Year']:[occasion==='newyear'?'Happy New Year':'Merry Christmas'];
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';c.fillText('LOVE · PEACE · HOPE',600,88);
- const titleSize=fitCanvasText(c,titleLines[0],1080,titleLines.length===2?88:100,64,'Playfair Display');
- c.font='700 '+titleSize+'px "Playfair Display",Georgia,serif';
+ const titleFont=t.font||'Playfair Display';const titleSize=fitCanvasText(c,titleLines[0],1080,titleLines.length===2?88:100,64,titleFont);
+ c.font='700 '+titleSize+'px "'+titleFont+'",Georgia,serif';
  const titleGradient=c.createLinearGradient(180,0,1020,0);titleGradient.addColorStop(0,'#fff8e3');titleGradient.addColorStop(.48,t.accent);titleGradient.addColorStop(1,'#fff4d6');c.fillStyle=titleGradient;
  if(titleLines.length===2){c.fillText(titleLines[0],600,180);c.fillText(titleLines[1],600,274)}
  else c.fillText(titleLines[0],600,220);
@@ -635,7 +636,8 @@ function startBells(){if(window.__bells)return;const AC=window.AudioContext||win
 $('musicBtn').onclick=()=>window.__bells?stopBells():startBells();
 // Sound starts only when the visitor explicitly presses the music button.
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBells()});window.addEventListener('pagehide',stopBells);
-for(let i=0;i<36;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%5?'❄':'✦';f.style.left=Math.random()*100+'%';f.style.animationDuration=(11+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.fontSize=(8+Math.random()*12)+'px';$('snow').append(f)}
+const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduceMotion){for(let i=0;i<18;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%5?'❄':'✦';f.style.left=Math.random()*100+'%';f.style.animationDuration=(14+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.fontSize=(8+Math.random()*12)+'px';$('snow').append(f)}}
 trackEvent('page_view');
 const readyFonts=document.fonts?Promise.all([document.fonts.ready,document.fonts.load('700 60px "Playfair Display"'),document.fonts.load('700 34px "Noto Sans Malayalam"')]).catch(()=>[]):Promise.resolve();
 drawCard();
