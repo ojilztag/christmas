@@ -20,7 +20,7 @@ body:before{content:"";position:fixed;inset:-35%;z-index:0;pointer-events:none;b
 @media(prefers-reduced-motion:reduce){body:before{animation:none;background-position:50% 50%}.site{transition:none}}
 button,input,select,textarea{font:inherit}button{touch-action:manipulation}
 .snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}.flake{position:absolute;top:-25px;color:#fff9;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}@keyframes shine{to{background-position:220% center}}@keyframes rise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
-.site{position:relative;z-index:2;transition:opacity .35s ease}.template-concept{display:block;margin-top:4px;color:#f0d9a0;font-family:"Noto Sans Malayalam",sans-serif;font-size:10px;line-height:1.65;overflow-wrap:anywhere}.template-choice>*{min-width:0}.template-choice .template-copy{flex:1;min-width:0;overflow-wrap:anywhere}.preview-concept{margin:7px auto 0!important;max-width:460px;color:#f0d9a0!important;font-family:"Noto Sans Malayalam",sans-serif!important;font-size:11px!important;line-height:1.55!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.top{padding:20px 18px 16px;text-align:center}.brand-logo{display:none}.brand-logo-image{display:none}.site-logo{display:block;width:min(260px,66vw);max-height:124px;object-fit:contain;margin:0 auto 12px;filter:drop-shadow(0 5px 12px #0003)}
+.site{position:relative;z-index:2;transition:opacity .35s ease}.template-concept{display:block;margin-top:4px;color:#f0d9a0;font-family:"Noto Sans Malayalam",sans-serif;font-size:10px;line-height:1.65;overflow-wrap:anywhere}.template-choice>*{min-width:0}.template-choice .template-copy{flex:1;min-width:0;overflow-wrap:anywhere}.preview-concept{margin:7px auto 0!important;max-width:460px;color:#f0d9a0!important;font-family:"DM Sans",Arial,sans-serif!important;font-size:14px!important;font-weight:500!important;line-height:1.55!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.top{padding:20px 18px 16px;text-align:center}.brand-logo{display:none}.brand-logo-image{display:none}.site-logo{display:block;width:min(260px,66vw);max-height:124px;object-fit:contain;margin:0 auto 12px;filter:drop-shadow(0 5px 12px #0003)}
 .eyebrow{font-size:10px;letter-spacing:3.5px;font-weight:800;color:var(--gold)}.hero{font:700 clamp(42px,8vw,72px)/1.04 "Playfair Display",Georgia,serif;margin:13px 0 10px;color:var(--gold2);background:linear-gradient(90deg,#fff7dc,#e9c879,#fff,#dcb35c);background-size:220%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 12s linear infinite}
 .intro{max-width:680px;margin:auto;color:#e0e9e1;font-size:14px;line-height:1.9}.intro .ml{display:block;margin-top:5px;color:#f1dca6;font-family:"DM Sans",sans-serif}
 .music{margin-top:17px;border:1px solid #d8bd7a99;border-radius:30px;padding:10px 17px;background:#ffffff0a;color:var(--gold2);font-weight:700;font-size:12px;cursor:pointer}
@@ -311,7 +311,7 @@ function renderTemplateChoices(){
   grid.querySelectorAll('[data-template-index]').forEach((item,i)=>item.setAttribute('aria-pressed',i===index?'true':'false'));
   setStatus('templateStatus',`Template ${String(index+1).padStart(2,'0')} · ${activeTemplate.name} selected`);
   $('previewTemplateName').textContent=String(index+1).padStart(2,'0')+' · '+activeTemplate.name;
-  $('previewConcept').innerHTML='<span class="en"></span><span class="ml" lang="ml"></span>';$('previewConcept').querySelector('.en').textContent=activeTemplate.conceptEn;$('previewConcept').querySelector('.ml').textContent=activeTemplate.conceptMl;
+  $('previewConcept').textContent=activeTemplate.conceptEn;
   drawCard();
   // Move smoothly to the generated greeting so the selected frame is immediately visible.
   requestAnimationFrame(()=>document.querySelector('.preview-section')?.scrollIntoView({behavior:'smooth',block:'start'}));
@@ -320,7 +320,7 @@ function renderTemplateChoices(){
 }
 
 $('previewTemplateName').textContent='01 · '+templates[0].name;
-$('previewConcept').innerHTML='<span class="en"></span><span class="ml" lang="ml"></span>';$('previewConcept').querySelector('.en').textContent=templates[0].conceptEn;$('previewConcept').querySelector('.ml').textContent=templates[0].conceptMl;
+$('previewConcept').textContent=templates[0].conceptEn;
 // The greeting artwork is intentionally logo-free; OJILZTAG.COM appears only in the digital-support footer.
 function setStatus(id,msg){$(id).textContent=msg}
 function trackEvent(eventType,extra={}){try{const body={action:'track',eventType,sessionId:sessionTrackId,cardId:currentId,design:design.name,channel:extra.channel||'',pageUrl:location.pathname,userAgent:navigator.userAgent};fetch(DRIVE_WEB_APP_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).catch(()=>{})}catch(e){}}
@@ -375,7 +375,7 @@ function drawOrnateBorder(c,t){
 // Canonical frame geometry shared by all 50 card templates.
 const FRAME_SYSTEM=Object.freeze({
  width:1200,height:1600,ratio:3/4,
- photo:{width:450,height:560,top:395},
+ photo:{width:450,height:520,top:360},
  poster:{outer:{x:27,y:27,w:1146,h:1546},inner:{x:45,y:45,w:1110,h:1510},safe:{left:72,right:1128,top:72,bottom:1528}},
  message:{x:105,y:985,w:990,h:320}
 });
@@ -385,12 +385,9 @@ renderTemplateChoices();
 function photoFrameName(t){const i=Math.max(0,templates.findIndex(item=>item.id===t.id));return PHOTO_FRAME_NAMES[i]||'Portrait';}
 function photoSpec(t){
  const index=Math.max(0,templates.findIndex(item=>item.id===t.id));
- // Shared safe zone, individual named photo silhouettes and five balanced proportions.
- const layouts=[
-  {x:380,y:400,w:440,h:520},{x:340,y:435,w:520,h:430},{x:385,y:410,w:430,h:500},{x:405,y:415,w:390,h:480},{x:385,y:395,w:430,h:530}
- ];
- const p=layouts[index%layouts.length];
- return {shape:PHOTO_FRAME_SHAPES[index%PHOTO_FRAME_SHAPES.length]||'rounded',r:30,...p};
+ // Restore the historical design rule: 50 distinct silhouettes on one measured photo bounding box.
+ const {width:w,height:h,top:y}=FRAME_SYSTEM.photo;
+ return {shape:PHOTO_FRAME_SHAPES[index]||'rounded',r:30,x:Math.round((FRAME_SYSTEM.width-w)/2),y,w,h};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
@@ -467,13 +464,20 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
  c.font=weight+' 14px "'+fontFamily+'",sans-serif';return {lines:build(),size:14};
 }
 function drawMessageBlock(c,t,message,recipient=''){
- const {x,y,w,h}=FRAME_SYSTEM.message;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,28);c.fill();
+ const {x,y,w,h}=FRAME_SYSTEM.message;c.save();
+ // Clean message panel: no photo overlap, generous inset and one consistent text grid.
+ c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,28);c.fill();
  c.strokeStyle=t.accent2;c.globalAlpha=.95;c.lineWidth=3;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,22);c.stroke();c.globalAlpha=1;
- c.textAlign='center';c.textBaseline='middle';const innerW=w-96;
- let messageTop=y+32,messageHeight=h-64;
- if(recipient){const salutation='Dear '+recipient.trim()+',';const size=fitCanvasText(c,salutation,innerW,34,24,'DM Sans','700');c.font='700 '+size+'px "DM Sans",sans-serif';c.fillStyle=t.accent;c.fillText(salutation,600,y+45,innerW);messageTop=y+82;messageHeight=h-112;}
- const result=wrapTextToFit(c,message,innerW,recipient?8:9,'DM Sans',recipient?34:36,25,'700');c.font='700 '+result.size+'px "DM Sans",sans-serif';c.fillStyle=t.ink;
- const lh=Math.max(28,result.size*1.15),fitScale=Math.min(1,(messageHeight-8)/(result.lines.length*lh)),finalLineHeight=lh*fitScale,total=result.lines.length*finalLineHeight,start=messageTop+messageHeight/2-total/2+finalLineHeight/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*finalLineHeight,innerW));c.restore();
+ if(recipient){
+  const label='Dear '+recipient.trim()+',',badgeW=Math.min(650,Math.max(420,w-180)),badgeH=50,badgeX=600-badgeW/2,badgeY=y-67;
+  c.save();c.shadowColor='#00000055';c.shadowBlur=10;c.shadowOffsetY=3;c.fillStyle=t.panel;c.beginPath();c.roundRect(badgeX,badgeY,badgeW,badgeH,24);c.fill();c.restore();
+  c.strokeStyle=t.accent;c.lineWidth=3;c.beginPath();c.roundRect(badgeX,badgeY,badgeW,badgeH,24);c.stroke();
+  const nameSize=fitCanvasText(c,label,badgeW-44,38,30,'DM Sans','700');c.font='700 '+nameSize+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.accent;c.textAlign='center';c.textBaseline='middle';c.fillText(label,600,badgeY+badgeH/2,badgeW-44);
+ }
+ const innerW=w-104,messageTop=y+30,messageHeight=h-60;
+ const result=wrapTextToFit(c,message,innerW,6,'DM Sans',40,30,'600');c.font='600 '+result.size+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
+ const lineHeight=Math.max(34,result.size*1.16),fitScale=Math.min(1,messageHeight/(result.lines.length*lineHeight)),finalLineHeight=lineHeight*fitScale,total=result.lines.length*finalLineHeight,start=messageTop+messageHeight/2-total/2+finalLineHeight/2;
+ result.lines.forEach((line,i)=>c.fillText(line,600,start+i*finalLineHeight,innerW));c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
  c.save();c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.moveTo(x,y-r-42);c.lineTo(x,y-r);c.stroke();c.fillStyle=color;c.fillRect(x-r*.22,y-r-8,r*.44,12);const g=c.createRadialGradient(x-r*.3,y-r*.3,2,x,y,r);g.addColorStop(0,shine||'#fff2c9');g.addColorStop(.3,color);g.addColorStop(1,'#171018');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.strokeStyle=color;c.lineWidth=2;c.stroke();c.restore();
@@ -598,8 +602,8 @@ function drawCard(){
  drawMessageBlock(c,t,message,recipient);
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 24px "DM Sans",Arial';
  c.fillText('CHRISTMAS JOY · NEW YEAR HOPE',600,1360);
- const closing='MAY LOVE, PEACE & HAPPINESS BE WITH YOU ALWAYS';
- const closingSize=fitCanvasText(c,closing,1080,40,27,'DM Sans','700');c.fillStyle=t.ink;c.font='700 '+closingSize+'px "DM Sans",Arial';c.fillText(closing,600,1415);
+ const closing='WARM WISHES · BRIGHT BEGINNINGS';
+ const closingSize=fitCanvasText(c,closing,1080,36,30,'DM Sans','700');c.fillStyle=t.ink;c.font='700 '+closingSize+'px "DM Sans",Arial';c.fillText(closing,600,1415);
  const signOff=sender?'WITH LOVE · '+sender.toUpperCase():'WITH LOVE';const signSize=fitCanvasText(c,signOff,1050,40,30,'DM Sans','700');c.fillStyle=t.accent;c.font='700 '+signSize+'px "DM Sans",Arial';c.fillText(signOff,600,1470);
  c.fillStyle=t.ink;c.globalAlpha=.9;c.font='700 21px "DM Sans",Arial';c.fillText('OJILZTAG.COM  ·  DIGITAL.OJILZTAG.COM',600,1525);c.globalAlpha=1;
 }
