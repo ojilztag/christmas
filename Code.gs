@@ -14,7 +14,7 @@ const CFG = {
 };
 const SHEETS = {
   Events: ['Timestamp','Event ID','Event Type','Session ID','Card ID','Referral ID','Design','Channel','Page URL','User Agent'],
-  Cards: ['Created At','Card ID','Design','Recipient Name','Sender Name','Referral ID','Drive Folder ID','Original File ID','Square File ID','Greeting File ID','Save Status','WhatsApp Number','Original Filename','Crop Scale','Crop Offset X','Crop Offset Y'],
+  Cards: ['Created Date','Card ID','Template ID','Template Name','Recipient Name','Sender Name','Original Photo Drive Link','Cropped Photo Drive Link','Card Image Drive Link','Save Status','Referral ID','Drive Folder ID','Original File ID','Square File ID','Greeting File ID','WhatsApp Number','Original Filename','Crop Scale','Crop Offset X','Crop Offset Y'],
   Shares: ['Timestamp','Event ID','Card ID','Referral ID','Design','Channel','Status'],
   Referrals: ['Timestamp','Event ID','Referral ID','Session ID','Landing URL'],
   DesignStats: ['Design','Selection Count','Last Selected At'],
@@ -42,6 +42,7 @@ function doPost(e) {
     if (data.action === 'upload_original') return uploadOriginal_(data);
     if (data.action === 'upload_crop') return uploadCrop_(data);
     if (data.action === 'save_metadata') return saveMetadata_(data);
+    if (data.action === 'save_card_image') return saveCardImage_(data);
     if (data.action === 'submit_review') return submitReview_(data);
     throw new Error('Unsupported action');
   } catch(err) {
@@ -80,18 +81,30 @@ function uploadCrop_(d){
 
 function saveMetadata_(d){
  if(!d.creationId) throw new Error('Missing card ID');
- const cardId=cleanName_(d.creationId),root=getRootFolder_(),folder=getCardFolder_(cardId);
- upsertCardRow_({cardId:cardId,design:d.design||'',recipientName:d.to||'',senderName:d.from||'',whatsAppNumber:d.recipientPhone||'',referralId:d.ref||'',folderId:folder.getId(),originalFileId:findFileId_(folder,cardId+'_ORIGINAL'),croppedFileId:findFileId_(folder,cardId+'_CROPPED.jpg'),originalFilename:d.originalName||'',cropScale:Number(d.cropScale||1),cropOffsetX:Number(d.cropOffsetX||0),cropOffsetY:Number(d.cropOffsetY||0)});
- return json_({ok:true,cardId:cardId});
+ const cardId=cleanName_(d.creationId),folder=getCardFolder_(cardId);
+ const original=findOriginalFileId_(folder,cardId),cropped=findFileId_(folder,cardId+'_CROPPED.jpg'),card=findFileId_(folder,cardId+'_CARD.png');
+ const originalFile=original?DriveApp.getFileById(original):null,croppedFile=cropped?DriveApp.getFileById(cropped):null,cardFile=card?DriveApp.getFileById(card):null;
+ upsertCardRow_({cardId:cardId,templateId:d.templateId||'',design:d.design||'',recipientName:d.to||'',senderName:d.from||'',referralId:d.ref||'',folderId:folder.getId(),originalFileId:original,croppedFileId:cropped,cardFileId:card,originalUrl:originalFile?originalFile.getUrl():'',croppedUrl:croppedFile?croppedFile.getUrl():'',cardUrl:cardFile?cardFile.getUrl():'',originalFilename:d.originalName||'',saveStatus:cardFile?'CARD CREATED':'PHOTO SAVED'});
+ return json_({ok:true,cardId:cardId,cardUrl:cardFile?cardFile.getUrl():''});
+}
+function saveCardImage_(d){
+ if(!d.creationId||!d.cardBase64)throw new Error('Missing card image data');
+ checkBase64Size_(d.cardBase64,CFG.MAX_GREETING_BYTES,'Greeting card');
+ const cardId=cleanName_(d.creationId),folder=getCardFolder_(cardId),name=cardId+'_CARD.png';
+ const it=folder.getFilesByName(name);const file=it.hasNext()?it.next():saveBase64_(folder,d.cardBase64,'image/png',name);
+ upsertCardRow_({cardId:cardId,templateId:d.templateId||'',design:d.design||'',recipientName:d.to||'',senderName:d.from||'',folderId:folder.getId(),cardFileId:file.getId(),cardUrl:file.getUrl(),saveStatus:'CARD CREATED'});
+ recordEvent_({eventType:'card_created',sessionId:d.sessionId||cardId,cardId:cardId,design:d.design||'',channel:'drive_card_saved'});
+ return json_({ok:true,cardId:cardId,cardFileId:file.getId(),cardUrl:file.getUrl()});
 }
 function findFileId_(folder,name){const it=folder.getFilesByName(name);return it.hasNext()?it.next().getId():'';}
 function findOriginalFileId_(folder,cardId){const it=folder.getFiles();while(it.hasNext()){const f=it.next();if(f.getName().indexOf(cardId+'_ORIGINAL')===0)return f.getId();}return '';}
 function upsertCardRow_(d){
  const sh=getSheet_('Cards'),headers=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0],last=sh.getLastRow();
  let row=0;
- if(last>1){const ids=sh.getRange(2,2,last-1,1).getValues();for(let i=0;i<ids.length;i++)if(String(ids[i][0])===d.cardId){row=i+2;break;}}
- const now=new Date(),values={'Created At':now,'Card ID':d.cardId,'Design':d.design,'Recipient Name':d.recipientName,'Sender Name':d.senderName,'Referral ID':d.referralId,'Drive Folder ID':d.folderId,'Original File ID':d.originalFileId,'Square File ID':d.croppedFileId,'Greeting File ID':'','Save Status':'PHOTO SAVED','WhatsApp Number':d.whatsAppNumber,'Original Filename':d.originalFilename,'Crop Scale':d.cropScale,'Crop Offset X':d.cropOffsetX,'Crop Offset Y':d.cropOffsetY};
- const rowValues=headers.map(h=>values[h]!==undefined?values[h]:'');
+ if(last>1){const idCol=headers.indexOf('Card ID')+1;if(idCol>0){const ids=sh.getRange(2,idCol,last-1,1).getValues();for(let i=0;i<ids.length;i++)if(String(ids[i][0])===d.cardId){row=i+2;break;}}}
+ const existing=row?sh.getRange(row,1,1,headers.length).getValues()[0]:new Array(headers.length).fill('');
+ const values={'Created Date':existing[headers.indexOf('Created Date')]||new Date(),'Card ID':d.cardId,'Template ID':d.templateId||existing[headers.indexOf('Template ID')]||'','Template Name':d.design||existing[headers.indexOf('Template Name')]||'','Design':d.design||existing[headers.indexOf('Design')]||'','Recipient Name':d.recipientName||existing[headers.indexOf('Recipient Name')]||'','Sender Name':d.senderName||existing[headers.indexOf('Sender Name')]||'','Original Photo Drive Link':d.originalUrl||existing[headers.indexOf('Original Photo Drive Link')]||'','Cropped Photo Drive Link':d.croppedUrl||existing[headers.indexOf('Cropped Photo Drive Link')]||'','Card Image Drive Link':d.cardUrl||existing[headers.indexOf('Card Image Drive Link')]||'','Save Status':d.saveStatus||'PHOTO SAVED','Referral ID':d.referralId||existing[headers.indexOf('Referral ID')]||'','Drive Folder ID':d.folderId||existing[headers.indexOf('Drive Folder ID')]||'','Original File ID':d.originalFileId||existing[headers.indexOf('Original File ID')]||'','Square File ID':d.croppedFileId||existing[headers.indexOf('Square File ID')]||'','Greeting File ID':d.cardFileId||existing[headers.indexOf('Greeting File ID')]||'','WhatsApp Number':d.whatsAppNumber||existing[headers.indexOf('WhatsApp Number')]||'','Original Filename':d.originalFilename||existing[headers.indexOf('Original Filename')]||'','Crop Scale':d.cropScale||existing[headers.indexOf('Crop Scale')]||1,'Crop Offset X':d.cropOffsetX||existing[headers.indexOf('Crop Offset X')]||0,'Crop Offset Y':d.cropOffsetY||existing[headers.indexOf('Crop Offset Y')]||0};
+ const rowValues=headers.map((h,i)=>values[h]!==undefined?values[h]:existing[i]||'');
  if(row)sh.getRange(row,1,1,headers.length).setValues([rowValues]);else sh.appendRow(rowValues);
 }
 function setupChristmasAdmin() {
@@ -122,17 +135,18 @@ function adminGetDashboard(key) {
   rows.forEach(r=>{
     const type=String(r[2]||''),design=String(r[6]||''),date=r[0] instanceof Date?Utilities.formatDate(r[0],Session.getScriptTimeZone(),'yyyy-MM-dd'):String(r[0]).slice(0,10);
     if(type==='design_selected'&&design)designs[design]=(designs[design]||0)+1;
-    if(!daily[date])daily[date]={date:date,visits:0,downloads:0,shares:0,whatsapp:0,saves:0};
-    if(type==='page_view')daily[date].visits++;if(type==='download')daily[date].downloads++;if(type==='share_started')daily[date].shares++;if(type==='whatsapp_opened')daily[date].whatsapp++;if(type==='photo_saved')daily[date].saves++;
+    if(!daily[date])daily[date]={date:date,visits:0,templates:0,photos:0,created:0,downloads:0,shares:0,whatsapp:0,saves:0};
+    if(type==='page_view')daily[date].visits++;if(type==='download')daily[date].downloads++;if(type==='share_started')daily[date].shares++;if(type==='whatsapp_opened')daily[date].whatsapp++;if(type==='photo_selected')daily[date].photos++;if(type==='card_created')daily[date].created++;if(type==='photo_saved')daily[date].saves++;
   });
   const top=o=>Object.keys(o).map(k=>({name:k,count:o[k]})).sort((a,b)=>b.count-a.count).slice(0,10);
   const cardSh=getSheet_('Cards'),cardData=cardSh.getDataRange().getValues(),heads=cardData[0]||[];
-  const cards=cardData.slice(1).filter(r=>r[1]).slice(-100).reverse().map(r=>{const o={};heads.forEach((h,i)=>o[h]=r[i]);o.originalUrl=o['Original File ID']?'https://drive.google.com/file/d/'+o['Original File ID']+'/view':'';o.croppedUrl=o['Square File ID']?'https://drive.google.com/file/d/'+o['Square File ID']+'/view':'';return o;});
+  const cards=cardData.slice(1).filter(r=>r[1]).slice(-100).reverse().map(r=>{const o={};heads.forEach((h,i)=>o[h]=r[i]);o.originalUrl=o['Original Photo Drive Link']||'';o.croppedUrl=o['Cropped Photo Drive Link']||'';o.cardUrl=o['Card Image Drive Link']||'';return o;});
   const referralRows=getSheet_('Referrals').getDataRange().getValues().slice(1),refCounts={};
   referralRows.forEach(r=>{const c=String(r[2]||'');if(c)refCounts[c]=(refCounts[c]||0)+1;});
   const referralRewards=Object.keys(refCounts).map(code=>({code:code,visitors:refCounts[code],eligible:refCounts[code]>=10,status:getRewardStatus_(code)})).sort((a,b)=>b.visitors-a.visitors).slice(0,100);
   const reviews=getSheet_('Reviews').getDataRange().getValues().slice(1).filter(r=>r[0]).reverse().slice(0,100).map(r=>({id:r[0],time:r[1],name:r[2],rating:r[3],message:r[4],status:r[5]}));
-  return {ok:true,totals:{pageViews:count('page_view'),cardPreviews:count('card_preview'),downloads:count('download'),shareAttempts:count('share_started'),whatsappOpens:count('whatsapp_opened'),referralVisits:referralRows.length,photoSaves:count('photo_saved'),cardRecords:cards.length,pendingReviews:reviews.filter(x=>x.status==='PENDING').length},topDesigns:top(designs),topReferrals:top(refCounts),referralRewards:referralRewards,reviews:reviews,daily:Object.keys(daily).sort().reverse().slice(0,14).map(k=>daily[k]),cards:cards,recent:rows.slice(-30).reverse().map(r=>({time:r[0] instanceof Date?Utilities.formatDate(r[0],Session.getScriptTimeZone(),'yyyy-MM-dd HH:mm:ss'):r[0],type:r[2],design:r[6],ref:r[5],channel:r[7]}))};
+  const uniqueVisitors=new Set(rows.filter(r=>r[2]==='page_view').map(r=>String(r[3]||''))).size;
+  return {ok:true,totals:{pageViews:count('page_view'),uniqueVisitors:uniqueVisitors,templateSelections:count('design_selected'),photoSelections:count('photo_selected'),cardCreated:count('card_created'),cardPreviews:count('card_preview'),downloads:count('download'),shareAttempts:count('share_started'),whatsappOpens:count('whatsapp_opened'),referralVisits:referralRows.length,photoSaves:count('photo_saved'),cardRecords:cards.length,pendingReviews:reviews.filter(x=>x.status==='PENDING').length},funnel:{visitors:uniqueVisitors,templates:count('design_selected'),photos:count('photo_selected'),cards:count('card_created'),downloads:count('download'),shares:count('share_started')},topDesigns:top(designs),topReferrals:top(refCounts),referralRewards:referralRewards,reviews:reviews,daily:Object.keys(daily).sort().reverse().slice(0,14).map(k=>daily[k]),cards:cards,recent:rows.slice(-30).reverse().map(r=>({time:r[0] instanceof Date?Utilities.formatDate(r[0],Session.getScriptTimeZone(),'yyyy-MM-dd HH:mm:ss'):r[0],type:r[2],design:r[6],ref:r[5],channel:r[7]}))};
 }
 function getSheet_(name) {
   const id=PropertiesService.getScriptProperties().getProperty('CHRISTMAS_DB_ID');
@@ -144,7 +158,7 @@ function getSheet_(name) {
 }
 function recordEvent_(d) {
   const type=String(d.eventType||'').slice(0,50);
-  const allowed=['page_view','card_preview','download','share_started','whatsapp_opened','referral_visit','design_selected','photo_selected','crop_applied','crop_cancelled','crop_adjusted','crop_reset','photo_saved','crop_saved'];
+  const allowed=['page_view','card_preview','download','share_started','whatsapp_opened','referral_visit','design_selected','photo_selected','crop_applied','crop_cancelled','crop_adjusted','crop_reset','photo_saved','crop_saved','card_created'];
   if(allowed.indexOf(type)<0) throw new Error('Unsupported event type');
   const eventId=Utilities.getUuid();
   const session=cleanName_(d.sessionId||'anonymous'),card=cleanName_(d.cardId||''),ref=cleanName_(d.referralId||''),design=String(d.design||'').slice(0,80),channel=String(d.channel||'').slice(0,40);
