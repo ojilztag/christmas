@@ -375,9 +375,10 @@ function drawOrnateBorder(c,t){
 // Canonical frame geometry shared by all 50 card templates.
 const FRAME_SYSTEM=Object.freeze({
  width:1200,height:1600,ratio:3/4,
- photo:{width:450,height:520,top:360},
+ photo:{width:450,height:470,top:400},
+ rows:{title:{eyebrow:88,line1:180,line2:274,subtitle:340,star:365},photo:{top:400,height:470},recipient:{top:928,height:50},message:{top:995,height:310},footer:{tagline:1360,closing:1415,signoff:1470,brand:1525},rails:{left:72,leftWidth:238,right:890,rightWidth:238,top:72,bottom:1528}},
  poster:{outer:{x:27,y:27,w:1146,h:1546},inner:{x:45,y:45,w:1110,h:1510},safe:{left:72,right:1128,top:72,bottom:1528}},
- message:{x:105,y:985,w:990,h:320}
+ message:{x:105,y:995,w:990,h:310}
 });
 const PHOTO_FRAME_SHAPES=["arch","circle","oval","diamond","hex","shield","heart","star","scallop","ticket","capsule","octagon","leaf","notched","cross","pentagon","heptagon","decagon","parallelogram","trapezoid","cloud","burst","quatrefoil","tombstone","wave","bookmark","kite","shield2","round-arch","rounded","rounded-scallop","arch-window","double-arch","pointed-arch","shield-pointed","bracket","concave","wave-top","wave-bottom","ribbon","crest","hex-rounded","leaf-tall","diamond-cut","notched-arch","crown","scallop-oval","ticket-corner","cross-medallion","teardrop"];
 const PHOTO_FRAME_NAMES=["Arch","Circle","Oval","Diamond","Hexagon","Shield","Heart","Star","Scalloped","Ticket","Capsule","Octagon","Leaf","Notched","Cross","Pentagon","Heptagon","Decagon","Parallelogram","Trapezoid","Cloud","Starburst","Quatrefoil","Tombstone","Wave","Bookmark","Kite","Shield Crest","Round Arch","Soft Rectangle","Rounded Scallop","Cathedral Arch","Double Arch","Pointed Arch","Pointed Shield","Bracket","Concave","Wave Top","Wave Bottom","Ribbon","Crest","Rounded Hexagon","Tall Leaf","Cut Diamond","Notched Arch","Crown","Scalloped Oval","Ticket Corner","Cross Medallion","Teardrop"];
