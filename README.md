@@ -6,6 +6,13 @@
 - Apps Script Web App: https://script.google.com/macros/s/AKfycbwRvL8E3fDHj1xJyi_DYpvswlGF4mAhRZOhqYWmx3AchuUWOKS322IHgss0EjLLJ4MI/exec
 - Admin dashboard: append `?admin=1` to the Apps Script Web App URL.
 
+## Consistent frame and responsive layout
+- All 50 card templates use one 1200 × 1600 portrait canvas (3:4) and a shared frame specification.
+- Photo frames share the same width, height and placement across every template; only the decorative mask and colour treatment differ.
+- Poster outer/inner border geometry and the message panel use shared coordinates to keep margins and spacing consistent.
+- Preview canvas, template thumbnails and the crop editor use the same 3:4 ratio.
+- Tablet and mobile layouts use a consistent spacing scale and a single-column layout below 900px.
+
 ## Public greeting experience
 - Responsive mobile-first English + Malayalam greeting creator.
 - Premium forest-green and warm-gold identity with high-contrast controls and Malayalam typography.
