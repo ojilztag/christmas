@@ -451,7 +451,7 @@ function drawPhotoFrame(t){
  if(has){const fitted=getPhotoCanvas(p.w,p.h);c.drawImage(fitted,p.x,p.y,p.w,p.h)}
  else{c.fillStyle=t.panel;c.fillRect(p.x,p.y,p.w,p.h);star(c,p.x+p.w/2,p.y+p.h/2-24,38,t.accent,4);c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';c.font='700 29px "DM Sans",Arial';c.fillText('YOUR PHOTO',p.x+p.w/2,p.y+p.h/2+42)}
  c.restore();
- c.save();c.textAlign='center';c.textBaseline='middle';c.font='700 17px "DM Sans",Arial';c.fillStyle=t.accent;c.globalAlpha=.96;c.fillText('PHOTO FRAME · '+shapeLabel,600,391);c.restore();
+ // Removed the decorative photo-frame label so it no longer overlaps the portrait opening.
  return p;
 }
 function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,weight='500'){
