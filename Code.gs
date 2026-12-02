@@ -71,7 +71,7 @@ function uploadCrop_(d){
  const lock=LockService.getScriptLock();lock.waitLock(15000);
  try{
   const cardId=cleanName_(d.creationId),folder=getCardFolder_(cardId),name=cardId+'_CROPPED.jpg';
-  const files=folder.getFilesByName(name);let file=files.hasNext()?files.next():saveBase64_(folder,d.squareBase64,'image/jpeg',name);
+  const files=folder.getFilesByName(name);if(files.hasNext())files.next().setTrashed(true);const file=saveBase64_(folder,d.squareBase64,'image/jpeg',name);
   const rec={cardId:cardId,croppedFileId:file.getId(),crop:{scale:Number(d.cropScale||1),offsetX:Number(d.cropOffsetX||0),offsetY:Number(d.cropOffsetY||0)},savedAt:new Date().toISOString()};
   upsertCardRow_({cardId:cardId,design:d.design||'',recipientName:d.to||'',senderName:d.from||'',whatsAppNumber:d.recipientPhone||'',referralId:d.ref||'',folderId:folder.getId(),originalFileId:findOriginalFileId_(folder,cardId),croppedFileId:file.getId(),originalFilename:d.originalName||'',cropScale:Number(d.cropScale||1),cropOffsetX:Number(d.cropOffsetX||0),cropOffsetY:Number(d.cropOffsetY||0)});
   recordEvent_({eventType:'crop_saved',sessionId:cardId,cardId:cardId,referralId:d.ref||'',design:d.design||'',channel:'crop_upload'});
@@ -91,15 +91,15 @@ function saveCardImage_(d){
  if(!d.creationId||!d.cardBase64)throw new Error('Missing card image data');
  checkBase64Size_(d.cardBase64,CFG.MAX_GREETING_BYTES,'Greeting card');
  const cardId=cleanName_(d.creationId),folder=getCardFolder_(cardId),name=cardId+'_CARD.png';
- const it=folder.getFilesByName(name);const file=it.hasNext()?it.next():saveBase64_(folder,d.cardBase64,'image/png',name);
+ const it=folder.getFilesByName(name),previous=it.hasNext()?it.next():null; if(previous)previous.setTrashed(true);const file=saveBase64_(folder,d.cardBase64,'image/png',name);
  upsertCardRow_({cardId:cardId,templateId:d.templateId||'',design:d.design||'',recipientName:d.to||'',senderName:d.from||'',folderId:folder.getId(),cardFileId:file.getId(),cardUrl:file.getUrl(),saveStatus:'CARD CREATED'});
- recordEvent_({eventType:'card_created',sessionId:d.sessionId||cardId,cardId:cardId,design:d.design||'',channel:'drive_card_saved'});
+ if(!previous)recordEvent_({eventType:'card_created',sessionId:d.sessionId||cardId,cardId:cardId,design:d.design||'',channel:'drive_card_saved'});
  return json_({ok:true,cardId:cardId,cardFileId:file.getId(),cardUrl:file.getUrl()});
 }
 function findFileId_(folder,name){const it=folder.getFilesByName(name);return it.hasNext()?it.next().getId():'';}
 function findOriginalFileId_(folder,cardId){const it=folder.getFiles();while(it.hasNext()){const f=it.next();if(f.getName().indexOf(cardId+'_ORIGINAL')===0)return f.getId();}return '';}
 function upsertCardRow_(d){
- const sh=getSheet_('Cards'),headers=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0],last=sh.getLastRow();
+ const sh=getSheet_('Cards');let headers=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0];['Created Date','Template ID','Template Name','Original Photo Drive Link','Cropped Photo Drive Link','Card Image Drive Link'].forEach(h=>{if(headers.indexOf(h)<0){headers.push(h);sh.getRange(1,headers.length).setValue(h);}});const last=sh.getLastRow();
  let row=0;
  if(last>1){const idCol=headers.indexOf('Card ID')+1;if(idCol>0){const ids=sh.getRange(2,idCol,last-1,1).getValues();for(let i=0;i<ids.length;i++)if(String(ids[i][0])===d.cardId){row=i+2;break;}}}
  const existing=row?sh.getRange(row,1,1,headers.length).getValues()[0]:new Array(headers.length).fill('');
@@ -134,7 +134,7 @@ function adminGetDashboard(key) {
   const count=t=>rows.filter(r=>r[2]===t).length,designs={},daily={};
   rows.forEach(r=>{
     const type=String(r[2]||''),design=String(r[6]||''),date=r[0] instanceof Date?Utilities.formatDate(r[0],Session.getScriptTimeZone(),'yyyy-MM-dd'):String(r[0]).slice(0,10);
-    if(type==='design_selected'&&design)designs[design]=(designs[design]||0)+1;
+    if(type==='design_selected'&&design){designs[design]=(designs[design]||0)+1;daily[date].templates++;}
     if(!daily[date])daily[date]={date:date,visits:0,templates:0,photos:0,created:0,downloads:0,shares:0,whatsapp:0,saves:0};
     if(type==='page_view')daily[date].visits++;if(type==='download')daily[date].downloads++;if(type==='share_started')daily[date].shares++;if(type==='whatsapp_opened')daily[date].whatsapp++;if(type==='photo_selected')daily[date].photos++;if(type==='card_created')daily[date].created++;if(type==='photo_saved')daily[date].saves++;
   });
