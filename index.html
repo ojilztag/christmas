@@ -28,7 +28,7 @@ button,input,select,textarea{font:inherit}button{touch-action:manipulation}
 :root{--layout-max:1120px;--layout-gutter:clamp(12px,2.2vw,24px);--panel-pad:clamp(15px,2vw,22px);--panel-radius:20px;--frame-ratio:3/4;--frame-max:560px;--frame-border:clamp(6px,1vw,12px);--frame-inset:2.25%}
 .shell{width:min(var(--layout-max),calc(100% - 2*var(--layout-gutter)));margin:8px auto 36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.4vw,28px);align-items:start}
 .section{min-width:0;padding:20px 22px;border:1px solid #d9bd793d;border-radius:20px;background:linear-gradient(155deg,#ffffff0c,#ffffff05);box-shadow:0 18px 48px #0002;backdrop-filter:blur(10px);animation:rise .65s ease both}
-.section-title{display:flex;align-items:center;gap:11px;margin:0 0 8px;font:700 21px "Playfair Display",Georgia,serif;color:var(--gold2)}.step{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#f7e7b7,#c99c48);color:#172519;font:800 13px "DM Sans",sans-serif}
+.section-title{display:flex;align-items:center;gap:11px;margin:0 0 8px;font:700 27px "Playfair Display",Georgia,serif;color:var(--gold2)}.step{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#f7e7b7,#c99c48);color:#172519;font:800 13px "DM Sans",sans-serif}
 .sub{margin:0 0 22px;color:var(--muted);font-size:12px;line-height:1.8}.field{margin:19px 0}
 .template-field{margin:18px 0 22px}.template-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .template-choice{position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:9px;border:1px solid #66816e88;border-radius:12px;background:#071d16;color:#fff9ed;cursor:pointer;min-width:0;transition:border-color .18s,transform .18s,box-shadow .18s}
@@ -490,9 +490,9 @@ function drawMessageBlock(c,t,message,recipient=''){
   messageTop=badgeY+badgeH+20;messageHeight=y+h-24-messageTop;
  }
  const displayMessage=String(message||'').toLocaleUpperCase();
- const result=wrapTextToFit(c,displayMessage,innerW,5,'DM Sans',42,29,'600');
+ const result=wrapTextToFit(c,displayMessage,innerW,8,'DM Sans',38,22,'600');
  c.font='600 '+result.size+'px "DM Sans",Arial,sans-serif';c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';
- const lineHeight=Math.max(32,result.size*1.12),fitScale=Math.min(1,messageHeight/(result.lines.length*lineHeight)),finalLineHeight=lineHeight*fitScale,total=result.lines.length*finalLineHeight,startY=messageTop+messageHeight/2-total/2+finalLineHeight/2;
+ const lineHeight=Math.max(26,result.size*1.12),finalLineHeight=lineHeight,total=result.lines.length*finalLineHeight,startY=messageTop+messageHeight/2-total/2+finalLineHeight/2;
  result.lines.forEach((line,i)=>c.fillText(line,600,startY+i*finalLineHeight,innerW));c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
