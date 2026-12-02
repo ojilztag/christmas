@@ -656,7 +656,7 @@ $('message').addEventListener('input',()=>{enforceMessageLimit();drawCard()});
 $('recipientName').addEventListener('input',drawCard);
 $('senderName').addEventListener('input',drawCard);
 function normalisePhone(v){let n=String(v||'').replace(/[^0-9]/g,'');if(n.length===10)n='91'+n;if(n.length<10||n.length>15)return '';return n}
-async function sendDriveAction(body){await fetch(DRIVE_WEB_APP_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});}
+async function sendDriveAction(body){await fetch(DRIVE_WEB_APP_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});}
 async function savePhotosToDrive(){
  if(!originalFile||!loaded||photoDriveSaved)return true;
  if(photoDriveSavePromise)return photoDriveSavePromise;
