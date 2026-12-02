@@ -334,6 +334,7 @@ async function loadPhoto(file){
  if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){setStatus('photoStatus','Please choose a JPG, PNG or WebP image.');return}
  if(file.size>8*1024*1024){setStatus('photoStatus','Please choose a photo under 8 MB.');return}
  const objectUrl=URL.createObjectURL(file);
+ originalFile=null;photoOriginalDriveSaved=false;photoOriginalDriveResult=null;photoOriginalUploadPromise=null;
  try{
   const decoded=new Image();decoded.src=objectUrl;
   if(typeof decoded.decode==='function')await decoded.decode();
@@ -345,8 +346,8 @@ async function loadPhoto(file){
   await uploadOriginalPhotoToDrive();
   setStatus('photoStatus','✓ Original photo confirmed in Drive. Adjust the crop and apply it to save the cropped photo');
  }catch(error){
-  originalFile=null;loaded=false;photoDriveSaved=false;photoOriginalDriveSaved=false;
-  setStatus('photoStatus','Photo load or Drive save failed: '+String(error&&error.message||error));
+  loaded=false;photoDriveSaved=false;photoOriginalDriveSaved=false;
+  setStatus('photoStatus','Photo load or Drive save failed: '+String(error&&error.message||error)+'. Crop apply can retry the Drive save.');
  }finally{URL.revokeObjectURL(objectUrl)}
 }
 $('photoInput').addEventListener('change',e=>loadPhoto(e.target.files[0]));
