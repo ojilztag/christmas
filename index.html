@@ -360,9 +360,9 @@ function drawOrnateBorder(c,t){
 // Canonical frame geometry shared by all 50 card templates.
 const FRAME_SYSTEM=Object.freeze({
  width:1200,height:1600,ratio:3/4,
- photo:{width:450,height:600,top:390},
+ photo:{width:450,height:600,top:410},
  poster:{outer:{x:27,y:27,w:1146,h:1546},inner:{x:45,y:45,w:1110,h:1510},safe:{left:72,right:1128,top:72,bottom:1528}},
- message:{x:105,y:1030,w:990,h:260}
+ message:{x:105,y:1060,w:990,h:260}
 });
 function photoSpec(t){
  const layouts=[
@@ -477,7 +477,7 @@ function tracePhotoShape(c,p,expand=0){
 }
 function drawPhotoFrame(t){
  const c=ctx,p=photoSpec(t),has=loaded&&photo.complete&&photo.naturalWidth;
- c.save();c.shadowColor='#00000099';c.shadowBlur=30;c.shadowOffsetY=13;c.fillStyle=t.panel;tracePhotoShape(c,p,20);c.fill();c.restore();
+ c.save();c.shadowColor='#00000088';c.shadowBlur=16;c.shadowOffsetY=6;c.fillStyle=t.panel;tracePhotoShape(c,p,20);c.fill();c.restore();
  c.save();c.lineJoin='round';c.lineWidth=15;c.strokeStyle=t.accent;tracePhotoShape(c,p,18);c.stroke();
  c.lineWidth=4;c.strokeStyle=t.accent2;tracePhotoShape(c,p,8);c.stroke();
  c.lineWidth=1.8;c.strokeStyle=t.ink;c.globalAlpha=.58;tracePhotoShape(c,p,1);c.stroke();c.restore();
