@@ -377,7 +377,7 @@ const FRAME_SYSTEM=Object.freeze({
  width:1200,height:1600,ratio:3/4,
  photo:{width:450,height:560,top:395},
  poster:{outer:{x:27,y:27,w:1146,h:1546},inner:{x:45,y:45,w:1110,h:1510},safe:{left:72,right:1128,top:72,bottom:1528}},
- message:{x:105,y:1005,w:990,h:300}
+ message:{x:105,y:985,w:990,h:320}
 });
 const PHOTO_FRAME_SHAPES=["arch","circle","oval","diamond","hex","shield","heart","star","scallop","ticket","capsule","octagon","leaf","notched","cross","pentagon","heptagon","decagon","parallelogram","trapezoid","cloud","burst","quatrefoil","tombstone","wave","bookmark","kite","shield2","round-arch","rounded","rounded-scallop","arch-window","double-arch","pointed-arch","shield-pointed","bracket","concave","wave-top","wave-bottom","ribbon","crest","hex-rounded","leaf-tall","diamond-cut","notched-arch","crown","scallop-oval","ticket-corner","cross-medallion","teardrop"];
 const PHOTO_FRAME_NAMES=["Arch","Circle","Oval","Diamond","Hexagon","Shield","Heart","Star","Scalloped","Ticket","Capsule","Octagon","Leaf","Notched","Cross","Pentagon","Heptagon","Decagon","Parallelogram","Trapezoid","Cloud","Starburst","Quatrefoil","Tombstone","Wave","Bookmark","Kite","Shield Crest","Round Arch","Soft Rectangle","Rounded Scallop","Cathedral Arch","Double Arch","Pointed Arch","Pointed Shield","Bracket","Concave","Wave Top","Wave Bottom","Ribbon","Crest","Rounded Hexagon","Tall Leaf","Cut Diamond","Notched Arch","Crown","Scalloped Oval","Ticket Corner","Cross Medallion","Teardrop"];
@@ -385,8 +385,12 @@ renderTemplateChoices();
 function photoFrameName(t){const i=Math.max(0,templates.findIndex(item=>item.id===t.id));return PHOTO_FRAME_NAMES[i]||'Portrait';}
 function photoSpec(t){
  const index=Math.max(0,templates.findIndex(item=>item.id===t.id));
-// Identical portrait slot and silhouette across all templates prevents layout drift.
- return {shape:'arch',r:30,x:375,y:395,w:450,h:560};
+ // Shared safe zone, individual named photo silhouettes and five balanced proportions.
+ const layouts=[
+  {x:380,y:400,w:440,h:520},{x:340,y:435,w:520,h:430},{x:385,y:410,w:430,h:500},{x:405,y:415,w:390,h:480},{x:385,y:395,w:430,h:530}
+ ];
+ const p=layouts[index%layouts.length];
+ return {shape:PHOTO_FRAME_SHAPES[index%PHOTO_FRAME_SHAPES.length]||'rounded',r:30,...p};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
@@ -465,11 +469,11 @@ function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,wei
 function drawMessageBlock(c,t,message,recipient=''){
  const {x,y,w,h}=FRAME_SYSTEM.message;c.save();c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,28);c.fill();
  c.strokeStyle=t.accent2;c.globalAlpha=.95;c.lineWidth=3;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,22);c.stroke();c.globalAlpha=1;
- c.textAlign='center';c.textBaseline='middle';const innerW=w-112;
- let messageTop=y+34,messageHeight=h-68;
- if(recipient){const salutation='Dear '+recipient.trim()+',';const size=fitCanvasText(c,salutation,innerW,32,18,'DM Sans','700');c.font='700 '+size+'px "DM Sans",sans-serif';c.fillStyle=t.accent;c.fillText(salutation,600,y+42,innerW);messageTop=y+76;messageHeight=h-104;}
- const result=wrapTextToFit(c,message,innerW,recipient?9:11,'DM Sans',recipient?30:33,15,'700');c.font='700 '+result.size+'px "DM Sans",sans-serif';c.fillStyle=t.ink;
- const lh=Math.max(18,result.size*1.18),fitScale=Math.min(1,(messageHeight-12)/(result.lines.length*lh)),finalLineHeight=lh*fitScale,total=result.lines.length*finalLineHeight,start=messageTop+messageHeight/2-total/2+finalLineHeight/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*finalLineHeight,innerW));c.restore();
+ c.textAlign='center';c.textBaseline='middle';const innerW=w-96;
+ let messageTop=y+32,messageHeight=h-64;
+ if(recipient){const salutation='Dear '+recipient.trim()+',';const size=fitCanvasText(c,salutation,innerW,34,24,'DM Sans','700');c.font='700 '+size+'px "DM Sans",sans-serif';c.fillStyle=t.accent;c.fillText(salutation,600,y+45,innerW);messageTop=y+82;messageHeight=h-112;}
+ const result=wrapTextToFit(c,message,innerW,recipient?8:9,'DM Sans',recipient?34:36,25,'700');c.font='700 '+result.size+'px "DM Sans",sans-serif';c.fillStyle=t.ink;
+ const lh=Math.max(28,result.size*1.15),fitScale=Math.min(1,(messageHeight-8)/(result.lines.length*lh)),finalLineHeight=lh*fitScale,total=result.lines.length*finalLineHeight,start=messageTop+messageHeight/2-total/2+finalLineHeight/2;result.lines.forEach((line,i)=>c.fillText(line,600,start+i*finalLineHeight,innerW));c.restore();
 }
 function drawBauble(c,x,y,r,color,shine){
  c.save();c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.moveTo(x,y-r-42);c.lineTo(x,y-r);c.stroke();c.fillStyle=color;c.fillRect(x-r*.22,y-r-8,r*.44,12);const g=c.createRadialGradient(x-r*.3,y-r*.3,2,x,y,r);g.addColorStop(0,shine||'#fff2c9');g.addColorStop(.3,color);g.addColorStop(1,'#171018');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.strokeStyle=color;c.lineWidth=2;c.stroke();c.restore();
@@ -535,8 +539,9 @@ function drawSnowVillage(c,x,y,s,t){c.save();c.fillStyle=t.panel;c.strokeStyle=t
 function drawBells(c,x,y,s,t){c.save();c.strokeStyle=t.accent;c.lineWidth=4;c.beginPath();c.moveTo(x-s*.35,y-s*.7);c.quadraticCurveTo(x,y-s*1.1,x+s*.35,y-s*.7);c.stroke();drawBell(c,x-s*.2,y,s*.36,t);drawBell(c,x+s*.2,y+s*.04,s*.36,t);c.fillStyle='#a52d3d';c.beginPath();c.arc(x,y-s*.57,s*.1,0,Math.PI*2);c.fill();c.restore()}
 function drawPremiumPosterFrame(c,t){
  const frame=FRAME_SYSTEM.poster,outer=frame.outer,inner=frame.inner;
- // One authoritative poster frame for all 50 designs; theme artwork and palettes vary.
- const variant=0;
+ // One coordinated frame system with five elegant border treatments.
+ const index=Math.max(0,templates.findIndex(item=>item.id===t.id));
+ const variant=index%5;
  c.save();c.lineJoin='round';c.strokeStyle=t.accent;
  c.lineWidth=variant===1?5:variant===3?11:8;c.beginPath();
  if(variant===2)c.rect(outer.x,outer.y,outer.w,outer.h);
