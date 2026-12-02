@@ -43,6 +43,7 @@ button,input,select,textarea{font:inherit}button{touch-action:manipulation}
 .field label{display:block;margin-bottom:8px;color:#f5e5bd;font-weight:700;font-size:13px;line-height:1.65}
 .input,select,textarea{width:100%;border:1px solid #b18a55;border-radius:10px;padding:13px 14px;background:#071d16;color:#fff9ed;color-scheme:dark;outline:none;font-size:14px;min-height:48px;transition:border-color .18s,box-shadow .18s}select{appearance:auto;-webkit-appearance:menulist;background-color:#071d16}select option{background:#071d16;color:#fff9ed}
 .input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e9c87920}select option{background:#0d3425;color:white}textarea{min-height:110px;resize:vertical;line-height:1.8}
+#message{min-height:220px;padding:18px 18px;font-size:16px;line-height:1.9;resize:vertical;background:linear-gradient(145deg,#09251b,#061810);border:1.5px solid #d2ac68;border-radius:16px;box-shadow:inset 0 1px 0 #ffffff0b,0 8px 24px #00000018}#message:focus{border-color:#f5e6bb;box-shadow:0 0 0 4px #e9c87926,0 10px 28px #00000025}#photoInput{padding:16px;border:1.5px dashed #d2ac68;border-radius:16px;background:linear-gradient(145deg,#103a29,#09251b);min-height:68px;color:#fff9ed;font-weight:600}#photoInput::file-selector-button{margin-right:14px;padding:12px 18px;border:0;border-radius:11px;background:linear-gradient(135deg,#f5e6bb,#d9b66e);color:#14251b;font:700 14px "DM Sans",sans-serif;cursor:pointer;box-shadow:0 4px 12px #00000020}#photoInput::file-selector-button:hover{filter:brightness(1.06)}
 input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color:#f4e8ca}
 .help{font-size:11px;color:#bdcec2;line-height:1.8;margin:8px 0 0}.status{min-height:20px;color:var(--gold2);font-size:12px;line-height:1.7;margin-top:9px}
 
@@ -108,9 +109,9 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
    <div class="status" id="templateStatus" aria-live="polite">Template 01 · Royal Nativity selected</div>
   </div>
   <div class="field">
-   <label for="photoInput">Your Photo <span class="ml" lang="ml">· നിങ്ങളുടെ ഫോട്ടോ</span></label>
+   <label for="photoInput">Add Your Photo <span class="ml" lang="ml">· നിങ്ങളുടെ ഫോട്ടോ ചേർക്കുക</span></label>
    <input class="input" id="photoInput" type="file" accept="image/jpeg,image/png,image/webp">
-   <p class="help">Choose a clear photo and adjust its position to fit the frame.<span class="ml" lang="ml">വ്യക്തമായ ഫോട്ടോ തിരഞ്ഞെടുക്കുക. ഫ്രെയിമിന് അനുയോജ്യമായി സ്ഥാനം ക്രമീകരിക്കാം.</span></p>
+   <p class="help">Add a clear portrait, then drag to position and use zoom controls to fit it beautifully inside your selected frame.<span class="ml" lang="ml">വ്യക്തമായ ഫോട്ടോ ചേർത്ത് ഫ്രെയിമിനുള്ളിൽ സ്ഥാനം ക്രമീകരിക്കാനും സൂം ചെയ്യാനും കഴിയും.</span></p>
    <div class="status" id="photoStatus">No photo selected yet.</div>
   </div>
   <div class="field"><label for="senderName">Your Name · Signature ·  </label><input class="input" id="senderName" type="text" maxlength="36" placeholder="Enter your name">
