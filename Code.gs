@@ -33,20 +33,28 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  const nonce = e && e.parameter && e.parameter.nonce ? String(e.parameter.nonce) : '';
   try {
     if (!e || !e.postData || !e.postData.contents) throw new Error('Empty request');
-    const raw=e.postData.contents;
-    if (Utilities.newBlob(raw).getBytes().length > CFG.MAX_REQUEST_BYTES) throw new Error('Request is too large');
-    const data=JSON.parse(raw);
-    if (data.action === 'track') { recordEvent_(data); return json_({ok:true}); }
-    if (data.action === 'upload_original') return uploadOriginal_(data);
-    if (data.action === 'upload_crop') return uploadCrop_(data);
-    if (data.action === 'save_metadata') return saveMetadata_(data);
-    if (data.action === 'submit_review') return submitReview_(data);
+    const payload = e.parameter && e.parameter.payload ? String(e.parameter.payload) : String(e.postData.contents);
+    if (Utilities.newBlob(payload).getBytes().length > CFG.MAX_REQUEST_BYTES) throw new Error('Request is too large');
+    const data = JSON.parse(payload);
+    if (data.action === 'track') { recordEvent_(data); return postMessageResponse_({ok:true}, nonce); }
+    if (data.action === 'upload_original') return postMessageResponse_(JSON.parse(uploadOriginal_(data).getContent()), nonce);
+    if (data.action === 'upload_crop') return postMessageResponse_(JSON.parse(uploadCrop_(data).getContent()), nonce);
+    if (data.action === 'save_metadata') return postMessageResponse_(JSON.parse(saveMetadata_(data).getContent()), nonce);
+    if (data.action === 'submit_review') return postMessageResponse_(JSON.parse(submitReview_(data).getContent()), nonce);
     throw new Error('Unsupported action');
   } catch(err) {
-    return json_({ok:false,error:String(err && err.message || err)});
+    return postMessageResponse_({ok:false,error:String(err && err.message || err)}, nonce);
   }
+}
+
+function postMessageResponse_(result, nonce) {
+  if (!nonce) return json_(result);
+  const message = JSON.stringify({type:'ojilztag-drive-result',nonce:nonce,result:result}).replace(/</g,'\\u003c');
+  return HtmlService.createHtmlOutput('<!doctype html><html><body><script>parent.postMessage('+message+', "*");</script></body></html>')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function getCardFolder_(cardId){const root=getRootFolder_();const it=root.getFoldersByName(cardId);return it.hasNext()?it.next():root.createFolder(cardId);}
@@ -70,7 +78,7 @@ function uploadCrop_(d){
  const lock=LockService.getScriptLock();lock.waitLock(15000);
  try{
   const cardId=cleanName_(d.creationId),folder=getCardFolder_(cardId),name=cardId+'_CROPPED.jpg';
-  const files=folder.getFilesByName(name);let file=files.hasNext()?files.next():saveBase64_(folder,d.squareBase64,'image/jpeg',name);
+  const files=folder.getFilesByName(name);if(files.hasNext())files.next().setTrashed(true);const file=saveBase64_(folder,d.squareBase64,'image/jpeg',name);
   const rec={cardId:cardId,croppedFileId:file.getId(),crop:{scale:Number(d.cropScale||1),offsetX:Number(d.cropOffsetX||0),offsetY:Number(d.cropOffsetY||0)},savedAt:new Date().toISOString()};
   upsertCardRow_({cardId:cardId,design:d.design||'',recipientName:d.to||'',senderName:d.from||'',whatsAppNumber:d.recipientPhone||'',referralId:d.ref||'',folderId:folder.getId(),originalFileId:findOriginalFileId_(folder,cardId),croppedFileId:file.getId(),originalFilename:d.originalName||'',cropScale:Number(d.cropScale||1),cropOffsetX:Number(d.cropOffsetX||0),cropOffsetY:Number(d.cropOffsetY||0)});
   recordEvent_({eventType:'crop_saved',sessionId:cardId,cardId:cardId,referralId:d.ref||'',design:d.design||'',channel:'crop_upload'});
