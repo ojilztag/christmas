@@ -123,7 +123,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
   <div class="field">
    <label for="message">Your Greeting Message ·  </label>
    <textarea id="message" maxlength="160" aria-describedby="messageHelp messageCounter" placeholder="Write your Christmas &amp; New Year wish…">May the peace and wonder of Christmas fill your home, and may the New Year bring fresh hope, good health and happiness.</textarea>
-   <p class="help" id="messageHelp">Maximum 160 characters. The message automatically fits the safe text area. ·  160 ;    .</p><p class="help" id="messageCounter" aria-live="polite">0 / 160 characters</p>
+   <p class="help" id="messageHelp">Write your own greeting or edit the sample message to make it personal. Add your own Christmas and New Year wishes here. Maximum 160 characters; your text automatically fits the safe message area.<span class="ml" lang="ml">നിങ്ങളുടെ സ്വന്തം ആശംസകൾ ഇവിടെ എഴുതാം. നൽകിയിരിക്കുന്ന സന്ദേശം തിരുത്തി ഇഷ്ടാനുസരണം മാറ്റാം. ക്രിസ്മസ്, പുതുവത്സര ആശംസകൾ നിങ്ങളുടെ വാക്കുകളിൽ ചേർക്കൂ. പരമാവധി 160 അക്ഷരങ്ങൾ; സന്ദേശം കാർഡിലെ എഴുത്തിനുള്ളിൽ ഒതുങ്ങുന്ന രീതിയിൽ ക്രമീകരിക്കും.</span></p><p class="help" id="messageCounter" aria-live="polite">0 / 160 characters · 0 / 160 അക്ഷരങ്ങൾ</p>
   </div>
   
  </section>
@@ -587,7 +587,7 @@ function updateMessageChoices(){const sel=$('messageChoice');sel.innerHTML='<opt
 updateMessageChoices();
 const MESSAGE_LIMIT=160;
 function messageGraphemes(value){return window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter('ml',{granularity:'grapheme'}).segment(value),x=>x.segment):Array.from(value)}
-function enforceMessageLimit(){const el=$('message'),parts=messageGraphemes(el.value);if(parts.length>MESSAGE_LIMIT)el.value=parts.slice(0,MESSAGE_LIMIT).join('');const count=messageGraphemes(el.value).length;$('messageCounter').textContent=count+' / '+MESSAGE_LIMIT+' characters';$('messageCounter').style.color=count>=MESSAGE_LIMIT?'#f0cf83':'#bdcec2';return el.value}
+function enforceMessageLimit(){const el=$('message'),parts=messageGraphemes(el.value);if(parts.length>MESSAGE_LIMIT)el.value=parts.slice(0,MESSAGE_LIMIT).join('');const count=messageGraphemes(el.value).length;$('messageCounter').textContent=count+' / '+MESSAGE_LIMIT+' characters · '+count+' / '+MESSAGE_LIMIT+' അക്ഷരങ്ങൾ';$('messageCounter').style.color=count>=MESSAGE_LIMIT?'#f0cf83':'#bdcec2';return el.value}
 enforceMessageLimit();
 $('messageChoice').addEventListener('change',()=>{if($('messageChoice').value)$('message').value=$('messageChoice').value;enforceMessageLimit();drawCard()});
 $('message').addEventListener('input',()=>{enforceMessageLimit();drawCard()});
