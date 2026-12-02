@@ -296,12 +296,13 @@ function renderTemplateChoices(){
   $('previewTemplateName').textContent=String(index+1).padStart(2,'0')+' · '+activeTemplate.name;
   $('previewConcept').textContent=activeTemplate.conceptEn+' · '+activeTemplate.conceptMl;
   drawCard();
-  // After choosing a design, bring the live selected-card preview into view.
-  $('previewHeading').scrollIntoView({behavior:'smooth',block:'start'});
+  // Keep the visitor's current position; the preview updates immediately.
   trackEvent('design_selected',{channel:activeTemplate.id});
  });
 }
 renderTemplateChoices();
+$('previewTemplateName').textContent='01 · '+templates[0].name;
+$('previewConcept').textContent=templates[0].conceptEn+' · '+templates[0].conceptMl;
 // The greeting artwork is intentionally logo-free; OJILZTAG.COM appears only in the digital-support footer.
 function setStatus(id,msg){$(id).textContent=msg}
 function trackEvent(eventType,extra={}){try{const body={action:'track',eventType,sessionId:sessionTrackId,cardId:currentId,design:design.name,channel:extra.channel||'',pageUrl:location.pathname,userAgent:navigator.userAgent};fetch(DRIVE_WEB_APP_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).catch(()=>{})}catch(e){}}
