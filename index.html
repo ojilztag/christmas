@@ -58,6 +58,21 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 @media(max-width:420px){.top{padding:23px 14px 12px}.brand-logo{display:none}.brand-logo-image{display:none}.hero{font-size:clamp(43px,12vw,56px)}.intro{font-size:12px}.shell{width:calc(100% - 2*var(--layout-gutter));margin-top:10px}.section{padding:var(--panel-pad);border-radius:15px}.section-title{font-size:19px}.actions{grid-template-columns:1fr}.actions .wide{grid-column:auto}.row{gap:7px}.btn-small{padding:8px 10px;font-size:11px}.template-grid{gap:8px}.template-choice{gap:8px;padding:8px}.template-choice[aria-pressed="true"]{padding:7px}.template-thumb{width:clamp(48px,15vw,58px)}.card-wrap{width:100%}.card-tag{max-width:100%;font-size:9px;letter-spacing:.6px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
  .occasion-fixed{border:1px solid #d8bd79a8;background:linear-gradient(135deg,#153f32,#0b2b22);color:#f7e6b5;border-radius:12px;padding:13px 15px;font:700 15px "DM Sans",Arial,sans-serif;text-align:center;box-shadow:inset 0 1px #ffffff18}
+
+/* Premium template chooser: English-only catalogue, readable mobile layout. */
+.template-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.template-choice{align-items:center;gap:14px;padding:13px;border-radius:15px;min-height:128px;background:linear-gradient(145deg,#0b261d,#071a14);border-color:#8a9c8755;box-shadow:0 5px 16px #0002}
+.template-choice:hover{border-color:#d8b86a;transform:translateY(-1px)}
+.template-choice[aria-pressed="true"]{padding:12px;background:linear-gradient(145deg,#17442f,#102d21);box-shadow:0 0 0 2px #d9bb70aa,0 8px 22px #0003}
+.template-thumb{width:68px;min-width:68px;border-radius:9px;box-shadow:0 4px 12px #0003}
+.template-thumb:before{inset:8px}
+.template-thumb span{font-size:28px}
+.template-copy{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding-right:12px}
+.template-name{font-size:13px;line-height:1.35;letter-spacing:.15px;font-weight:800;color:#fff8e9}
+.template-meta{font-size:11px;line-height:1.45;color:#b9c9bf}
+.template-concept{margin-top:2px;color:#f0d9a0;font-family:"DM Sans",sans-serif;font-size:11px;line-height:1.5;overflow-wrap:break-word;word-break:normal}
+.template-check{right:10px;top:9px;font-size:15px}
+@media(max-width:560px){.template-grid{grid-template-columns:minmax(0,1fr);gap:10px}.template-choice{min-height:112px;padding:12px}.template-choice[aria-pressed="true"]{padding:11px}.template-thumb{width:66px;min-width:66px}.template-name{font-size:14px}.template-meta{font-size:11px}.template-concept{font-size:12px;line-height:1.5}}
 </style>
 </head>
 <body class="site-loading">
@@ -281,7 +296,7 @@ function renderTemplateChoices(){
    <span class="template-copy">
     <span class="template-name">${String(index+1).padStart(2,'0')} · ${t.name}</span>
     <span class="template-meta">${t.mood||'Festive colour combination'}</span>
-    <span class="template-concept"><span class="en">${t.conceptEn}</span><span class="ml" lang="ml">${t.conceptMl}</span></span>
+    <span class="template-concept">${t.conceptEn}</span>
    </span>
    <span class="template-check" aria-hidden="true">✓</span>
   </button>`).join('');
