@@ -637,8 +637,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBells()
 const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!reduceMotion){for(let i=0;i<18;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%5?'❄':'✦';f.style.left=Math.random()*100+'%';f.style.animationDuration=(14+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.fontSize=(8+Math.random()*12)+'px';$('snow').append(f)}}
 trackEvent('page_view');
-const readyFonts=document.fonts?Promise.all([document.fonts.ready,document.fonts.load('700 60px "Playfair Display"'),document.fonts.load('700 34px "DM Sans"')]).catch(()=>[]):Promise.resolve();
 drawCard();
-readyFonts.then(()=>{drawCard();requestAnimationFrame(()=>requestAnimationFrame(()=>{document.body.classList.remove('site-loading');const loader=$('pageLoader');if(loader){loader.classList.add('is-hidden');loader.setAttribute('aria-hidden','true');}}));});
+const revealStudio=()=>{document.body.classList.remove('site-loading');const loader=$('pageLoader');if(loader){loader.classList.add('is-hidden');loader.setAttribute('aria-hidden','true');}};
+requestAnimationFrame(revealStudio);
+setTimeout(revealStudio,2500);
 </script>
 </body></html>
