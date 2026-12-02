@@ -17,10 +17,10 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:#071d16;color:var(--cream);font-family:"DM Sans","DM Sans",sans-serif;overflow-x:hidden}
 body:before{content:"";position:fixed;inset:-35%;z-index:0;pointer-events:none;background:linear-gradient(125deg,#063d2d 0%,#075b3e 24%,#35101a 48%,#780f22 68%,#3d0713 86%,#052b20 100%);background-size:300% 300%;animation:christmasAurora 22s ease-in-out infinite alternate;opacity:.98}
 @keyframes christmasAurora{0%{background-position:0% 45%;transform:rotate(0deg) scale(1)}50%{background-position:100% 55%;transform:rotate(2deg) scale(1.06)}100%{background-position:35% 100%;transform:rotate(-1deg) scale(1.02)}}
-@media(prefers-reduced-motion:reduce){body:before{animation:none;background-position:50% 50%}}
+@media(prefers-reduced-motion:reduce){body:before{animation:none;background-position:50% 50%}.page-loader,.site{transition:none}.loader-mark{animation:none!important}}
 button,input,select,textarea{font:inherit}button{touch-action:manipulation}
 .snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}.flake{position:absolute;top:-25px;color:#fff9;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}@keyframes shine{to{background-position:220% center}}@keyframes rise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
-.site{position:relative;z-index:2}.template-concept{display:block;margin-top:4px;color:#f0d9a0;font-family:"Noto Sans Malayalam",sans-serif;font-size:10px;line-height:1.65;overflow-wrap:anywhere}.template-choice>*{min-width:0}.template-choice .template-copy{flex:1;min-width:0;overflow-wrap:anywhere}.preview-concept{margin:7px auto 0!important;max-width:460px;color:#f0d9a0!important;font-family:"Noto Sans Malayalam",sans-serif!important;font-size:11px!important;line-height:1.7!important}.top{padding:20px 18px 16px;text-align:center}.brand-logo{display:none}.brand-logo-image{display:none}.site-logo{display:block;width:min(260px,66vw);max-height:124px;object-fit:contain;margin:0 auto 12px;filter:drop-shadow(0 5px 12px #0003)}
+.site{position:relative;z-index:2;transition:opacity .35s ease}.site-loading .site{opacity:.12;pointer-events:none}.page-loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(ellipse at top,#17432e,#061a12 72%);opacity:1;visibility:visible;transition:opacity .35s ease,visibility .35s ease}.page-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}.loader-content{text-align:center;padding:24px}.loader-mark{width:54px;height:54px;margin:0 auto 16px;border:3px solid #ffffff30;border-top-color:var(--gold);border-right-color:var(--gold2);border-radius:50%;animation:loaderSpin .9s linear infinite}.loader-title{font:700 23px "Playfair Display",Georgia,serif;color:var(--gold2)}.loader-copy{margin-top:8px;color:#d9e5dc;font-size:12px;line-height:1.9}.loader-copy .ml{display:block;color:#f1dca6;font-family:"DM Sans",sans-serif}@keyframes loaderSpin{to{transform:rotate(360deg)}}.template-concept{display:block;margin-top:4px;color:#f0d9a0;font-family:"Noto Sans Malayalam",sans-serif;font-size:10px;line-height:1.65;overflow-wrap:anywhere}.template-choice>*{min-width:0}.template-choice .template-copy{flex:1;min-width:0;overflow-wrap:anywhere}.preview-concept{margin:7px auto 0!important;max-width:460px;color:#f0d9a0!important;font-family:"Noto Sans Malayalam",sans-serif!important;font-size:11px!important;line-height:1.7!important}.top{padding:20px 18px 16px;text-align:center}.brand-logo{display:none}.brand-logo-image{display:none}.site-logo{display:block;width:min(260px,66vw);max-height:124px;object-fit:contain;margin:0 auto 12px;filter:drop-shadow(0 5px 12px #0003)}
 .eyebrow{font-size:10px;letter-spacing:3.5px;font-weight:800;color:var(--gold)}.hero{font:700 clamp(42px,8vw,72px)/1.04 "Playfair Display",Georgia,serif;margin:13px 0 10px;color:var(--gold2);background:linear-gradient(90deg,#fff7dc,#e9c879,#fff,#dcb35c);background-size:220%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 12s linear infinite}
 .intro{max-width:680px;margin:auto;color:#e0e9e1;font-size:14px;line-height:1.9}.intro .ml{display:block;margin-top:5px;color:#f1dca6;font-family:"DM Sans",sans-serif}
 .music{margin-top:17px;border:1px solid #d8bd7a99;border-radius:30px;padding:10px 17px;background:#ffffff0a;color:var(--gold2);font-weight:700;font-size:12px;cursor:pointer}
@@ -75,7 +75,8 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 @media(max-width:560px){.template-grid{grid-template-columns:minmax(0,1fr);gap:10px}.template-choice{min-height:112px;padding:12px}.template-choice[aria-pressed="true"]{padding:11px}.template-thumb{width:66px;min-width:66px}.template-name{font-size:14px}.template-meta{font-size:11px}.template-concept{font-size:12px;line-height:1.5}}
 .frame-shape-name{position:absolute;z-index:2;left:3px;right:3px;bottom:4px;padding:2px 3px;border-radius:4px;background:#06150fd9;color:#fff2cf;font:700 7px/1.15 "DM Sans",Arial,sans-serif;text-align:center;letter-spacing:.2px;text-transform:uppercase;overflow-wrap:anywhere}.template-thumb{isolation:isolate}</style>
 </head>
-<body>
+<body class="site-loading">
+<div class="page-loader" id="pageLoader" role="status" aria-live="polite"><div class="loader-content"><div class="loader-mark" aria-hidden="true"></div><div class="loader-title">Christmas Greetings 2026</div><div class="loader-copy">Preparing your greeting studio…</div></div></div>
 <div class="snow" id="snow" aria-hidden="true"></div>
 <div class="site">
 <header class="top">
@@ -140,7 +141,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
  </div>
 </div>
 <div class="modal" id="previewModal" role="dialog" aria-modal="true"><div class="modal-box"><button class="btn btn-outline" id="closePreview" type="button">Close ✕</button><img class="full-image" id="bigCard" alt="Full-size Christmas greeting card"></div></div>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),canvas=$('card'),ctx=canvas.getContext('2d');
 const DRIVE_WEB_APP_URL='https://script.google.com/macros/s/AKfycbwRvL8E3fDHj1xJyi_DYpvswlGF4mAhRZOhqYWmx3AchuUWOKS322IHgss0EjLLJ4MI/exec';
@@ -167,37 +168,7 @@ const templates=[
 {id:'holly',name:'Holly Berry Classic',mood:'Deep wine · Evergreen',bg:'#30101b',bg2:'#10060c',panel:'#481a28',ink:'#fff4e8',accent:'#edce91',accent2:'#9fbd83',style:'holly',symbol:'🍒',font:'DM Sans'},
 {id:'ornament',name:'Golden Ornament',mood:'Obsidian · Polished gold',bg:'#171717',bg2:'#050505',panel:'#29251d',ink:'#fff7e8',accent:'#edc66c',accent2:'#a57a35',style:'ornament',symbol:'🔔',font:'Playfair Display'},
 {id:'village',name:'Snow Village Story',mood:'Ink blue · Frost white',bg:'#101d35',bg2:'#040a16',panel:'#1b2d49',ink:'#f4f8ff',accent:'#d9e8f8',accent2:'#8eaecb',style:'village',symbol:'🏘️',font:'Playfair Display'},
-{id:'bells',name:'Bells of Joy',mood:'Deep teal · Copper rose',bg:'#082d31',bg2:'#031215',panel:'#124349',ink:'#fff4e7',accent:'#e8c08b',accent2:'#c78365',style:'bells',symbol:'🔔',font:'DM Sans'},
-{id:'snowflake-luxe',name:'Snowflake Luxe',mood:'Frost blue · Pearl',style:'snow',symbol:'❄',bg:'#183b59',bg2:'#071827',panel:'#285575',ink:'#f5fbff',accent:'#cdeeff',accent2:'#8bbbd8',font:'Playfair Display',conceptEn:'Crystalline snowflakes and airy winter elegance.',conceptMl:'മഞ്ഞുതുള്ളികളുടെ ക്രിസ്റ്റൽ ഭംഗിയും ശീതകാല ലാളിത്യവും.'},
-{id:'midnight-choir',name:'Midnight Choir',mood:'Indigo · Candle gold',style:'bethlehem',symbol:'♫',bg:'#211a49',bg2:'#09071c',panel:'#332a63',ink:'#fff7e7',accent:'#e9cb81',accent2:'#9f8ad5',font:'Playfair Display',conceptEn:'A peaceful midnight choir mood with celestial accents.',conceptMl:'അർദ്ധരാത്രിയിലെ ഗായകസംഘത്തിന്റെ ശാന്തതയും നക്ഷത്ര അലങ്കാരങ്ങളും.'},
-{id:'ruby-velvet',name:'Ruby Velvet',mood:'Ruby · Blush gold',style:'starlight',symbol:'✦',bg:'#4a102b',bg2:'#160711',panel:'#641b3c',ink:'#fff0e8',accent:'#f0b7bd',accent2:'#c77b91',font:'Playfair Display',conceptEn:'Velvety ruby tones with soft blush-gold details.',conceptMl:'റൂബി നിറത്തിന്റെ പ്രൗഢിയും മൃദുവായ സ്വർണ്ണ-പിങ്ക് അലങ്കാരങ്ങളും.'},
-{id:'gingerbread',name:'Gingerbread Joy',mood:'Cocoa · Biscuit cream',style:'rustic',symbol:'🍪',bg:'#3c2418',bg2:'#160d08',panel:'#593822',ink:'#fff0d7',accent:'#e8bd87',accent2:'#bd8b61',font:'Playfair Display',conceptEn:'A cosy gingerbread palette with handmade warmth.',conceptMl:'ജിഞ്ചർബ്രെഡ് നിറങ്ങളും കൈപ്പണിയുടെ ഊഷ്മളതയും.'},
-{id:'ice-palace',name:'Ice Palace',mood:'Glacier · Silver',style:'window',symbol:'❅',bg:'#153e54',bg2:'#071722',panel:'#245a72',ink:'#f4fbff',accent:'#c4e9f4',accent2:'#83b8d0',font:'Playfair Display',conceptEn:'An elegant ice-palace look with frozen-glass tones.',conceptMl:'മഞ്ഞുകൊട്ടാരത്തിന്റെ തിളക്കവും ഐസ് ഗ്ലാസിന്റെ മനോഹര നിറങ്ങളും.'},
-{id:'cranberry-gold',name:'Cranberry Gold',mood:'Cranberry · Gold',style:'holly',symbol:'❣',bg:'#4c1526',bg2:'#170710',panel:'#692137',ink:'#fff3e8',accent:'#f2d18a',accent2:'#bf667c',font:'Playfair Display',conceptEn:'Cranberry richness with polished golden accents.',conceptMl:'ക്രാൻബെറി നിറത്തിന്റെ സമൃദ്ധിയും സ്വർണ്ണ അലങ്കാരങ്ങളും.'},
-{id:'starry-sky',name:'Starry Sky',mood:'Cosmic navy · Starlight',style:'bethlehem',symbol:'✦',bg:'#101a42',bg2:'#050817',panel:'#1b2c5a',ink:'#f8f6ff',accent:'#e5d5ff',accent2:'#a8b7ed',font:'Playfair Display',conceptEn:'A deep starry sky filled with wonder and hopeful light.',conceptMl:'പ്രതീക്ഷയുടെ വെളിച്ചം നിറഞ്ഞ നക്ഷത്രാകാശത്തിന്റെ വിസ്മയം.'},
-{id:'golden-manger',name:'Golden Manger',mood:'Olive · Candle gold',style:'nativity',symbol:'✧',bg:'#28351b',bg2:'#0b1408',panel:'#3a4b26',ink:'#fff8e5',accent:'#e7c36f',accent2:'#b99b53',font:'Playfair Display',conceptEn:'A reverent Nativity theme in warm golden tones.',conceptMl:'തിരുപ്പിറവിയുടെ ഭക്തിനിറവും ഊഷ്മള സ്വർണ്ണ നിറങ്ങളും.'},
-{id:'winter-rose',name:'Winter Rose',mood:'Rosewood · Frost pink',style:'poinsettia',symbol:'🌹',bg:'#4b1d35',bg2:'#170a16',panel:'#672a49',ink:'#fff3f4',accent:'#f1c3d6',accent2:'#c98cae',font:'Playfair Display',conceptEn:'Winter roses bring delicate floral beauty to the season.',conceptMl:'ശീതകാല റോസാപ്പൂക്കളുടെ മൃദുവായ പുഷ്പഭംഗി.'},
-{id:'sapphire-bells',name:'Sapphire Bells',mood:'Sapphire · Champagne',style:'bells',symbol:'🔔',bg:'#122c55',bg2:'#050c20',panel:'#1e4273',ink:'#f7f7ff',accent:'#f0d5a1',accent2:'#91b9e4',font:'Playfair Display',conceptEn:'Sapphire bells with a graceful celebratory shimmer.',conceptMl:'സഫയർ നീല മണികളും ആഘോഷത്തിന്റെ തിളക്കവും.'},
-{id:'forest-cabin',name:'Forest Cabin',mood:'Moss · Cedar',style:'rustic',symbol:'🏡',bg:'#1b3328',bg2:'#08150f',panel:'#2b4938',ink:'#f4f2e5',accent:'#c9b17a',accent2:'#9a7659',font:'Playfair Display',conceptEn:'A woodland cabin atmosphere with natural evergreen charm.',conceptMl:'വനത്തിലെ ചെറിയ വീടിന്റെ പ്രകൃതിഭംഗിയും നിത്യഹരിത ചാരുതയും.'},
-{id:'pearl-angel',name:'Pearl Angel',mood:'Pearl · Moon silver',style:'angelic',symbol:'🕊',bg:'#273447',bg2:'#0b111d',panel:'#3a4b62',ink:'#fbfbff',accent:'#e3e7f2',accent2:'#aebbd0',font:'Playfair Display',conceptEn:'Pearl-soft angelic styling with serene winter light.',conceptMl:'മുത്തിന്റെ മൃദുലതയും മാലാഖയുടെ ശാന്തമായ വെളിച്ചവും.'},
-{id:'copper-lantern',name:'Copper Lantern',mood:'Copper · Deep teal',style:'kerala',symbol:'🏮',bg:'#174044',bg2:'#061719',panel:'#245b5b',ink:'#fff4e2',accent:'#e4b078',accent2:'#b97855',font:'Playfair Display',conceptEn:'Copper lantern glow inspired by festive evenings.',conceptMl:'ചെമ്പ് വിളക്കിന്റെ തിളക്കവും ആഘോഷസന്ധ്യയുടെ ഊഷ്മളതയും.'},
-{id:'holly-noel',name:'Holly Noel',mood:'Pine · Berry red',style:'wreath',symbol:'❦',bg:'#0c3424',bg2:'#03110b',panel:'#17503a',ink:'#fff7e7',accent:'#e4c87b',accent2:'#ba4552',font:'Playfair Display',conceptEn:'Traditional holly leaves and berries in a classic Noel palette.',conceptMl:'ഹോളി ഇലകളും ബെറികളും ചേർന്ന പരമ്പരാഗത നോയൽ നിറക്കൂട്ട്.'},
-{id:'sugar-plum',name:'Sugar Plum',mood:'Plum · Lilac',style:'candy',symbol:'✧',bg:'#3a1b4e',bg2:'#11081b',panel:'#51286b',ink:'#fff2ff',accent:'#e5c5f1',accent2:'#b48ad2',font:'Playfair Display',conceptEn:'A whimsical sugar-plum palette with dreamy candy accents.',conceptMl:'ഷുഗർ പ്ലം മധുരത്തിന്റെ സ്വപ്നനിറങ്ങളും കളിയായ അലങ്കാരങ്ങളും.'},
-{id:'champagne-night',name:'Champagne Night',mood:'Charcoal · Champagne',style:'starlight',symbol:'✦',bg:'#29272d',bg2:'#09090d',panel:'#3c3842',ink:'#fff6e9',accent:'#f1d3a0',accent2:'#bba58a',font:'Playfair Display',conceptEn:'A sophisticated evening design with champagne highlights.',conceptMl:'ഷാംപെയ്ൻ തിളക്കമുള്ള ആഡംബര സായാഹ്ന രൂപകൽപ്പന.'},
-{id:'snowy-pines',name:'Snowy Pines',mood:'Pine green · Snow',style:'nordic',symbol:'🌲',bg:'#17352a',bg2:'#06130d',panel:'#254c39',ink:'#f4f8ef',accent:'#e3d8b0',accent2:'#a9c8b2',font:'Playfair Display',conceptEn:'Snow-covered pine branches in a clean Nordic composition.',conceptMl:'മഞ്ഞുപുതഞ്ഞ പൈൻ മരങ്ങളും നോർഡിക് ലാളിത്യവും.'},
-{id:'carol-book',name:'Carols & Classics',mood:'Burgundy · Ivory',style:'chapel',symbol:'♫',bg:'#471d2c',bg2:'#150810',panel:'#5f2b3b',ink:'#fff5e7',accent:'#e8d1a1',accent2:'#c58b9c',font:'Playfair Display',conceptEn:'A timeless carol-book mood with elegant classic details.',conceptMl:'പരമ്പരാഗത കരോൾ പുസ്തകത്തിന്റെ കാലാതീതമായ ഭംഗി.'},
-{id:'red-velvet-bow',name:'Red Velvet Bow',mood:'Velvet red · Gold',style:'candy',symbol:'🎀',bg:'#551522',bg2:'#19070b',panel:'#742438',ink:'#fff3e8',accent:'#e9c77a',accent2:'#d68d98',font:'Playfair Display',conceptEn:'A luxurious red-velvet ribbon theme for heartfelt wishes.',conceptMl:'ചുവന്ന വെൽവെറ്റ് റിബണിന്റെ ആഡംബരവും സ്നേഹപൂർണ്ണമായ ആശംസകളും.'},
-{id:'winter-morning',name:'Winter Morning',mood:'Dawn blue · Rose',style:'snow',symbol:'☼',bg:'#23435d',bg2:'#0b1b2b',panel:'#355c78',ink:'#fff7f0',accent:'#f0d3b5',accent2:'#b7d5e8',font:'Playfair Display',conceptEn:'A fresh winter morning palette filled with gentle optimism.',conceptMl:'പുതുമയും പ്രതീക്ഷയും നിറഞ്ഞ ശീതകാല പ്രഭാത നിറങ്ങൾ.'},
-{id:'holy-family',name:'Holy Family',mood:'Royal blue · Gold',style:'nativity',symbol:'✧',bg:'#1b2d51',bg2:'#070e20',panel:'#29436c',ink:'#fff6e3',accent:'#efcf80',accent2:'#a8bad9',font:'Playfair Display',conceptEn:'A reverent Holy Family concept with graceful sacred details.',conceptMl:'വിശുദ്ധ കുടുംബത്തിന്റെ ഭക്തിനിറവും മനോഹര അലങ്കാരങ്ങളും.'},
-{id:'ornate-wreath',name:'Ornate Wreath',mood:'Emerald · Antique gold',style:'wreath',symbol:'❦',bg:'#0c3928',bg2:'#03130c',panel:'#18523a',ink:'#fff7e7',accent:'#e7c57b',accent2:'#9ab88b',font:'Playfair Display',conceptEn:'An ornate evergreen wreath with antique-gold detailing.',conceptMl:'പുരാതന സ്വർണ്ണ അലങ്കാരങ്ങളുള്ള നിത്യഹരിത റീത്ത്.'},
-{id:'frosted-berry',name:'Frosted Berry',mood:'Ice lilac · Berry',style:'holly',symbol:'❄',bg:'#342b4d',bg2:'#0e0a1c',panel:'#4b3c6a',ink:'#fbf6ff',accent:'#d8d0f0',accent2:'#c18eae',font:'Playfair Display',conceptEn:'Frosted berries and cool lilac tones create a gentle winter mood.',conceptMl:'മഞ്ഞുതുള്ളി തട്ടിയ ബെറികളും ലിലാക് നിറങ്ങളും ചേർന്ന ശാന്തത.'},
-{id:'candle-wish',name:'Candle Wishes',mood:'Amber · Espresso',style:'candlelight',symbol:'🕯',bg:'#3b2418',bg2:'#120a06',panel:'#57351f',ink:'#fff3df',accent:'#e9bd70',accent2:'#c8894f',font:'Playfair Display',conceptEn:'A candlelit wish card with a comforting amber glow.',conceptMl:'മെഴുകുതിരിയുടെ വെളിച്ചം പകരുന്ന ആശ്വാസകരമായ ആംബർ തിളക്കം.'},
-{id:'christmas-market',name:'Christmas Market',mood:'Pine · Brick red',style:'rustic',symbol:'🎁',bg:'#2f3020',bg2:'#101107',panel:'#48462a',ink:'#fff4de',accent:'#e0bd7d',accent2:'#b65a4b',font:'Playfair Display',conceptEn:'A festive market-inspired design with handcrafted character.',conceptMl:'ക്രിസ്മസ് മാർക്കറ്റിന്റെ കൈപ്പണിഭംഗിയും ആഘോഷ നിറങ്ങളും.'},
-{id:'northern-lights',name:'Northern Lights',mood:'Aurora teal · Violet',style:'angelic',symbol:'✧',bg:'#123a48',bg2:'#050f20',panel:'#1c5360',ink:'#f3fbff',accent:'#a8e8d9',accent2:'#b6a8ec',font:'Playfair Display',conceptEn:'A magical aurora-inspired night with luminous teal and violet.',conceptMl:'നോർത്തേൺ ലൈറ്റ്സിന്റെ മാന്ത്രിക നീല-വയലറ്റ് തിളക്കം.'},
-{id:'classic-ivory',name:'Classic Ivory',mood:'Ivory · Old gold',style:'royal',symbol:'✧',bg:'#3b3328',bg2:'#110f0b',panel:'#514536',ink:'#fff8e9',accent:'#e8d39d',accent2:'#b59a62',font:'Playfair Display',conceptEn:'A timeless ivory stationery look with understated luxury.',conceptMl:'ഐവറി നിറത്തിന്റെ കാലാതീതമായ ഭംഗിയും ലളിതമായ ആഡംബരവും.'},
-{id:'berry-sprig',name:'Berry Sprig',mood:'Plum · Sage',style:'nordic',symbol:'❧',bg:'#35233b',bg2:'#0f0915',panel:'#4d3455',ink:'#fff5e9',accent:'#d9c69b',accent2:'#9bb79b',font:'Playfair Display',conceptEn:'Delicate berry sprigs with a natural botanical finish.',conceptMl:'ബെറി കൊമ്പുകളുടെ മൃദുവായ പ്രകൃതിദത്ത അലങ്കാരം.'},
-{id:'golden-star',name:'Golden Star',mood:'Midnight · Bright gold',style:'bethlehem',symbol:'★',bg:'#22213f',bg2:'#080817',panel:'#33315b',ink:'#fff8e6',accent:'#f2ce6e',accent2:'#c2a15b',font:'Playfair Display',conceptEn:'A radiant golden star leads this hopeful Christmas design.',conceptMl:'പ്രതീക്ഷയുടെ സന്ദേശം പകരുന്ന തിളക്കമുള്ള സ്വർണ്ണ നക്ഷത്രം.'},
-{id:'peace-dove',name:'Peace Dove',mood:'Teal · Pearl',style:'angelic',symbol:'🕊',bg:'#153d3b',bg2:'#061514',panel:'#245854',ink:'#f7fff9',accent:'#d8eee4',accent2:'#a5c8c0',font:'Playfair Display',conceptEn:'A peaceful dove theme symbolising harmony and goodwill.',conceptMl:'സമാധാനവും സൗഹൃദവും പ്രതിനിധീകരിക്കുന്ന പ്രാവിന്റെ രൂപം.'}
+{id:'bells',name:'Bells of Joy',mood:'Deep teal · Copper rose',bg:'#082d31',bg2:'#031215',panel:'#124349',ink:'#fff4e7',accent:'#e8c08b',accent2:'#c78365',style:'bells',symbol:'🔔',font:'DM Sans'}
 ];
 const brightPalettes=[
 ["#176b54","#0b493d","#287d61","#fff9e9","#ffe19a","#e8a85e"],
@@ -251,6 +222,38 @@ const brightPalettes=[
 ["#342b67","#1b1741","#51488c","#fff9f1","#f3dc9c","#aaa3df"],
 ["#3c654b","#203e32","#5b8966","#fff9ec","#e7d5a0","#b7c99b"]
 ];
+templates.push(
+{id:'moonlit',name:'Moonlit Cathedral',mood:'Indigo · Moon silver',style:'window',symbol:'☾',font:'Playfair Display'},
+{id:'rubyglass',name:'Ruby Glass',mood:'Ruby · Frost pearl',style:'chapel',symbol:'✧',font:'Playfair Display'},
+{id:'frostedpine',name:'Frosted Pine',mood:'Glacier · Pine green',style:'evergreen',symbol:'❄',font:'Playfair Display'},
+{id:'goldenhour',name:'Golden Hour',mood:'Saffron · Burnished bronze',style:'candlelight',symbol:'✦',font:'Playfair Display'},
+{id:'lavender',name:'Lavender Noel',mood:'Lavender · Soft champagne',style:'poinsettia',symbol:'✿',font:'Playfair Display'},
+{id:'arcticrose',name:'Arctic Rose',mood:'Ice rose · Deep navy',style:'angelic',symbol:'❄',font:'Playfair Display'},
+{id:'copperfield',name:'Copperfield Christmas',mood:'Copper · Forest',style:'rustic',symbol:'❖',font:'Playfair Display'},
+{id:'holywinter',name:'Holy Winter',mood:'Cobalt · Candle ivory',style:'nativity',symbol:'✦',font:'Playfair Display'},
+{id:'pearlnight',name:'Pearl Night',mood:'Charcoal · Pearl',style:'starlight',symbol:'✧',font:'Playfair Display'},
+{id:'mistletoe',name:'Mistletoe Manor',mood:'Moss · Cranberry',style:'holly',symbol:'❧',font:'Playfair Display'},
+{id:'santorini',name:'Santorini Noel',mood:'Mediterranean blue · White',style:'snow',symbol:'✧',font:'Playfair Display'},
+{id:'rosewood',name:'Rosewood Elegance',mood:'Rosewood · Blush gold',style:'bells',symbol:'❀',font:'Playfair Display'},
+{id:'everfrost',name:'Everfrost Palace',mood:'Teal · Platinum',style:'village',symbol:'❄',font:'Playfair Display'},
+{id:'starcrown',name:'Star Crown',mood:'Royal violet · Pale gold',style:'bethlehem',symbol:'✶',font:'Playfair Display'},
+{id:'gingerbread',name:'Gingerbread Lane',mood:'Cinnamon · Vanilla',style:'candy',symbol:'✦',font:'Playfair Display'},
+{id:'winterberry',name:'Winterberry',mood:'Mulberry · Sage',style:'wreath',symbol:'❀',font:'Playfair Display'},
+{id:'crystal',name:'Crystal Radiance',mood:'Crystal blue · Silver',style:'window',symbol:'◇',font:'Playfair Display'},
+{id:'emberglow',name:'Ember Glow',mood:'Ember · Warm ivory',style:'candlelight',symbol:'✧',font:'Playfair Display'},
+{id:'celestial',name:'Celestial Christmas',mood:'Midnight violet · Starlight',style:'angelic',symbol:'☼',font:'Playfair Display'},
+{id:'royalivy',name:'Royal Ivy',mood:'Ivy · Antique ivory',style:'nordic',symbol:'❧',font:'Playfair Display'},
+{id:'aurora',name:'Aurora Glow',mood:'Teal · Arctic mint',style:'snow',symbol:'✧',font:'Playfair Display'},
+{id:'cranberry',name:'Cranberry Velvet',mood:'Berry · Soft gold',style:'poinsettia',symbol:'✿',font:'Playfair Display'},
+{id:'sapphire',name:'Sapphire Celebration',mood:'Sapphire · Silver',style:'window',symbol:'✦',font:'Playfair Display'},
+{id:'blush',name:'Blush Champagne',mood:'Blush · Rose gold',style:'starlight',symbol:'✧',font:'Playfair Display'},
+{id:'citrus',name:'Golden Citrus',mood:'Amber · Cream',style:'bells',symbol:'✺',font:'DM Sans'},
+{id:'meadow',name:'Winter Meadow',mood:'Sage · Ivory',style:'nordic',symbol:'❄',font:'Playfair Display'},
+{id:'orchid',name:'Orchid Dream',mood:'Orchid · Pearl',style:'angelic',symbol:'✧',font:'Playfair Display'},
+{id:'coral',name:'Coral Celebration',mood:'Coral · Peach',style:'candy',symbol:'✦',font:'DM Sans'},
+{id:'glacier',name:'Glacier Lights',mood:'Ice blue · Silver',style:'village',symbol:'❄',font:'Playfair Display'},
+{id:'champagne',name:'Champagne Royale',mood:'Champagne · Bronze',style:'ornament',symbol:'✦',font:'Playfair Display'}
+);
 templates.forEach((t,i)=>{[t.bg,t.bg2,t.panel,t.ink,t.accent,t.accent2]=brightPalettes[i]});
 const STYLE_CONCEPTS={
 royal:{en:'Royal Christmas elegance with rich ornament details.',ml:"സമ്പന്നമായ അലങ്കാരങ്ങളോടെ രാജകീയ ക്രിസ്മസ് ഭംഗി."},
@@ -274,7 +277,7 @@ ornament:{en:'Polished ornament details with a sophisticated finish.',ml:"മി
 village:{en:'A storybook winter village with cosy seasonal charm.',ml:"മഞ്ഞുപുതഞ്ഞ ഗ്രാമത്തിന്റെ കഥാപുസ്തകസമാനമായ മനോഹാരിത."},
 bells:{en:'Joyful bell motifs with bright celebratory accents.',ml:"ആഘോഷത്തിന്റെ സന്തോഷം പകരുന്ന മണികളുടെ മനോഹരമായ രൂപങ്ങൾ."}
 };
-templates.forEach(t=>{const c=STYLE_CONCEPTS[t.style]||{en:'A distinctive festive design with a coordinated colour palette.',ml:'ഒത്തിണങ്ങിയ നിറങ്ങളോടുകൂടിയ പ്രത്യേക ആഘോഷ ഡിസൈൻ.'};t.conceptEn=t.conceptEn||c.en;t.conceptMl=t.conceptMl||c.ml;});
+templates.forEach(t=>{const c=STYLE_CONCEPTS[t.style]||{en:'A distinctive festive design with a coordinated colour palette.',ml:'ഒത്തിണങ്ങിയ നിറങ്ങളോടുകൂടിയ പ്രത്യേക ആഘോഷ ഡിസൈൻ.'};t.conceptEn=c.en;t.conceptMl=c.ml;});
 if(templates.length!==50||new Set(templates.map(t=>t.id)).size!==50||new Set(templates.map(t=>t.name)).size!==50)throw new Error('Template catalogue integrity check failed: expected 50 unique IDs and names.');
 let activeTemplate=templates[0];
 const design={name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,gold:activeTemplate.accent};
@@ -386,7 +389,6 @@ function photoSpec(t){
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
  switch(p.shape){
- case 'rounded':c.roundRect(x,y,w,h,Math.min(p.r||30,Math.min(w,h)/2));break;
  case 'circle':case 'oval':c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);break;
  case 'shield':c.moveTo(x+w*.5,y);c.lineTo(x+w,y+h*.12);c.lineTo(x+w*.9,y+h*.68);c.quadraticCurveTo(x+w*.78,y+h*.9,x+w*.5,y+h);c.quadraticCurveTo(x+w*.22,y+h*.9,x+w*.1,y+h*.68);c.lineTo(x,y+h*.12);c.closePath();break;
  case 'ticket':{const r=Math.min(34,h*.09);c.roundRect(x,y,w,h,r);c.moveTo(x,y+h*.32);c.arc(x,y+h*.32,r,Math.PI*1.5,Math.PI*.5,true);c.moveTo(x+w,y+h*.32);c.arc(x+w,y+h*.32,r,Math.PI*.5,Math.PI*1.5,true);break}
@@ -604,6 +606,8 @@ const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion
 if(!reduceMotion){for(let i=0;i<18;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%5?'❄':'✦';f.style.left=Math.random()*100+'%';f.style.animationDuration=(14+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.fontSize=(8+Math.random()*12)+'px';$('snow').append(f)}}
 trackEvent('page_view');
 drawCard();
-
+const revealStudio=()=>{document.body.classList.remove('site-loading');const loader=$('pageLoader');if(loader){loader.classList.add('is-hidden');loader.setAttribute('aria-hidden','true');}};
+requestAnimationFrame(revealStudio);
+setTimeout(revealStudio,2500);
 </script>
 </body></html>
