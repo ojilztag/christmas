@@ -1,22 +1,33 @@
 # OJILZTAG.COM — Christmas Greetings 2026
 
 ## Live project
-- Website: https://ojilztag.github.io/christmas/
-- Repository: https://github.com/ojilztag/christmas
+- Website: https://greetings.ojilztag.com
+- Repository: https://github.com/ojilztag/greetings.ojilztag.com
 - Apps Script Web App: https://script.google.com/macros/s/AKfycbwRvL8E3fDHj1xJyi_DYpvswlGF4mAhRZOhqYWmx3AchuUWOKS322IHgss0EjLLJ4MI/exec
 - Admin dashboard: append `?admin=1` to the Apps Script Web App URL.
+
+## Consistent frame and responsive layout
+- All 50 card templates use one 1200 × 1600 portrait canvas (3:4) and a shared frame specification.
+- Photo frames share the same width, height and placement across every template; only the decorative mask and colour treatment differ.
+- Poster outer/inner border geometry and the message panel use shared coordinates to keep margins and spacing consistent.
+- Preview canvas, template thumbnails and the crop editor use the same 3:4 ratio.
+- Tablet and mobile layouts use a consistent spacing scale and a single-column layout below 900px.
 
 ## Public greeting experience
 - Responsive mobile-first English + Malayalam greeting creator.
 - Premium forest-green and warm-gold identity with high-contrast controls and Malayalam typography.
-- Ten genuinely different greeting-card templates: Royal Nativity, Winter Snow, Bethlehem Night, Poinsettia Red, Nordic Evergreen, Candy Christmas, Kerala Festive, Cathedral Window, Rustic Christmas and Starlight Luxe. Each has its own palette, decorative treatment, photo frame, layout and typography.
-- Visitors can select any template from a visual 10-card chooser; the live preview updates immediately and the chosen template is recorded in design analytics.
+- 50 uniquely named greeting-card templates with stable internal IDs, 50 unique colour palettes and 50 distinct photo-frame silhouettes. Every design keeps its own artwork and visual character while sharing one measured 1200 × 1600 (3:4) canvas, photo-frame bounding box, safe margins and message area.
+- The 50 official display names are: Royal Nativity, Winter Snow, Bethlehem Night, Poinsettia Red, Nordic Evergreen, Candy Christmas, Kerala Festive, Cathedral Window, Rustic Christmas, Starlight Luxe, Holy Night Nativity, Christmas Chapel, Evergreen Palace, Wreath & Ribbon, Candlelight Blessing, Angelic Snowfall, Holly Berry Classic, Golden Ornament, Snow Village Story, Bells of Joy, Moonlit Cathedral, Ruby Glass, Frosted Pine, Golden Hour, Lavender Noel, Arctic Rose, Copperfield Christmas, Holy Winter, Pearl Night, Mistletoe Manor, Santorini Noel, Rosewood Elegance, Everfrost Palace, Star Crown, Gingerbread Lane, Winterberry, Crystal Radiance, Ember Glow, Celestial Christmas, Royal Ivy, Aurora Glow, Cranberry Velvet, Sapphire Celebration, Blush Champagne, Golden Citrus, Winter Meadow, Orchid Dream, Coral Celebration, Glacier Lights and Champagne Royale.
+- The 50-card chooser shows each design's colour mood and a short English + Malayalam concept. Selecting a design updates the preview and analytics without changing its stable ID.
+- Preview, photo cropper and thumbnails use the same 3:4 proportion. Photo borders, decorative elements, text blocks and footer are kept in separate safe zones so the frame does not cover text.
 - Malayalam typefaces include Noto Sans Malayalam, Noto Serif Malayalam, Manjari, Gayathri and Anek Malayalam; the card applies a font pairing per template.
 - Portrait 3:4 canvas retains OJILZTAG.COM identity.
 - Photo upload opens the crop editor immediately; square crop, drag-to-position, zoom in/out and reset.
-- 50 ready-made English and Malayalam greeting messages, plus editable custom message.
+- 100 ready-made English greeting messages, plus an editable custom message field that supports English and Malayalam.
 - Live preview, full-resolution PNG download, native image sharing where supported, direct WhatsApp chat opening, and copyable website link.
-- Christmas bells are user-controlled; sound does not autoplay.
+- Christmas bells start only when the visitor explicitly presses the music control; sound never starts from an unrelated tap.
+- A lightweight bilingual loading screen waits for the initial font set and first card render, then fades away smoothly.
+- Long messages use grapheme-aware wrapping and a responsive text-fit routine to avoid clipping, including Malayalam text.
 - Public review, referral and Gift Box campaign UI has been removed.
 
 ## Photo storage and privacy
