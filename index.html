@@ -334,7 +334,7 @@ $('zoomIn').onclick=()=>{if(cropper){cropper.zoom(.1);trackEvent('crop_adjusted'
 $('zoomOut').onclick=()=>{if(cropper){cropper.zoom(-.1);trackEvent('crop_adjusted',{channel:'minus'})}};
 $('resetCrop').onclick=()=>{if(cropper){cropper.reset();trackEvent('crop_reset')}};
 window.addEventListener('resize',()=>{if(cropper){const box=$('cropModal').querySelector('.modal-box'),stage=$('cropStage'),ratio=FRAME_SYSTEM.ratio,available=Math.max(180,Math.min(480,box.clientWidth-30)),maxHeight=Math.max(180,Math.min(window.innerHeight*.48,520)),width=Math.min(available,maxHeight*ratio);stage.style.width=Math.round(width)+'px';stage.style.height=Math.round(width/ratio)+'px';cropper.resize()}});
-function getPhotoCanvas(width=1200,height=1200){const out=document.createElement('canvas');out.width=Math.max(1,Math.round(width));out.height=Math.max(1,Math.round(height));const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,out.width,out.height);if(loaded&&photo.complete&&photo.naturalWidth){const scale=Math.max(out.width/photo.naturalWidth,out.height/photo.naturalHeight),sw=out.width/scale,sh=out.height/scale,sx=(photo.naturalWidth-sw)/2,sy=(photo.naturalHeight-sh)/2;c.drawImage(photo,sx,sy,sw,sh,0,0,out.width,out.height)}return out}
+function getPhotoCanvas(width=1200,height=1200){const out=document.createElement('canvas');out.width=Math.max(1,Math.round(width));out.height=Math.max(1,Math.round(height));const c=out.getContext('2d');c.fillStyle=activeTemplate?.panel||'#f7f1e5';c.fillRect(0,0,out.width,out.height);if(loaded&&photo.complete&&photo.naturalWidth){const scale=Math.min(out.width/photo.naturalWidth,out.height/photo.naturalHeight),dw=photo.naturalWidth*scale,dh=photo.naturalHeight*scale,dx=(out.width-dw)/2,dy=(out.height-dh)/2;c.drawImage(photo,dx,dy,dw,dh)}return out}
 function getSquareCanvas(size=1000){return getPhotoCanvas(size,size)}
 function rounded(c,x,y,w,h,r,fill,stroke,line=1){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=line;c.strokeStyle=stroke;c.stroke()}}
 function star(c,x,y,r,color,points=4){c.save();c.translate(x,y);c.beginPath();for(let i=0;i<points*2;i++){const a=-Math.PI/2+i*Math.PI/points,rr=i%2?r:r*.18;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.closePath();c.fillStyle=color;c.fill();c.restore()}
@@ -378,63 +378,13 @@ const FRAME_SYSTEM=Object.freeze({
  message:{x:105,y:1060,w:990,h:260}
 });
 function photoSpec(t){
- const layouts=[
- {shape:'arch'},
- {shape:'circle'},
- {shape:'oval'},
- {shape:'diamond'},
- {shape:'hex'},
- {shape:'shield'},
- {shape:'heart'},
- {shape:'star'},
- {shape:'scallop'},
- {shape:'ticket'},
- {shape:'capsule'},
- {shape:'octagon'},
- {shape:'leaf'},
- {shape:'notched'},
- {shape:'cross'},
- {shape:'pentagon'},
- {shape:'heptagon'},
- {shape:'decagon'},
- {shape:'parallelogram'},
- {shape:'trapezoid'},
- {shape:'cloud'},
- {shape:'burst'},
- {shape:'quatrefoil'},
- {shape:'tombstone'},
- {shape:'wave'},
- {shape:'bookmark'},
- {shape:'kite'},
- {shape:'shield2'},
- {shape:'round-arch'},
- {shape:'rounded',r:54},
- {shape:'rounded-scallop'},
- {shape:'arch-window'},
- {shape:'double-arch'},
- {shape:'pointed-arch'},
- {shape:'shield-pointed'},
- {shape:'bracket'},
- {shape:'concave'},
- {shape:'wave-top'},
- {shape:'wave-bottom'},
- {shape:'ribbon'},
- {shape:'crest'},
- {shape:'hex-rounded'},
- {shape:'leaf-tall'},
- {shape:'diamond-cut'},
- {shape:'notched-arch'},
- {shape:'crown'},
- {shape:'scallop-oval'},
- {shape:'ticket-corner'},
- {shape:'cross-medallion'},
- {shape:'teardrop'}
- ];
  const index=Math.max(0,templates.findIndex(item=>item.id===t.id));
- // One shared portrait geometry for every design keeps the photo-to-message
- // border gap identical, regardless of the selected mask or colour palette.
+ // Keep every face fully visible inside a safe portrait window. Design identity
+ // is carried by the colour, corner treatment and surrounding artwork, never
+ // by a mask that cuts into the face or hides the photograph.
  const {width:w,height:h,top:y}=FRAME_SYSTEM.photo;
- return {...layouts[index],x:Math.round((FRAME_SYSTEM.width-w)/2),y,w,h};
+ const radii=[22,30,38,46,54];
+ return {shape:'rounded',r:radii[index%radii.length],x:Math.round((FRAME_SYSTEM.width-w)/2),y,w,h};
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
@@ -490,14 +440,17 @@ function tracePhotoShape(c,p,expand=0){
 }
 function drawPhotoFrame(t){
  const c=ctx,p=photoSpec(t),has=loaded&&photo.complete&&photo.naturalWidth;
- c.save();c.shadowColor='#00000088';c.shadowBlur=16;c.shadowOffsetY=6;c.fillStyle=t.panel;tracePhotoShape(c,p,20);c.fill();c.restore();
- c.save();c.lineJoin='round';c.lineWidth=15;c.strokeStyle=t.accent;tracePhotoShape(c,p,18);c.stroke();
- c.lineWidth=4;c.strokeStyle=t.accent2;tracePhotoShape(c,p,8);c.stroke();
- c.lineWidth=1.8;c.strokeStyle=t.ink;c.globalAlpha=.58;tracePhotoShape(c,p,1);c.stroke();c.restore();
- c.save();tracePhotoShape(c,p);c.clip();
+ // A soft portrait rectangle preserves the complete face and avoids aggressive
+ // crown, heart or star cut-outs. Every design keeps the same safe photo bounds.
+ c.save();c.shadowColor='#00000088';c.shadowBlur=16;c.shadowOffsetY=6;c.fillStyle=t.panel;c.beginPath();c.roundRect(p.x-20,p.y-20,p.w+40,p.h+40,p.r+20);c.fill();c.restore();
+ c.save();c.lineJoin='round';c.lineWidth=15;c.strokeStyle=t.accent;c.beginPath();c.roundRect(p.x-18,p.y-18,p.w+36,p.h+36,p.r+18);c.stroke();
+ c.lineWidth=4;c.strokeStyle=t.accent2;c.beginPath();c.roundRect(p.x-8,p.y-8,p.w+16,p.h+16,p.r+8);c.stroke();c.restore();
+ c.save();c.beginPath();c.roundRect(p.x,p.y,p.w,p.h,p.r);c.clip();
  if(has){const fitted=getPhotoCanvas(p.w,p.h);c.drawImage(fitted,p.x,p.y,p.w,p.h)}
  else{c.fillStyle=t.panel;c.fillRect(p.x,p.y,p.w,p.h);star(c,p.x+p.w/2,p.y+p.h/2-24,38,t.accent,4);c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';c.font='700 29px "DM Sans",Arial';c.fillText('YOUR PHOTO',p.x+p.w/2,p.y+p.h/2+42)}
- c.restore();return p;
+ c.restore();
+ c.save();c.strokeStyle=t.ink;c.globalAlpha=.55;c.lineWidth=2;c.beginPath();c.roundRect(p.x+5,p.y+5,p.w-10,p.h-10,Math.max(8,p.r-5));c.stroke();c.restore();
+ return p;
 }
 function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,weight='500'){
  const source=String(text||'').trim(),seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter('ml',{granularity:'grapheme'}):null;
