@@ -235,3 +235,19 @@ function adminSetRewardStatus(key,code,status){
 function getApprovedReviews_(){
   return getSheet_('Reviews').getDataRange().getValues().slice(1).filter(r=>r[0]&&r[5]==='APPROVED').slice(-30).reverse().map(r=>({name:r[2],rating:r[3],message:r[4],time:r[1]}));
 }
+
+/**
+ * Run once manually from the Apps Script editor to grant/verify Drive access
+ * and initialize the private photo storage folder.
+ */
+function authorizeChristmasDrive() {
+  const root = getRootFolder_();
+  const files = root.getFiles();
+  const spreadsheetId = PropertiesService.getScriptProperties().getProperty('CHRISTMAS_DB_ID');
+  if (!spreadsheetId) throw new Error('Run setupChristmasAdmin() first.');
+  const ss = SpreadsheetApp.openById(spreadsheetId);
+  Logger.log('Drive access authorized. Storage folder: ' + root.getName());
+  Logger.log('Storage folder URL: ' + root.getUrl());
+  Logger.log('Admin database: ' + ss.getUrl());
+  return {driveFolderUrl: root.getUrl(), databaseUrl: ss.getUrl()};
+}
