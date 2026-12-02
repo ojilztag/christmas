@@ -386,9 +386,15 @@ renderTemplateChoices();
 function photoFrameName(t){const i=Math.max(0,templates.findIndex(item=>item.id===t.id));return PHOTO_FRAME_NAMES[i]||'Portrait';}
 function photoSpec(t){
  const index=Math.max(0,templates.findIndex(item=>item.id===t.id));
- // Restore the historical design rule: 50 distinct silhouettes on one measured photo bounding box.
+ // Each card uses its own frame silhouette inside the same reserved photo row.
  const {width:w,height:h,top:y}=FRAME_SYSTEM.photo;
  return {shape:PHOTO_FRAME_SHAPES[index]||'rounded',r:30,x:Math.round((FRAME_SYSTEM.width-w)/2),y,w,h};
+}
+function clipToSideRails(c){
+ const r=FRAME_SYSTEM.rows.rails;c.beginPath();
+ c.rect(r.left,r.top,r.leftWidth,r.bottom-r.top);
+ c.rect(r.right,r.top,r.rightWidth,r.bottom-r.top);
+ c.clip();
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();
