@@ -585,8 +585,18 @@ function drawFestiveBridge(c,t,index){
 function drawCard(){
  const c=ctx,w=FRAME_SYSTEM.width,h=FRAME_SYSTEM.height,t=activeTemplate;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
  const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,t.bg);bg.addColorStop(.48,t.bg2);bg.addColorStop(1,t.bg);c.fillStyle=bg;c.fillRect(0,0,w,h);drawPremiumPosterFrame(c,t);
- if(['snow','angelic','village'].includes(t.style)){for(let i=0;i<72;i++){const x=(i*137+33)%w,y=(i*179+41)%h;c.globalAlpha=.14;c.fillStyle=t.ink;c.beginPath();c.arc(x,y,2+i%4,0,Math.PI*2);c.fill()}c.globalAlpha=1}
- if(['poinsettia','candy','kerala','rustic','starlight','nativity','chapel','evergreen','wreath','candlelight','angelic','holly','ornament','village','bells'].includes(t.style)){c.save();c.globalAlpha=.2;c.strokeStyle=t.accent2;c.lineWidth=3;for(let i=0;i<8;i++){const x=i%2?1080:120,y=145+i*175;c.beginPath();c.arc(x,y,12+(i%3)*7,0,Math.PI*2);c.stroke()}c.restore()}
+ if(['snow','angelic','village'].includes(t.style)){
+  // Snow texture stays in the side rails, clear of the photo and message rows.
+  c.save();clipToSideRails(c);
+  for(let i=0;i<36;i++){const y=390+(i*179+41)%570,dx=(i*137+33)%210;c.globalAlpha=.14;c.fillStyle=t.ink;
+   for(const x of [92+dx,1108-dx]){c.beginPath();c.arc(x,y,2+i%4,0,Math.PI*2);c.fill()}
+  }c.globalAlpha=1;c.restore();
+ }
+ if(['poinsettia','candy','kerala','rustic','starlight','nativity','chapel','evergreen','wreath','candlelight','angelic','holly','ornament','village','bells'].includes(t.style)){
+  c.save();clipToSideRails(c);c.globalAlpha=.2;c.strokeStyle=t.accent2;c.lineWidth=3;
+  for(let i=0;i<8;i++){const x=i%2?1080:120,y=145+i*175;c.beginPath();c.arc(x,y,12+(i%3)*7,0,Math.PI*2);c.stroke()}
+  c.restore()
+ }
  const occasion='both';
  const titleLines=occasion==='both'?['Merry Christmas &','Happy New Year']:[occasion==='newyear'?'Happy New Year':'Merry Christmas'];
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.accent;c.font='700 21px "DM Sans",Arial';c.fillText('LOVE · PEACE · HOPE',600,88);
