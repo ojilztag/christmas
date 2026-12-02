@@ -677,7 +677,7 @@ async function saveCardToDrive(){
   setStatus('mainStatus','കാർഡ് Drive-ലേക്ക് സേവ് ചെയ്യാനുള്ള അഭ്യർത്ഥന അയച്ചു. Admin Dashboard-ൽ രേഖ പരിശോധിക്കാം.');
   return cardBlob;
  })().catch(err=>{driveSavePromise=null;setStatus('mainStatus','Drive-ലേക്ക് സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല: '+err.message);throw err});
- return driveSavePromise;
+ const saved=await driveSavePromise;driveSavePromise=null;return saved;
 }
 async function downloadCard(){drawCard();const blob=await blobOf(canvas);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=currentId+'_CHRISTMAS_GREETING.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return blob}
 $('download').onclick=async()=>{try{await saveCardToDrive();await downloadCard();trackEvent('download');setStatus('mainStatus','✓ കാർഡ് ഡൗൺലോഡ് ചെയ്തു. Drive സേവ് അഭ്യർത്ഥനയും അയച്ചു.')}catch(e){try{await downloadCard();trackEvent('download');setStatus('mainStatus','കാർഡ് ഡൗൺലോഡ് ചെയ്തു. Drive സേവ് നില പരിശോധിക്കുക.')}catch(x){setStatus('mainStatus','Download failed: '+x.message)}}};
