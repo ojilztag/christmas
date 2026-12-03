@@ -86,9 +86,62 @@ function driveHealth_() {
 
 function verifyChristmasDriveSystem() {
   const report = driveHealth_();
-  Logger.log(JSON.stringify(report,null,2));
-  if (!report.setupConfigured) throw new Error(report.message);
-  return report;
+  const checks = {
+    driveConfigured: report.setupConfigured,
+    rootHasOnlyExpectedItems: false,
+    photoFolderContainsOnlyOriginals: false,
+    statisticsHasOnlyEventsSheet: false,
+    adminCredentialsConfigured: !!(P.getProperty('ADMIN_SALT') && P.getProperty('ADMIN_HASH'))
+  };
+  if (!report.setupConfigured) {
+    Logger.log(JSON.stringify({ok:false,report:report,checks:checks},null,2));
+    throw new Error(report.message);
+  }
+
+  const root = folderProp_('DRIVE_ROOT_ID');
+  const photoFolder = folderProp_('ORIGINAL_FOLDER_ID');
+  const rootFolderNames = [];
+  const rootFileNames = [];
+  const folderIterator = root.getFolders();
+  while (folderIterator.hasNext()) rootFolderNames.push(folderIterator.next().getName());
+  const fileIterator = root.getFiles();
+  while (fileIterator.hasNext()) rootFileNames.push(fileIterator.next().getName());
+  checks.rootHasOnlyExpectedItems =
+    rootFolderNames.length === 1 && rootFolderNames[0] === SYS.PHOTOS &&
+    rootFileNames.length === 1 && rootFileNames[0] === SYS.STATS_FILE;
+
+  let photosValid = true;
+  let photoCount = 0;
+  const photos = photoFolder.getFiles();
+  while (photos.hasNext()) {
+    const file = photos.next();
+    photoCount++;
+    const validMime = /^image\/(jpeg|png|webp)$/i.test(file.getMimeType());
+    const validName = / - FULL\.(jpg|png|webp)$/i.test(file.getName());
+    const validDescription = /^OJILZTAG_GREETING_ID:[A-Za-z0-9_-]{1,80}$/.test(file.getDescription() || '');
+    if (!validMime || !validName || !validDescription) photosValid = false;
+  }
+  checks.photoFolderContainsOnlyOriginals = photosValid;
+
+  const spreadsheet = SpreadsheetApp.openById(P.getProperty('ANALYTICS_SHEET_ID'));
+  const sheets = spreadsheet.getSheets();
+  const expectedHeaders = ['Event ID','Timestamp','Event Type','Visitor ID','Session ID','Channel'];
+  const actualHeaders = sheets.length ? sheets[0].getRange(1,1,1,expectedHeaders.length).getValues()[0] : [];
+  checks.statisticsHasOnlyEventsSheet =
+    sheets.length === 1 && sheets[0].getName() === 'Events' &&
+    expectedHeaders.every((header,index) => actualHeaders[index] === header);
+
+  const result = {
+    ok: Object.keys(checks).every(key => checks[key]),
+    checks: checks,
+    photoCount: photoCount,
+    rootUrl: root.getUrl(),
+    photoFolderUrl: photoFolder.getUrl(),
+    statisticsUrl: spreadsheet.getUrl()
+  };
+  Logger.log(JSON.stringify(result,null,2));
+  if (!result.ok) throw new Error('Clean Drive verification failed. Review the checks in the execution log.');
+  return result;
 }
 
 function doPost(e) {
@@ -127,7 +180,7 @@ function uploadOriginal_(data) {
   const bytes = Utilities.base64Decode(String(data.originalBase64).replace(/^data:[^,]+,/,''));
   if (!bytes.length || bytes.length > SYS.MAX_ORIGINAL) throw new Error('Photo size is invalid.');
   const folder = folderProp_('ORIGINAL_FOLDER_ID');
-  const title = clean_(data.to || data.title || 'Greeting Photo',100).replace(/[\\/:*?"<>|]/g,' ').split(' ').filter(Boolean).join(' ') || 'Greeting Photo';
+  const title = clean_(data.to || data.title || 'Greeting Photo',100).replace(/[\/:*?"<>|]/g,' ').split(' ').filter(Boolean).join(' ') || 'Greeting Photo';
   const name = title + ' - ' + safeId_(creationId) + ' - FULL' + ext_(mime);
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -192,7 +245,7 @@ function listPhotoFiles_(folder) {
   const iterator = folder.getFiles(), photos = [];
   while (iterator.hasNext()) {
     const file = iterator.next();
-    if (!/^image\\//i.test(file.getMimeType())) continue;
+    if (!/^image\//i.test(file.getMimeType())) continue;
     photos.push({title:file.getName(),createdAt:file.getDateCreated().toISOString(),sizeBytes:file.getSize(),url:file.getUrl()});
   }
   photos.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));

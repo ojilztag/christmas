@@ -40,6 +40,17 @@ Important: the setup function is destructive to this app's existing Drive data. 
 10. Open https://greetings.ojilztag.com/ and complete the smoke tests below.
 11. Open the deployed Web App URL with ?admin=1 and sign in with the one-time password.
 
+## Clean-system verification
+
+After `setupChristmasDriveSystem()`, run `verifyChristmasDriveSystem()`. It now checks all of the following before the setup is considered valid:
+
+- The app Drive root contains exactly one `Original Photos` folder and one `GREETINGS_STATISTICS` spreadsheet.
+- The Original Photos folder contains only supported image files named with the `FULL` suffix and the app's greeting-ID marker.
+- The statistics spreadsheet contains exactly one `Events` sheet with the expected six columns.
+- The admin password hash and salt are present.
+
+The verification reports the number of stored original photos and direct links to the new app folders and spreadsheet. A successful static code check or mock test is not a substitute for running this verification in the connected Apps Script project.
+
 ## Required smoke tests
 
 - Website loads and the startup loader disappears.
