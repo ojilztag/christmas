@@ -1,350 +1,324 @@
-/** OJILZTAG Greetings — clean photo + aggregate analytics backend.
- * Drive stores only full original photos and one aggregate statistics spreadsheet.
- * Run setupChristmasDriveSystem() once to RESET this app's old Drive data and create the clean store.
- * Deploy as Web App: Execute as ME; access Anyone.
+/**
+ * OJILZTAG GREETINGS — rebuilt Apps Script backend.
+ * Stores original uploaded photos only; crops and greeting exports remain in the visitor's browser.
+ * IMPORTANT: setupGreetingsSystem() moves the previous app-owned Drive store to Trash and creates a fresh store.
+ * Run it ONCE in the dedicated Greetings Apps Script project, then run verifyGreetingsSystem().
+ * Web App deployment: Execute as owner; access Anyone (required for public website uploads).
  */
-const SYS = {
-  ROOT: 'CHRISTMAS GREETINGS 2026',
+const APP = Object.freeze({
+  NAME: 'OJILZTAG GREETINGS',
+  ROOT: 'OJILZTAG GREETINGS — CLEAN STORE',
   PHOTOS: 'Original Photos',
-  STATS_FILE: 'GREETINGS_STATISTICS',
-  MAX_ORIGINAL: 6 * 1024 * 1024,
-  MAX_POST: 10 * 1024 * 1024,
-  EVENT_TYPES: ['page_view','greeting_created','download','share_started','share_completed','share_cancelled','referral_visit','photo_selected','photo_upload_succeeded','photo_upload_failed']
-};
-const P = PropertiesService.getScriptProperties();
+  STATS: 'GREETINGS_STATISTICS',
+  MAX_PHOTO_BYTES: 6 * 1024 * 1024,
+  MAX_REQUEST_BYTES: 10 * 1024 * 1024,
+  SESSION_SECONDS: 21600,
+  HASH_ROUNDS: 5000,
+  EVENT_TYPES: ['page_view','greeting_created','download','share_started','share_completed','share_cancelled','referral_visit','photo_selected','photo_upload_succeeded','photo_upload_failed','crop_applied','crop_adjusted']
+});
+const PROP = PropertiesService.getScriptProperties();
+const CACHE = CacheService.getScriptCache();
 
-/** Destructive app reset: trashes the old app root and creates a clean root, photos folder, and one stats spreadsheet. */
-function setupChristmasDriveSystem() {
-  const oldRootId = P.getProperty('DRIVE_ROOT_ID');
-  const oldStatsId = P.getProperty('ANALYTICS_SHEET_ID');
-  trashFileById_(oldStatsId);
-  trashFileById_(oldRootId);
-  trashOldAppRoots_();
+/** Destructive reset of this app's previous Drive store and Script Properties. */
+function setupGreetingsSystem() {
+  const oldRoot = PROP.getProperty('DRIVE_ROOT_ID');
+  const oldStats = PROP.getProperty('ANALYTICS_SHEET_ID');
+  trashOwnedItem_(oldStats);
+  trashOwnedItem_(oldRoot);
+  trashLegacyRoots_();
+  PROP.deleteAllProperties();
 
-  // This Apps Script project is dedicated to this greetings app; remove its stale configuration.
-  P.deleteAllProperties();
-
-  const root = DriveApp.createFolder(SYS.ROOT);
-  const photos = root.createFolder(SYS.PHOTOS);
-  const spreadsheet = SpreadsheetApp.create(SYS.STATS_FILE);
-  const spreadsheetFile = DriveApp.getFileById(spreadsheet.getId());
-  spreadsheetFile.moveTo(root);
+  const root = DriveApp.createFolder(APP.ROOT);
+  const photos = root.createFolder(APP.PHOTOS);
+  const spreadsheet = SpreadsheetApp.create(APP.STATS);
+  DriveApp.getFileById(spreadsheet.getId()).moveTo(root);
   const sheet = spreadsheet.getSheets()[0];
   sheet.setName('Events');
   sheet.clear();
-  sheet.getRange(1,1,1,6).setValues([['Event ID','Timestamp','Event Type','Visitor ID','Session ID','Channel']]);
+  sheet.getRange(1,1,1,7).setValues([['Event ID','Timestamp','Event Type','Visitor ID','Session ID','Channel','Greeting ID']]);
   sheet.setFrozenRows(1);
-  sheet.getRange(1,1,1,6).setFontWeight('bold');
+  sheet.getRange(1,1,1,7).setFontWeight('bold');
   spreadsheet.setSpreadsheetTimeZone(Session.getScriptTimeZone());
 
-  P.setProperties({
-    DRIVE_ROOT_ID: root.getId(),
-    ORIGINAL_FOLDER_ID: photos.getId(),
-    ANALYTICS_SHEET_ID: spreadsheet.getId()
-  }, true);
-  const password = 'OJ-' + Utilities.getUuid().replace(/-/g,'').slice(0,18) + '!';
+  const password = 'OJ-' + Utilities.getUuid().replace(/-/g,'').slice(0,20) + '!';
   const salt = Utilities.getUuid();
-  P.setProperties({ADMIN_SALT:salt,ADMIN_HASH:hash_(password,salt)}, true);
+  PROP.setProperties({
+    DRIVE_ROOT_ID:root.getId(),
+    ORIGINAL_FOLDER_ID:photos.getId(),
+    ANALYTICS_SHEET_ID:spreadsheet.getId(),
+    ADMIN_SALT:salt,
+    ADMIN_HASH:passwordHash_(password,salt),
+    SCHEMA_VERSION:'2',
+    CREATED_AT:new Date().toISOString()
+  },true);
 
-  Logger.log('RESET COMPLETE. Old app root and old statistics file were moved to Drive Trash.');
-  Logger.log('New root: ' + root.getUrl());
-  Logger.log('Statistics sheet: ' + spreadsheet.getUrl());
-  Logger.log('ONE-TIME ADMIN PASSWORD (copy it now): ' + password);
-  Logger.log('Admin URL: ' + ScriptApp.getService().getUrl() + '?admin=1');
-  return {ok:true,rootUrl:root.getUrl(),statsUrl:spreadsheet.getUrl(),adminUrl:ScriptApp.getService().getUrl()+'?admin=1'};
+  Logger.log('GREETINGS CLEAN RESET COMPLETE. Old app-owned Drive files were moved to Trash (not permanently deleted).');
+  Logger.log('New Drive root: '+root.getUrl());
+  Logger.log('Original photos folder: '+photos.getUrl());
+  Logger.log('Statistics spreadsheet: '+spreadsheet.getUrl());
+  Logger.log('ONE-TIME ADMIN PASSWORD — copy it now: '+password);
+  Logger.log('Admin URL: '+ScriptApp.getService().getUrl()+'?admin=1');
+  return {ok:true,rootUrl:root.getUrl(),photosUrl:photos.getUrl(),statsUrl:spreadsheet.getUrl(),adminUrl:ScriptApp.getService().getUrl()+'?admin=1'};
 }
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.admin === '1') {
-    return HtmlService.createHtmlOutputFromFile('Admin')
-      .setTitle('OJILZTAG — Private Admin')
+    return HtmlService.createHtmlOutputFromFile('Admin').setTitle('OJILZTAG — Private Admin')
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
-  return json_(driveHealth_());
-}
-
-function driveHealth_() {
-  const keys = ['DRIVE_ROOT_ID','ORIGINAL_FOLDER_ID','ANALYTICS_SHEET_ID'];
-  const folders = {};
-  let configured = true;
-  keys.forEach(key => {
-    const id = P.getProperty(key);
-    let accessible = false;
-    if (id) {
-      try {
-        accessible = key === 'ANALYTICS_SHEET_ID'
-          ? SpreadsheetApp.openById(id).getId() === id
-          : DriveApp.getFolderById(id).getId() === id;
-      } catch (_) { accessible = false; }
-    }
-    folders[key] = accessible;
-    if (!accessible) configured = false;
-  });
-  return {ok:true,service:'OJILZTAG Greetings',setupConfigured:configured,folders:folders,
-    message:configured?'Clean Drive setup is ready.':'Drive setup is missing. Run setupChristmasDriveSystem() in the connected Apps Script project.'};
-}
-
-function verifyChristmasDriveSystem() {
-  const report = driveHealth_();
-  const checks = {
-    driveConfigured: report.setupConfigured,
-    rootHasOnlyExpectedItems: false,
-    photoFolderContainsOnlyOriginals: false,
-    statisticsHasOnlyEventsSheet: false,
-    adminCredentialsConfigured: !!(P.getProperty('ADMIN_SALT') && P.getProperty('ADMIN_HASH'))
-  };
-  if (!report.setupConfigured) {
-    Logger.log(JSON.stringify({ok:false,report:report,checks:checks},null,2));
-    throw new Error(report.message);
-  }
-
-  const root = folderProp_('DRIVE_ROOT_ID');
-  const photoFolder = folderProp_('ORIGINAL_FOLDER_ID');
-  const rootFolderNames = [];
-  const rootFileNames = [];
-  const folderIterator = root.getFolders();
-  while (folderIterator.hasNext()) rootFolderNames.push(folderIterator.next().getName());
-  const fileIterator = root.getFiles();
-  while (fileIterator.hasNext()) rootFileNames.push(fileIterator.next().getName());
-  checks.rootHasOnlyExpectedItems =
-    rootFolderNames.length === 1 && rootFolderNames[0] === SYS.PHOTOS &&
-    rootFileNames.length === 1 && rootFileNames[0] === SYS.STATS_FILE;
-
-  let photosValid = true;
-  let photoCount = 0;
-  const photos = photoFolder.getFiles();
-  while (photos.hasNext()) {
-    const file = photos.next();
-    photoCount++;
-    const validMime = /^image\/(jpeg|png|webp)$/i.test(file.getMimeType());
-    const validName = / - FULL\.(jpg|png|webp)$/i.test(file.getName());
-    const validDescription = /^OJILZTAG_GREETING_ID:[A-Za-z0-9_-]{1,80}$/.test(file.getDescription() || '');
-    if (!validMime || !validName || !validDescription) photosValid = false;
-  }
-  checks.photoFolderContainsOnlyOriginals = photosValid;
-
-  const spreadsheet = SpreadsheetApp.openById(P.getProperty('ANALYTICS_SHEET_ID'));
-  const sheets = spreadsheet.getSheets();
-  const expectedHeaders = ['Event ID','Timestamp','Event Type','Visitor ID','Session ID','Channel'];
-  const actualHeaders = sheets.length ? sheets[0].getRange(1,1,1,expectedHeaders.length).getValues()[0] : [];
-  checks.statisticsHasOnlyEventsSheet =
-    sheets.length === 1 && sheets[0].getName() === 'Events' &&
-    expectedHeaders.every((header,index) => actualHeaders[index] === header);
-
-  const result = {
-    ok: Object.keys(checks).every(key => checks[key]),
-    checks: checks,
-    photoCount: photoCount,
-    rootUrl: root.getUrl(),
-    photoFolderUrl: photoFolder.getUrl(),
-    statisticsUrl: spreadsheet.getUrl()
-  };
-  Logger.log(JSON.stringify(result,null,2));
-  if (!result.ok) throw new Error('Clean Drive verification failed. Review the checks in the execution log.');
-  return result;
+  return jsonOutput_(healthCheck_());
 }
 
 function doPost(e) {
-  const nonce = e && e.parameter ? String(e.parameter.nonce || '') : '';
+  const nonce = e && e.parameter ? String(e.parameter.nonce || '').slice(0,120) : '';
   try {
     if (!e || !e.postData) throw new Error('Request payload is missing.');
     const raw = String((e.parameter && e.parameter.payload) || e.postData.contents || '');
-    if (!raw) throw new Error('Request payload is missing.');
-    if (Utilities.newBlob(raw).getBytes().length > SYS.MAX_POST) throw new Error('Request is too large.');
+    if (!raw || Utilities.newBlob(raw).getBytes().length > APP.MAX_REQUEST_BYTES) throw new Error('Request is missing or too large.');
     const data = JSON.parse(raw);
-    if (data.action === 'track') {
-      recordEvent_(data);
-      return response_({ok:true},nonce);
-    }
-    if (data.action === 'upload_original') return response_(uploadOriginal_(data),nonce);
-    throw new Error('Unsupported request.');
-  } catch (error) {
-    return response_({ok:false,error:String(error && error.message || error)},nonce);
+    if (!data || typeof data !== 'object') throw new Error('Invalid request.');
+    let result;
+    if (data.action === 'track') result = recordEvent_(data);
+    else if (data.action === 'upload_original') result = uploadOriginal_(data);
+    else throw new Error('Unsupported request.');
+    return postResponse_({ok:true,...(result || {})},nonce);
+  } catch (err) {
+    // Avoid returning internal Drive/Spreadsheet details to anonymous callers.
+    const message = String(err && err.publicMessage || 'The request could not be completed.');
+    return postResponse_({ok:false,error:message},nonce);
   }
 }
 
-function response_(result,nonce) {
-  if (!nonce) return json_(result);
-  const message = JSON.stringify({type:'ojilztag-drive-result',nonce:nonce,result:result}).replace(/</g,'\\u003c');
-  return HtmlService.createHtmlOutput('<!doctype html><html><body><script>parent.postMessage('+message+', "*");</script></body></html>')
+function postResponse_(result,nonce) {
+  if (!nonce) return jsonOutput_(result);
+  const payload = JSON.stringify({type:'ojilztag-drive-result',nonce:nonce,result:result}).replace(/</g,'\\u003c');
+  return HtmlService.createHtmlOutput('<!doctype html><html><body><script>parent.postMessage('+payload+', "*");</script></body></html>')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function uploadOriginal_(data) {
-  requireSetup_();
-  const creationId = clean_(data.creationId,80);
-  if (!creationId) throw new Error('Greeting ID is missing.');
-  const mime = String(data.originalType || 'image/jpeg').toLowerCase();
-  if (['image/jpeg','image/png','image/webp'].indexOf(mime) < 0) throw new Error('Use a JPG, PNG or WebP photo.');
-  checkBase64_(data.originalBase64,SYS.MAX_ORIGINAL,'Full original photo');
-  const bytes = Utilities.base64Decode(String(data.originalBase64).replace(/^data:[^,]+,/,''));
-  if (!bytes.length || bytes.length > SYS.MAX_ORIGINAL) throw new Error('Photo size is invalid.');
-  const folder = folderProp_('ORIGINAL_FOLDER_ID');
-  const title = clean_(data.to || data.title || 'Greeting Photo',100).replace(/[\/:*?"<>|]/g,' ').split(' ').filter(Boolean).join(' ') || 'Greeting Photo';
-  const name = title + ' - ' + safeId_(creationId) + ' - FULL' + ext_(mime);
+  requireConfigured_();
+  const creationId = safeText_(data.creationId,80);
+  if (!/^[A-Za-z0-9_-]{1,80}$/.test(creationId)) throw publicError_('Greeting reference is invalid.');
+  const visitor = safeId_(data.visitorId,100);
+  if (!visitor) throw publicError_('Please refresh the page and try again.');
+  rateLimit_('upload:'+visitor,4,3600,'Too many photo uploads. Please try again later.');
+
+  const mime = String(data.originalType || '').toLowerCase();
+  if (['image/jpeg','image/png','image/webp'].indexOf(mime) < 0) throw publicError_('Please use a JPG, PNG or WebP photo.');
+  const encoded = String(data.originalBase64 || '').replace(/^data:[^,]+,/,'');
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded) || encoded.length < 16 || Math.floor(encoded.length*3/4) > APP.MAX_PHOTO_BYTES+3) {
+    throw publicError_('Photo is missing or exceeds the 6 MB limit.');
+  }
+  let bytes;
+  try { bytes = Utilities.base64Decode(encoded); } catch (_) { throw publicError_('The photo file could not be read.'); }
+  if (!bytes.length || bytes.length > APP.MAX_PHOTO_BYTES || !matchesImageSignature_(bytes,mime)) {
+    throw publicError_('The selected file does not match its image type or size.');
+  }
+  const title = safeText_(data.to || 'Greeting Photo',80).replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim() || 'Greeting Photo';
+  const filename = title+' - '+creationId+' - FULL'+extensionFor_(mime);
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const file = folder.createFile(Utilities.newBlob(bytes,mime,name));
-    file.setDescription('OJILZTAG_GREETING_ID:' + creationId);
-    const it = folder.getFiles();
-    while (it.hasNext()) {
-      const old = it.next();
-      if (old.getId() !== file.getId() && old.getDescription() === 'OJILZTAG_GREETING_ID:' + creationId) old.setTrashed(true);
+    const folder = DriveApp.getFolderById(PROP.getProperty('ORIGINAL_FOLDER_ID'));
+    const file = folder.createFile(Utilities.newBlob(bytes,mime,filename));
+    file.setDescription('OJILZTAG_GREETING_ID:'+creationId);
+    const iterator = folder.getFiles();
+    while (iterator.hasNext()) {
+      const previous = iterator.next();
+      if (previous.getId() !== file.getId() && previous.getDescription() === 'OJILZTAG_GREETING_ID:'+creationId) previous.setTrashed(true);
     }
-    return {ok:true,photoFileId:file.getId(),fileName:file.getName(),verified:true};
-  } finally {
-    lock.releaseLock();
-  }
+    return {photoFileId:file.getId(),fileName:file.getName(),verified:true};
+  } finally { lock.releaseLock(); }
 }
 
 function recordEvent_(data) {
-  requireSetup_();
+  requireConfigured_();
   const type = String(data.eventType || '');
-  if (SYS.EVENT_TYPES.indexOf(type) < 0) return;
-  const visitor = clean_(data.visitorId,100);
-  const session = clean_(data.sessionId,100);
-  // Browser IDs are generated by the page; accept only safe identifier characters to prevent sheet formula injection.
-  if (!/^[A-Za-z0-9_-]{1,100}$/.test(visitor) || !/^[A-Za-z0-9_-]{1,100}$/.test(session)) return;
-  const allowedChannels = ['drive','native-share','download-fallback','share-link','image/jpeg','image/png','image/webp',''];
-  const rawChannel = clean_(data.channel,80);
-  const channel = allowedChannels.indexOf(rawChannel) >= 0 ? rawChannel : '';
-  const sheet = statsSheet_();
+  if (APP.EVENT_TYPES.indexOf(type) < 0) return {};
+  const visitor = safeId_(data.visitorId,100);
+  const session = safeId_(data.sessionId,100);
+  if (!visitor || !session) return {};
+  const channels = ['drive','native-share','download-fallback','share-link','image/jpeg','image/png','image/webp','plus','minus',''];
+  const rawChannel = safeText_(data.channel,80);
+  const channel = channels.indexOf(rawChannel) >= 0 ? rawChannel : '';
+  const greetingId = safeId_(data.creationId || '',80);
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    sheet.appendRow([Utilities.getUuid(),new Date(),type,visitor,session,channel]);
-  } finally {
-    lock.releaseLock();
-  }
+    const sheet = getEventsSheet_();
+    sheet.appendRow([Utilities.getUuid(),new Date(),type,visitor,session,channel,greetingId]);
+  } finally { lock.releaseLock(); }
+  return {};
 }
 
 function adminLogin(password) {
-  const salt = P.getProperty('ADMIN_SALT'), expected = P.getProperty('ADMIN_HASH');
-  if (!salt || !expected || hash_(String(password || ''),salt) !== expected) throw new Error('Incorrect admin password.');
-  const token = Utilities.getUuid() + Utilities.getUuid();
-  CacheService.getScriptCache().put('ADMIN_' + token,'1',21600);
-  return {ok:true,token:token};
+  const key = 'ADMIN_FAILS';
+  const failures = Number(CACHE.get(key) || 0);
+  if (failures >= 5) throw new Error('Too many sign-in attempts. Wait 15 minutes and try again.');
+  const salt = PROP.getProperty('ADMIN_SALT');
+  const expected = PROP.getProperty('ADMIN_HASH');
+  const supplied = passwordHash_(String(password || ''),salt || 'invalid');
+  if (!salt || !expected || !constantTimeEqual_(supplied,expected)) {
+    CACHE.put(key,String(failures+1),900);
+    throw new Error('Incorrect admin password.');
+  }
+  CACHE.remove(key);
+  const token = Utilities.getUuid()+Utilities.getUuid();
+  CACHE.put('ADMIN_'+token,'1',APP.SESSION_SECONDS);
+  return {ok:true,token:token,expiresIn:APP.SESSION_SECONDS};
+}
+
+function adminChangePassword(token,currentPassword,newPassword) {
+  requireAdmin_(token);
+  const salt = PROP.getProperty('ADMIN_SALT');
+  const expected = PROP.getProperty('ADMIN_HASH');
+  if (!constantTimeEqual_(passwordHash_(String(currentPassword || ''),salt),expected)) throw new Error('Current password is incorrect.');
+  const next = String(newPassword || '');
+  if (next.length < 14 || next.length > 128 || !/[A-Z]/.test(next) || !/[a-z]/.test(next) || !/[0-9]/.test(next) || !/[^A-Za-z0-9]/.test(next)) {
+    throw new Error('Use at least 14 characters with uppercase, lowercase, a number and a symbol.');
+  }
+  const newSalt = Utilities.getUuid();
+  PROP.setProperties({ADMIN_SALT:newSalt,ADMIN_HASH:passwordHash_(next,newSalt)},false);
+  return {ok:true};
 }
 
 function adminDashboard(token) {
-  adminAuth_(token);
-  requireSetup_();
-  const root = folderProp_('DRIVE_ROOT_ID');
-  const photosFolder = folderProp_('ORIGINAL_FOLDER_ID');
+  requireAdmin_(token);
+  requireConfigured_();
   const events = readEvents_();
-  const metrics = analyticsMetrics_(events);
+  const photos = listPhotos_(DriveApp.getFolderById(PROP.getProperty('ORIGINAL_FOLDER_ID')));
+  const root = DriveApp.getFolderById(PROP.getProperty('DRIVE_ROOT_ID'));
+  const metrics = buildMetrics_(events);
   return {
-    ok:true,metrics:metrics,photos:listPhotoFiles_(photosFolder),
+    ok:true,metrics:metrics,photos:photos,
     events:events.slice(-100).reverse(),
-    folders:{root:root.getUrl(),original:photosFolder.getUrl(),events:SpreadsheetApp.openById(P.getProperty('ANALYTICS_SHEET_ID')).getUrl()}
+    folders:{root:root.getUrl(),original:DriveApp.getFolderById(PROP.getProperty('ORIGINAL_FOLDER_ID')).getUrl(),
+      events:SpreadsheetApp.openById(PROP.getProperty('ANALYTICS_SHEET_ID')).getUrl()}
   };
 }
 
-function listPhotoFiles_(folder) {
-  const iterator = folder.getFiles(), photos = [];
-  while (iterator.hasNext()) {
-    const file = iterator.next();
-    if (!/^image\//i.test(file.getMimeType())) continue;
-    photos.push({title:file.getName(),createdAt:file.getDateCreated().toISOString(),sizeBytes:file.getSize(),url:file.getUrl()});
-  }
-  photos.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
-  return photos.slice(0,500);
+function adminLogout(token) {
+  if (token) CACHE.remove('ADMIN_'+String(token));
+  return {ok:true};
+}
+
+function requireAdmin_(token) {
+  if (!token || CACHE.get('ADMIN_'+String(token)) !== '1') throw new Error('Admin session expired. Please sign in again.');
+}
+function requireConfigured_() {
+  ['DRIVE_ROOT_ID','ORIGINAL_FOLDER_ID','ANALYTICS_SHEET_ID','ADMIN_SALT','ADMIN_HASH'].forEach(key=>{
+    if (!PROP.getProperty(key)) throw new Error('The Greetings system has not been initialized. Run setupGreetingsSystem().');
+  });
+}
+function healthCheck_() {
+  const result = {ok:true,service:APP.NAME,version:PROP.getProperty('SCHEMA_VERSION') || 'not-installed',configured:false,checks:{}};
+  const ids = [['driveRoot','DRIVE_ROOT_ID','folder'],['originalPhotos','ORIGINAL_FOLDER_ID','folder'],['statistics','ANALYTICS_SHEET_ID','sheet']];
+  let good = true;
+  ids.forEach(([label,key,type])=>{
+    let valid=false;const id=PROP.getProperty(key);
+    try { if(id) valid = type==='sheet' ? SpreadsheetApp.openById(id).getId()===id : DriveApp.getFolderById(id).getId()===id; } catch (_) {}
+    result.checks[label]=valid;if(!valid)good=false;
+  });
+  result.configured=good && !!PROP.getProperty('ADMIN_HASH');
+  result.message=result.configured?'Backend is configured.':'Backend setup is required.';
+  return result;
+}
+function verifyGreetingsSystem() {
+  requireConfigured_();
+  const root=DriveApp.getFolderById(PROP.getProperty('DRIVE_ROOT_ID'));
+  const photos=DriveApp.getFolderById(PROP.getProperty('ORIGINAL_FOLDER_ID'));
+  const spreadsheet=SpreadsheetApp.openById(PROP.getProperty('ANALYTICS_SHEET_ID'));
+  const folderNames=[],fileNames=[];
+  const fi=root.getFolders();while(fi.hasNext())folderNames.push(fi.next().getName());
+  const files=root.getFiles();while(files.hasNext())fileNames.push(files.next().getName());
+  const expected=['Event ID','Timestamp','Event Type','Visitor ID','Session ID','Channel','Greeting ID'];
+  const sheets=spreadsheet.getSheets();
+  const headers=sheets.length?sheets[0].getRange(1,1,1,expected.length).getValues()[0]:[];
+  const checks={
+    rootHasOnlyExpectedItems:folderNames.length===1 && folderNames[0]===APP.PHOTOS && fileNames.length===1 && fileNames[0]===APP.STATS,
+    photoFolderAccessible:photos.getId()===PROP.getProperty('ORIGINAL_FOLDER_ID'),
+    statsSchemaValid:sheets.length===1 && sheets[0].getName()==='Events' && expected.every((v,i)=>headers[i]===v),
+    adminCredentialsConfigured:!!(PROP.getProperty('ADMIN_SALT')&&PROP.getProperty('ADMIN_HASH'))
+  };
+  let count=0,photoFilesValid=true;const it=photos.getFiles();
+  while(it.hasNext()){const f=it.next();count++;if(!/^image\/(jpeg|png|webp)$/i.test(f.getMimeType())||!/^OJILZTAG_GREETING_ID:[A-Za-z0-9_-]{1,80}$/.test(f.getDescription()||''))photoFilesValid=false;}
+  checks.storedFilesAreOriginalPhotos=photoFilesValid;
+  const ok=Object.keys(checks).every(k=>checks[k]);
+  const report={ok:ok,checks:checks,originalPhotoCount:count,rootUrl:root.getUrl(),photosUrl:photos.getUrl(),statisticsUrl:spreadsheet.getUrl()};
+  Logger.log(JSON.stringify(report,null,2));
+  if(!ok)throw new Error('Verification failed. Review the execution log.');
+  return report;
 }
 
 function readEvents_() {
-  const values = statsSheet_().getDataRange().getValues();
-  if (values.length < 2) return [];
-  return values.slice(1).filter(row=>row[0] && row[2]).map(row=>({
-    eventId:String(row[0]),
-    timestamp:row[1] instanceof Date ? row[1].toISOString() : String(row[1] || ''),
-    eventType:String(row[2]),
-    visitorId:String(row[3] || ''),
-    sessionId:String(row[4] || ''),
-    channel:String(row[5] || '')
-  }));
+  const sheet=getEventsSheet_(),last=sheet.getLastRow();
+  if(last<2)return [];
+  const start=Math.max(2,last-4999);
+  return sheet.getRange(start,1,last-start+1,7).getValues().map(row=>({
+    eventId:String(row[0]||''),timestamp:row[1] instanceof Date?row[1].toISOString():String(row[1]||''),
+    eventType:String(row[2]||''),visitorId:String(row[3]||''),sessionId:String(row[4]||''),channel:String(row[5]||''),greetingId:String(row[6]||'')
+  })).filter(row=>row.eventId&&row.eventType);
 }
-
-function analyticsMetrics_(events) {
+function buildMetrics_(events) {
   const visitors={},sessions={},uploaders={},sharers={},creators={};
-  const metrics={pageViews:0,uniqueVisitors:0,sessions:0,downloads:0,sharesInitiated:0,sharesCompleted:0,shareUsers:0,shareCancelled:0,referralVisits:0,photoSelections:0,photoUploadsSucceeded:0,photoUploaders:0,photoUploadsFailed:0,greetingsCreated:0,greetingCreators:0,eventsScanned:events.length};
-  events.forEach(event=>{
-    const visitor=event.visitorId||'';
-    if(visitor)visitors[visitor]=1;
-    if(event.sessionId)sessions[event.sessionId]=1;
-    switch(event.eventType){
-      case 'page_view': metrics.pageViews++; break;
-      case 'download': metrics.downloads++; break;
-      case 'share_started': metrics.sharesInitiated++; break;
-      case 'share_completed': if(visitor)sharers[visitor]=1;metrics.sharesCompleted++;break;
-      case 'share_cancelled': metrics.shareCancelled++;break;
-      case 'referral_visit': metrics.referralVisits++;break;
-      case 'photo_selected': metrics.photoSelections++;break;
-      case 'photo_upload_succeeded': metrics.photoUploadsSucceeded++;if(visitor)uploaders[visitor]=1;break;
-      case 'photo_upload_failed': metrics.photoUploadsFailed++;break;
-      case 'greeting_created': metrics.greetingsCreated++;if(visitor)creators[visitor]=1;break;
+  const m={pageViews:0,uniqueVisitors:0,sessions:0,downloads:0,sharesInitiated:0,sharesCompleted:0,shareUsers:0,shareCancelled:0,referralVisits:0,photoSelections:0,photoUploadsSucceeded:0,photoUploaders:0,photoUploadsFailed:0,greetingsCreated:0,greetingCreators:0,eventsScanned:events.length};
+  events.forEach(e=>{
+    if(e.visitorId)visitors[e.visitorId]=1;if(e.sessionId)sessions[e.sessionId]=1;
+    switch(e.eventType){
+      case 'page_view':m.pageViews++;break;case 'download':m.downloads++;break;
+      case 'share_started':m.sharesInitiated++;break;case 'share_completed':m.sharesCompleted++;if(e.visitorId)sharers[e.visitorId]=1;break;
+      case 'share_cancelled':m.shareCancelled++;break;case 'referral_visit':m.referralVisits++;break;
+      case 'photo_selected':m.photoSelections++;break;case 'photo_upload_succeeded':m.photoUploadsSucceeded++;if(e.visitorId)uploaders[e.visitorId]=1;break;
+      case 'photo_upload_failed':m.photoUploadsFailed++;break;case 'greeting_created':m.greetingsCreated++;if(e.visitorId)creators[e.visitorId]=1;break;
     }
   });
-  metrics.uniqueVisitors=Object.keys(visitors).length;
-  metrics.sessions=Object.keys(sessions).length;
-  metrics.photoUploaders=Object.keys(uploaders).length;
-  metrics.shareUsers=Object.keys(sharers).length;
-  metrics.greetingCreators=Object.keys(creators).length;
-  return metrics;
+  m.uniqueVisitors=Object.keys(visitors).length;m.sessions=Object.keys(sessions).length;
+  m.photoUploaders=Object.keys(uploaders).length;m.shareUsers=Object.keys(sharers).length;m.greetingCreators=Object.keys(creators).length;
+  return m;
 }
-
-function adminLogout(token) {
-  if (token) CacheService.getScriptCache().remove('ADMIN_' + token);
-  return {ok:true};
+function listPhotos_(folder) {
+  const it=folder.getFiles(),out=[];
+  while(it.hasNext()){const f=it.next();if(/^image\/(jpeg|png|webp)$/i.test(f.getMimeType()))out.push({title:f.getName(),createdAt:f.getDateCreated().toISOString(),sizeBytes:f.getSize(),url:f.getUrl()});}
+  out.sort((a,b)=>b.createdAt.localeCompare(a.createdAt));return out.slice(0,500);
 }
-function adminAuth_(token) {
-  if (!token || CacheService.getScriptCache().get('ADMIN_' + token) !== '1') throw new Error('Admin session expired. Please sign in again.');
+function getEventsSheet_() {
+  const id=PROP.getProperty('ANALYTICS_SHEET_ID');
+  if(!id)throw new Error('Statistics sheet is not configured.');
+  const sheet=SpreadsheetApp.openById(id).getSheetByName('Events');
+  if(!sheet)throw new Error('Statistics sheet is not configured.');
+  return sheet;
 }
-function statsSheet_() {
-  const id=P.getProperty('ANALYTICS_SHEET_ID');
-  if(!id)throw new Error('Run setupChristmasDriveSystem() first. Statistics sheet is missing.');
-  return SpreadsheetApp.openById(id).getSheetByName('Events');
+function rateLimit_(key,max,seconds,message) {
+  const cacheKey='RL_'+Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,key)).slice(0,40);
+  const count=Number(CACHE.get(cacheKey)||0);
+  if(count>=max)throw publicError_(message);
+  CACHE.put(cacheKey,String(count+1),seconds);
 }
-function folderProp_(key) {
-  const id=P.getProperty(key);
-  if(!id)throw new Error('Run setupChristmasDriveSystem() first. Missing '+key);
-  return DriveApp.getFolderById(id);
+function passwordHash_(password,salt) {
+  let bytes=Utilities.newBlob(String(salt)+'|'+String(password)).getBytes();
+  for(let i=0;i<APP.HASH_ROUNDS;i++)bytes=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,bytes);
+  return Utilities.base64EncodeWebSafe(bytes);
 }
-function requireSetup_() {
-  if(!P.getProperty('DRIVE_ROOT_ID')||!P.getProperty('ORIGINAL_FOLDER_ID')||!P.getProperty('ANALYTICS_SHEET_ID')) throw new Error('Drive setup is incomplete. Run setupChristmasDriveSystem() in the connected Apps Script project.');
+function constantTimeEqual_(a,b) {
+  a=String(a||'');b=String(b||'');if(a.length!==b.length)return false;
+  let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;
 }
-function trashFileById_(id) {
-  if(!id)return;
-  try{DriveApp.getFileById(id).setTrashed(true);return}catch(_){}
-  try{DriveApp.getFolderById(id).setTrashed(true)}catch(_){}
+function matchesImageSignature_(b,mime) {
+  const u=i=>(b[i]+256)%256;
+  if(mime==='image/jpeg')return b.length>3&&u(0)===255&&u(1)===216&&u(2)===255;
+  if(mime==='image/png')return b.length>8&&[137,80,78,71,13,10,26,10].every((v,i)=>u(i)===v);
+  if(mime==='image/webp')return b.length>12&&String.fromCharCode(u(0),u(1),u(2),u(3))==='RIFF'&&String.fromCharCode(u(8),u(9),u(10),u(11))==='WEBP';
+  return false;
 }
-function trashOldAppRoots_() {
-  const names=[SYS.ROOT.toLowerCase(),'ojilztag christmas greetings 2026','christmas greetings'];
-  const root=DriveApp.getRootFolder(),iterator=root.getFolders();
-  while(iterator.hasNext()){
-    const folder=iterator.next();
-    if(names.indexOf(folder.getName().toLowerCase())>=0)folder.setTrashed(true);
-  }
+function extensionFor_(mime){return {'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp'}[mime]||'.jpg';}
+function safeText_(value,max){return String(value||'').replace(/[\u0000-\u001f\u007f]/g,'').replace(/[<>]/g,'').trim().slice(0,max||200);}
+function safeId_(value,max){const v=String(value||'');return /^[A-Za-z0-9_-]{1,100}$/.test(v)?v.slice(0,max||100):'';}
+function publicError_(message){const e=new Error(message);e.publicMessage=message;return e;}
+function trashOwnedItem_(id){if(!id)return;try{DriveApp.getFileById(id).setTrashed(true);return;}catch(_){}try{DriveApp.getFolderById(id).setTrashed(true);}catch(_){}}
+function trashLegacyRoots_(){
+  const names=[APP.ROOT.toLowerCase(),'christmas greetings 2026','ojilztag christmas greetings 2026','christmas greetings'];
+  const it=DriveApp.getRootFolder().getFolders();
+  while(it.hasNext()){const f=it.next();if(names.indexOf(f.getName().toLowerCase())>=0)f.setTrashed(true);}
 }
-function clean_(value,max) {
-  return String(value||'').split('').filter(character=>character.charCodeAt(0)>=32).join('').replace(/[<>]/g,'').trim().slice(0,max||200);
-}
-function safeId_(value) {
-  return String(value||'').replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,80)||'greeting';
-}
-function ext_(mime) {
-  return ({'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp'})[mime]||'.jpg';
-}
-function checkBase64_(value,max,label) {
-  if(!value)throw new Error(label+' data is missing.');
-  const length=String(value).replace(/^data:[^,]+,/,'').length;
-  const estimated=Math.floor(length*3/4);
-  if(estimated>max)throw new Error(label+' exceeds '+Math.floor(max/1024/1024)+' MB.');
-}
-function hash_(value,salt) {
-  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,salt+'|'+value,Utilities.Charset.UTF_8)
-    .map(byte=>(byte+256)%256).map(byte=>('0'+byte.toString(16)).slice(-2)).join('');
-}
-function json_(object) {
-  return ContentService.createTextOutput(JSON.stringify(object)).setMimeType(ContentService.MimeType.JSON);
-}
+function jsonOutput_(value){return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);}
