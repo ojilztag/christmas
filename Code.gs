@@ -26,7 +26,25 @@ function setupChristmasDriveSystem(){
 }
 function doGet(e){
   if(e&&e.parameter&&e.parameter.admin==='1')return HtmlService.createHtmlOutputFromFile('Admin').setTitle('OJILZTAG — Private Admin').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-  return json_({ok:true,service:'OJILZTAG Drive Photo Upload',message:'Ready'});
+  // Public health response: never expose Drive IDs, folder URLs, or admin credentials.
+  return json_(driveHealth_());
+}
+function driveHealth_(){
+  const names={root:'DRIVE_ROOT_ID',original:'ORIGINAL_FOLDER_ID',cropped:'CROPPED_FOLDER_ID',records:'RECORDS_FOLDER_ID',events:'EVENTS_FOLDER_ID',cards:'CARDS_FOLDER_ID'};
+  const folders={};let configured=true;
+  Object.keys(names).forEach(name=>{
+    const id=P.getProperty(names[name]);let accessible=false;
+    if(id){try{accessible=DriveApp.getFolderById(id).getId()===id}catch(_){accessible=false}}
+    folders[name]=accessible;if(!accessible)configured=false;
+  });
+  return {ok:true,service:'OJILZTAG Drive Photo Upload',setupConfigured:configured,folders:folders,message:configured?'Drive setup is configured and folders are accessible.':'Drive setup is incomplete or one or more folders are inaccessible. Run setupChristmasDriveSystem() in the Apps Script project connected to this deployment, then verify again.'};
+}
+/** Run from the Apps Script editor after setup/deployment to verify Drive access. */
+function verifyChristmasDriveSystem(){
+  const report=driveHealth_();Logger.log(JSON.stringify(report,null,2));
+  if(!report.setupConfigured)throw new Error(report.message);
+  Logger.log('Verification passed. Open the deployed /exec URL with ?health=1 to confirm the public endpoint.');
+  return report;
 }
 function doPost(e){
   const nonce=e&&e.parameter?String(e.parameter.nonce||''):'';
