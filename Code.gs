@@ -78,9 +78,10 @@ function uploadOriginal_(d){
 }
 function recordEvent_(d){
   requireSetup_();
-  const allowed=['page_view','card_preview','greeting_created','download','share_started','share_completed','share_sheet_closed','share_cancelled','referral_visit','design_selected','photo_selected','photo_upload_succeeded','photo_upload_failed','inquiry'];
+  const allowed=['page_view','greeting_created','download','share_started','share_completed','share_sheet_closed','share_cancelled','referral_visit','photo_selected','photo_upload_succeeded','photo_upload_failed'];
   const type=clean_(d.eventType,40);if(allowed.indexOf(type)<0)return;
-  const event={eventId:Utilities.getUuid(),timestamp:new Date().toISOString(),eventType:type,visitorId:clean_(d.visitorId,100),sessionId:clean_(d.sessionId,100),cardId:clean_(d.cardId,100),design:clean_(d.design,120),channel:clean_(d.channel,80),pageUrl:clean_(d.pageUrl,300)};
+  // Store only anonymous aggregate-analysis fields; never names, message text, or photo data.
+  const event={eventId:Utilities.getUuid(),timestamp:new Date().toISOString(),eventType:type,visitorId:clean_(d.visitorId,100),sessionId:clean_(d.sessionId,100),channel:clean_(d.channel,80)};
   folderProp_('EVENTS_FOLDER_ID').createFile('EVENT_'+event.timestamp.replace(/[:.]/g,'-')+'_'+event.eventId+'.json',JSON.stringify(event),MimeType.PLAIN_TEXT);
 }
 function adminLogin(password){
