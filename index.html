@@ -152,7 +152,7 @@ function analyticsId(storage,key,prefix){try{if(!storage)throw new Error('Storag
 const analyticsVisitorId=analyticsId(safeStorage('localStorage'),'ojilztag_analytics_visitor_v1','VISITOR');
 const sessionTrackId=analyticsId(safeStorage('sessionStorage'),'ojilztag_analytics_session_v1','SESSION');
 let currentId='XMAS-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
-let originalFile=null,photo=new Image(),loaded=false,cropper=null,cropObjectUrl=null,driveSavePromise=null,photoOriginalDriveSaved=false,photoOriginalUploadPromise=null,photoDriveSaved=false,photoDriveSavePromise=null;
+let originalFile=null,photo=new Image(),loaded=false,cropper=null,cropObjectUrl=null,photoOriginalDriveSaved=false,photoOriginalUploadPromise=null,greetingCreatedTracked=false;
 const templates=[
 {id:'royal',name:'Royal Nativity',mood:'Midnight navy · Antique gold',bg:'#111a32',bg2:'#050914',panel:'#1b2945',ink:'#fff7e7',accent:'#f0cf83',accent2:'#a77a3e',style:'royal',symbol:'🎄',font:'Playfair Display'},
 {id:'snow',name:'Winter Snow',mood:'Midnight teal · Ice silver',bg:'#102b3a',bg2:'#06131e',panel:'#17394a',ink:'#f5fbff',accent:'#b9e7f5',accent2:'#6eabc9',style:'snow',symbol:'❄',font:'Playfair Display'},
@@ -400,7 +400,7 @@ $('applyCrop').onclick=()=>{
  if(!out){setStatus('photoStatus','Could not prepare this photo.');return}
  const cropped=out.toDataURL('image/jpeg',.94);photo=new Image();
  photo.onload=()=>{
-  loaded=true;$('cropModal').classList.remove('open');destroyCropper();trackEvent('crop_applied');trackEvent('greeting_created');drawCard();
+  loaded=true;$('cropModal').classList.remove('open');destroyCropper();trackEvent('crop_applied');if(!greetingCreatedTracked){trackEvent('greeting_created');greetingCreatedTracked=true}drawCard();
   setStatus('photoStatus','✓ Full original photo saved in Google Drive. The crop is used only in this greeting preview and is not uploaded.');
  };
  photo.onerror=()=>setStatus('photoStatus','Could not prepare the cropped preview.');
