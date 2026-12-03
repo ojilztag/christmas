@@ -126,8 +126,7 @@ function uploadOriginal_(data) {
   const bytes = Utilities.base64Decode(String(data.originalBase64).replace(/^data:[^,]+,/,''));
   if (!bytes.length || bytes.length > SYS.MAX_ORIGINAL) throw new Error('Photo size is invalid.');
   const folder = folderProp_('ORIGINAL_FOLDER_ID');
-  const title = clean_(data.to || data.title || 'Greeting Photo',100)
-    .replace(/[\\/:*?"<>|]/g,' ').replace(/[\\u0000-\\u001f]/g,' ').replace(/\\s+/g,' ').trim() || 'Greeting Photo';
+  const title = clean_(data.to || data.title || 'Greeting Photo',100).replace(/[\\/:*?"<>|]/g,' ').split(' ').filter(Boolean).join(' ') || 'Greeting Photo';
   const name = title + ' - ' + safeId_(creationId) + ' - FULL' + ext_(mime);
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -272,7 +271,7 @@ function trashOldAppRoots_() {
   }
 }
 function clean_(value,max) {
-  return String(value||'').replace(/[<>]/g,'').replace(/[\\u0000-\\u001f]/g,' ').trim().slice(0,max||200);
+  return String(value||'').split('').filter(character=>character.charCodeAt(0)>=32).join('').replace(/[<>]/g,'').trim().slice(0,max||200);
 }
 function safeId_(value) {
   return String(value||'').replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,80)||'greeting';
