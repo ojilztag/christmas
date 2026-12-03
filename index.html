@@ -367,32 +367,16 @@ async function uploadOriginalPhotoToDrive(){
  photoOriginalUploadPromise=(async()=>{
   const originalBase64=await dataUrl(file);
   const result=await sendDriveAction({...base,action:'upload_original',originalBase64,originalType:file.type||'image/jpeg'});
-  if(!result.originalFileId)throw new Error('Drive returned no original photo file ID.');
-  photoOriginalDriveSaved=true;trackEvent('original_upload_succeeded',{channel:'drive'});return true;
- })().catch(error=>{photoOriginalDriveSaved=false;trackEvent('original_upload_failed',{channel:'drive'});throw error}).finally(()=>{photoOriginalUploadPromise=null});
+  if(!result.photoFileId)throw new Error('Drive did not confirm the full photo file.');
+  photoOriginalDriveSaved=true;trackEvent('photo_upload_succeeded',{channel:'drive'});return true;
+ })().catch(error=>{photoOriginalDriveSaved=false;trackEvent('photo_upload_failed',{channel:'drive'});throw error}).finally(()=>{photoOriginalUploadPromise=null});
  return photoOriginalUploadPromise;
-}
-async function saveCroppedPhotoToDrive(){
- if(!originalFile||!loaded)return true;
- if(photoDriveSaved)return true;
- if(photoDriveSavePromise)return photoDriveSavePromise;
- const base=photoDriveBase();
- photoDriveSavePromise=(async()=>{
-  await uploadOriginalPhotoToDrive();
-  const cropBlob=await blobOf(getPhotoCanvas(1200,1600),'image/jpeg'),squareBase64=await dataUrl(cropBlob);
-  try{
-   const result=await sendDriveAction({...base,action:'upload_crop',squareBase64,cropScale:1,cropOffsetX:0,cropOffsetY:0});
-   if(!result.croppedFileId)throw new Error('Drive returned no cropped photo file ID.');
-   photoDriveSaved=true;trackEvent('crop_upload_succeeded',{channel:'drive'});return true;
-  }catch(error){trackEvent('crop_upload_failed',{channel:'drive'});throw error}
- })().catch(error=>{photoDriveSaved=false;throw error}).finally(()=>{photoDriveSavePromise=null});
- return photoDriveSavePromise;
 }
 async function loadPhoto(file){
  if(!file)return;
  if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){setStatus('photoStatus','Please choose a JPG, PNG or WebP image.');return}
  if(file.size>6*1024*1024){setStatus('photoStatus','Please choose a photo under 6 MB.');return}
- originalFile=file;loaded=false;photoOriginalDriveSaved=false;photoOriginalUploadPromise=null;photoDriveSaved=false;photoDriveSavePromise=null;
+ originalFile=file;loaded=false;photoOriginalDriveSaved=false;photoOriginalUploadPromise=null;
  trackEvent('photo_selected',{channel:file.type});
  const objectUrl=URL.createObjectURL(file);
  try{
@@ -401,7 +385,7 @@ async function loadPhoto(file){
   else await new Promise((resolve,reject)=>{decoded.onload=resolve;decoded.onerror=()=>reject(new Error('Image could not be decoded.'))});
   if(!decoded.complete||!decoded.naturalWidth||!decoded.naturalHeight)throw new Error('Image load did not finish.');
   photo=decoded;openPhotoCrop(file);drawCard();
-  setStatus('photoStatus','Photo loaded. Uploading original to Google Drive…');
+  setStatus('photoStatus','Uploading the full original photo to Google Drive…');
   await uploadOriginalPhotoToDrive();
   setStatus('photoStatus','✓ Original photo saved in Google Drive. Adjust the crop, then apply it to save the cropped photo.');
  }catch(error){
@@ -410,18 +394,16 @@ async function loadPhoto(file){
  }finally{URL.revokeObjectURL(objectUrl)}
 }
 $('photoInput').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];e.target.value='';loadPhoto(file)});
-$('applyCrop').onclick=async()=>{
+$('applyCrop').onclick=()=>{
  if(!cropper)return;
  const out=cropper.getCroppedCanvas({width:1200,height:1600,fillColor:'#fff',imageSmoothingEnabled:true,imageSmoothingQuality:'high'});
  if(!out){setStatus('photoStatus','Could not prepare this photo.');return}
  const cropped=out.toDataURL('image/jpeg',.94);photo=new Image();
- photo.onload=async()=>{
-  loaded=true;$('cropModal').classList.remove('open');destroyCropper();trackEvent('crop_applied');drawCard();
-  setStatus('photoStatus','Crop applied. Saving cropped photo to Google Drive…');
-  try{await saveCroppedPhotoToDrive();setStatus('photoStatus','✓ Photo and crop confirmed in Google Drive. Select another photo when ready.')}
-  catch(error){console.error('Cropped photo upload failed',error);setStatus('photoStatus','Crop upload failed: '+(error.message||'Please apply the crop again.'))}
+ photo.onload=()=>{
+  loaded=true;$('cropModal').classList.remove('open');destroyCropper();trackEvent('crop_applied');trackEvent('greeting_created');drawCard();
+  setStatus('photoStatus','✓ Full original photo saved in Google Drive. The crop is used only in this greeting preview and is not uploaded.');
  };
- photo.onerror=()=>setStatus('photoStatus','Could not prepare the cropped photo.');
+ photo.onerror=()=>setStatus('photoStatus','Could not prepare the cropped preview.');
  photo.src=cropped;
 };
 $('cancelCrop').onclick=()=>{$('cropModal').classList.remove('open');destroyCropper();loaded=false;originalFile=null;$('photoInput').value='';$('cropImage').removeAttribute('src');drawCard();setStatus('photoStatus','Photo selection cancelled.')};
@@ -748,10 +730,9 @@ $('message').addEventListener('input',()=>{enforceMessageLimit();drawCard()});
 $('recipientName').addEventListener('input',drawCard);
 $('senderName').addEventListener('input',drawCard);
 function normalisePhone(v){let n=String(v||'').replace(/[^0-9]/g,'');if(n.length===10)n='91'+n;if(n.length<10||n.length>15)return '';return n}
-async function saveGreetingCardToDrive(){drawCard();const cardBlob=await blobOf(canvas,'image/png'),cardBase64=await dataUrl(cardBlob);const base=photoDriveBase();const result=await sendDriveAction({...base,action:'save_card',cardBase64});if(!result.cardFileId)throw new Error('Drive did not confirm greeting card file.');return result}
-async function downloadCard(){drawCard();const blob=await blobOf(canvas);try{await saveGreetingCardToDrive()}catch(e){console.error('Card Drive save failed',e)}const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=currentId+'_CHRISTMAS_GREETING.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return blob}
+async function downloadCard(){drawCard();const blob=await blobOf(canvas);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=currentId+'_CHRISTMAS_GREETING.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return blob}
 $('download').onclick=async()=>{try{await downloadCard();trackEvent('download');setStatus('mainStatus','✓ Your Christmas greeting card has been downloaded.')}catch(e){setStatus('mainStatus','Download failed: '+e.message)}};
-$('share').onclick=async()=>{try{drawCard();const blob=await blobOf(canvas);try{await saveGreetingCardToDrive()}catch(saveError){console.error('Drive card save failed before share',saveError)}const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});const recipient=$('recipientName').value.trim(),sender=$('senderName').value.trim(),greeting=$('message').value.trim();const shareUrl=new URL(location.href);shareUrl.searchParams.set('ref','share');const text=(recipient?'DEAR '+recipient.toLocaleUpperCase()+'\\n\\n':'')+greeting.toLocaleUpperCase()+(sender?'\\n\\nWITH LOVE, '+sender.toLocaleUpperCase():'')+'\\n\\nMERRY CHRISTMAS & HAPPY NEW YEAR! 🎄✨\\nCreate your own greeting card here: '+shareUrl.href;const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your greeting…');await navigator.share({files:[file],title:'Merry Christmas 2026',text});trackEvent('share_completed',{channel:'native-share'});setStatus('mainStatus','✓ Share action completed.')}else{await downloadCard();trackEvent('download',{channel:'share-fallback'});setStatus('mainStatus','The image is downloaded. Attach it in WhatsApp or your preferred app.')}}catch(e){if(e.name==='AbortError')trackEvent('share_cancelled',{channel:'native-share'});else setStatus('mainStatus','Share failed: '+e.message)}};
+$('share').onclick=async()=>{try{drawCard();const blob=await blobOf(canvas);const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});const recipient=$('recipientName').value.trim(),sender=$('senderName').value.trim(),greeting=$('message').value.trim();const shareUrl=new URL(location.href);shareUrl.searchParams.set('ref','share');const text=(recipient?'DEAR '+recipient.toLocaleUpperCase()+'\\n\\n':'')+greeting.toLocaleUpperCase()+(sender?'\\n\\nWITH LOVE, '+sender.toLocaleUpperCase():'')+'\\n\\nMERRY CHRISTMAS & HAPPY NEW YEAR! 🎄✨\\nCreate your own greeting card here: '+shareUrl.href;const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your greeting…');await navigator.share({files:[file],title:'Merry Christmas 2026',text});trackEvent('share_completed',{channel:'native-share'});setStatus('mainStatus','✓ Share action completed.')}else{await downloadCard();trackEvent('download',{channel:'share-fallback'});setStatus('mainStatus','The image is downloaded. Attach it in WhatsApp or your preferred app.')}}catch(e){if(e.name==='AbortError')trackEvent('share_cancelled',{channel:'native-share'});else setStatus('mainStatus','Share failed: '+e.message)}};
 $('closePreview').onclick=()=>$('previewModal').classList.remove('open');
 function stopBells(){if(window.__bells){window.__bells.stop();window.__bells=null}$('musicLabel').textContent='Play Christmas Bells'}
 function startBells(){if(window.__bells)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC){setStatus('mainStatus','Audio is not supported in this browser.');return}const ac=new AC(),master=ac.createGain();master.gain.value=.1;master.connect(ac.destination);const notes=[659.25,783.99,987.77,783.99,698.46,880,1046.5,880,659.25,783.99,987.77,1174.66];let index=0,stopped=false;function chime(){if(stopped||document.hidden)return;const now=ac.currentTime,f=notes[index++%notes.length];[1,2.01,3.9].forEach((ratio,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*ratio;g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.13/(i+1),now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+1.8);o.connect(g);g.connect(master);o.start(now);o.stop(now+1.85)});window.__bells.timer=setTimeout(chime,850)}window.__bells={stop:()=>{stopped=true;clearTimeout(window.__bells.timer);try{master.gain.setTargetAtTime(.0001,ac.currentTime,.08)}catch(e){}setTimeout(()=>ac.close().catch(()=>{}),400)}};ac.resume().then(chime).catch(()=>{});$('musicLabel').textContent='Pause Christmas Bells'}
