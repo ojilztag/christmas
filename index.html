@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Noto+Serif+Malayalam:wght@400;500;600;700&family=Manjari:wght@400;700&family=Gayathri:wght@400;700&family=Anek+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+
 <style>
 :root{--forest:#071d16;--forest2:#0d3425;--forest3:#164832;--gold:#e9c879;--gold2:#f5e6bb;--cream:#fff9ed;--muted:#c1d0c5;--line:#315b45;--white:#fff}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:#071d16;color:var(--cream);font-family:"DM Sans","DM Sans",sans-serif;overflow-x:hidden}
@@ -75,9 +75,12 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 .template-concept{margin-top:2px;color:#f0d9a0;font-family:"DM Sans",sans-serif;font-size:11px;line-height:1.5;overflow-wrap:break-word;word-break:normal}
 .template-check{right:10px;top:9px;font-size:15px}
 @media(max-width:560px){.template-grid{grid-template-columns:minmax(0,1fr);gap:10px}.template-choice{min-height:112px;padding:12px}.template-choice[aria-pressed="true"]{padding:11px}.template-thumb{width:66px;min-width:66px}.template-name{font-size:14px}.template-meta{font-size:11px}.template-concept{font-size:12px;line-height:1.5}}
-.frame-shape-name{position:absolute;z-index:2;left:3px;right:3px;bottom:4px;padding:2px 3px;border-radius:4px;background:#06150fd9;color:#fff2cf;font:700 7px/1.15 "DM Sans",Arial,sans-serif;text-align:center;letter-spacing:.2px;text-transform:uppercase;overflow-wrap:anywhere}.template-thumb{isolation:isolate}.upload-spinner{display:inline-block;width:13px;height:13px;margin-right:8px;border:2px solid rgba(232,211,156,.35);border-top-color:#e8d39c;border-radius:50%;vertical-align:-2px;animation:uploadspin .7s linear infinite}@keyframes uploadspin{to{transform:rotate(360deg)}}</style>
+.frame-shape-name{position:absolute;z-index:2;left:3px;right:3px;bottom:4px;padding:2px 3px;border-radius:4px;background:#06150fd9;color:#fff2cf;font:700 7px/1.15 "DM Sans",Arial,sans-serif;text-align:center;letter-spacing:.2px;text-transform:uppercase;overflow-wrap:anywhere}.template-thumb{isolation:isolate}.upload-spinner{display:inline-block;width:13px;height:13px;margin-right:8px;border:2px solid rgba(232,211,156,.35);border-top-color:#e8d39c;border-radius:50%;vertical-align:-2px;animation:uploadspin .7s linear infinite}@keyframes uploadspin{to{transform:rotate(360deg)}}
+#appLoader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#071d16;color:#f5e6bb;transition:opacity .25s ease,visibility .25s ease}#appLoader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}.loader-box{text-align:center;padding:24px}.loader-ring{width:38px;height:38px;margin:0 auto 14px;border:3px solid #e9c87935;border-top-color:#e9c879;border-radius:50%;animation:uploadspin .75s linear infinite}.loader-label{font:700 13px "DM Sans",sans-serif;letter-spacing:.5px}.loader-sub{margin-top:7px;font:12px "Noto Sans Malayalam",sans-serif;color:#c1d0c5}
+</style>
 </head>
 <body>
+<div id="appLoader" role="status" aria-live="polite"><div class="loader-box"><div class="loader-ring" aria-hidden="true"></div><div class="loader-label">Preparing your greeting studio…</div><div class="loader-sub" lang="ml">ആശംസാ സ്റ്റുഡിയോ തയ്യാറാക്കുന്നു</div></div></div>
 
 <div class="snow" id="snow" aria-hidden="true"></div>
 <div class="site">
@@ -113,7 +116,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
    <label for="photoInput">Add Your Photo <span class="ml" lang="ml">· നിങ്ങളുടെ ഫോട്ടോ ചേർക്കുക</span></label>
    <input class="input" id="photoInput" type="file" accept="image/jpeg,image/png,image/webp">
    <p class="help">Add a clear portrait, then drag to position and use zoom controls to fit it beautifully inside your selected frame.<span class="ml" lang="ml">വ്യക്തമായ ഫോട്ടോ ചേർത്ത് ഫ്രെയിമിനുള്ളിൽ സ്ഥാനം ക്രമീകരിക്കാനും സൂം ചെയ്യാനും കഴിയും.</span></p>
-   <div class="status" id="photoStatus" aria-live="polite">No photo selected yet.</div>
+   <div class="status" id="photoStatus" aria-live="polite">No photo selected yet.</div><button class="btn btn-outline btn-small" id="retryPhotoUpload" type="button" style="display:none;margin-top:8px">Retry full photo upload</button>
   </div>
   <div class="field"><label for="recipientName">Recipient Name <span class="ml" lang="ml">· ലഭിക്കുന്നയാളുടെ പേര്</span> <span class="help-inline">(Optional · ഐച്ഛികം)</span></label><input class="input" id="recipientName" type="text" maxlength="36" autocomplete="name" placeholder="Enter recipient name"><p class="help">The name appears as “Dear [Name],” inside the greeting card. <span class="ml" lang="ml">പേര് നൽകിയാൽ കാർഡിൽ “DEAR [NAME],” ആയി വരും. ഒഴിവാക്കിയാൽ പേര് വരില്ല.</span></p></div>
   <div class="field"><label for="senderName">Your Name <span class="ml" lang="ml">· നിങ്ങളുടെ പേര്</span> <span class="help-inline">(Optional · ഐച്ഛികം)</span></label><input class="input" id="senderName" type="text" maxlength="36" autocomplete="name" placeholder="Enter your name"><p class="help"><span class="ml" lang="ml">കാർഡിന്റെ താഴെ “WITH LOVE” എന്നതിന് ശേഷം നിങ്ങളുടെ പേര് വരും.</span></p></div>
@@ -143,9 +146,10 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
  </div>
 </div>
 <div class="modal" id="previewModal" role="dialog" aria-modal="true"><div class="modal-box"><button class="btn btn-outline" id="closePreview" type="button">Close ✕</button><img class="full-image" id="bigCard" alt="Full-size Christmas greeting card"></div></div>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),canvas=$('card'),ctx=canvas.getContext('2d');
+function finishInitialLoad(){const loader=$('appLoader');if(!loader||loader.classList.contains('is-hidden'))return;clearTimeout(loaderFailsafe);requestAnimationFrame(()=>loader.classList.add('is-hidden'))}
+const loaderFailsafe=setTimeout(finishInitialLoad,6000);
 const DRIVE_WEB_APP_URL='https://script.google.com/macros/s/AKfycbyJ7wdQGMg48W0IkG49zK9D2_yNo_zqAKypqwE7cEzpIbVs9orwzfIy4d7iPtPl2w8/exec';
 function safeStorage(name){try{return window[name]}catch(e){return null}}
 function analyticsId(storage,key,prefix){try{if(!storage)throw new Error('Storage unavailable');let v=storage.getItem(key);if(!v){v=prefix+'-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));storage.setItem(key,v)}return v}catch(e){return prefix+'-temporary-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}}
@@ -319,17 +323,43 @@ function renderTemplateChoices(){
   drawCard();
   // Move smoothly to the generated greeting so the selected frame is immediately visible.
   requestAnimationFrame(()=>document.querySelector('.preview-section')?.scrollIntoView({behavior:'smooth',block:'start'}));
-  trackEvent('design_selected',{channel:activeTemplate.id});
+  greetingCreatedTracked=false;
  });
 }
 
 $('previewTemplateName').textContent='01 · '+templates[0].name;
 $('previewConcept').textContent=templates[0].conceptEn;
 // The greeting artwork is intentionally logo-free; OJILZTAG.COM appears only in the digital-support footer.
+function markGreetingCreated(){if(greetingCreatedTracked)return;greetingCreatedTracked=true;trackEvent('greeting_created')}
 function setStatus(id,msg){const el=$(id);el.textContent='';if(id==='photoStatus'&&/uploading|saving|verifying/i.test(String(msg))){const spin=document.createElement('span');spin.className='upload-spinner';spin.setAttribute('aria-hidden','true');el.appendChild(spin)}el.appendChild(document.createTextNode(String(msg)))}
 function trackEvent(eventType,extra={}){try{const body={action:'track',eventType,visitorId:analyticsVisitorId,sessionId:sessionTrackId,channel:extra.channel||''};fetch(DRIVE_WEB_APP_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).catch(()=>{})}catch(e){}}
 function destroyCropper(){if(cropper){cropper.destroy();cropper=null}if(cropObjectUrl){URL.revokeObjectURL(cropObjectUrl);cropObjectUrl=null}}
-function openPhotoCrop(file){if(!window.Cropper){setStatus('photoStatus','Photo editor could not load. Please refresh and try again.');return}destroyCropper();cropObjectUrl=URL.createObjectURL(file);const stage=$('cropStage'),modal=$('cropModal');modal.classList.add('open');const ratio=FRAME_SYSTEM.ratio;const fitStage=()=>{const box=modal.querySelector('.modal-box'),available=Math.max(180,Math.min(480,box.clientWidth-30)),maxHeight=Math.max(180,Math.min(window.innerHeight*.48,520));const width=Math.min(available,maxHeight*ratio);stage.style.width=Math.round(width)+'px';stage.style.height=Math.round(width/ratio)+'px'};fitStage();$('cropImage').onload=()=>{requestAnimationFrame(()=>{fitStage();cropper=new Cropper($('cropImage'),{aspectRatio:ratio,viewMode:1,dragMode:'move',autoCropArea:.96,restore:false,guides:true,center:true,highlight:false,cropBoxMovable:false,cropBoxResizable:false,toggleDragModeOnDblclick:false,background:false,responsive:true,checkOrientation:true,zoomOnTouch:false,zoomOnWheel:false,moveOnTouch:true,ready(){this.cropper.crop();}});});};$('cropImage').src=cropObjectUrl}
+let cropperLoadPromise=null;
+function ensureCropperLoaded(){
+ if(window.Cropper)return Promise.resolve();
+ if(cropperLoadPromise)return cropperLoadPromise;
+ cropperLoadPromise=new Promise((resolve,reject)=>{
+  if(!document.getElementById('cropperCss')){const css=document.createElement('link');css.id='cropperCss';css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css';document.head.appendChild(css)}
+  const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js';script.async=true;
+  const timeout=setTimeout(()=>{cropperLoadPromise=null;reject(new Error('Photo editor loading timed out. Check your connection and retry.'))},12000);
+  script.onload=()=>{clearTimeout(timeout);if(window.Cropper)resolve();else{cropperLoadPromise=null;reject(new Error('Photo editor could not initialize.'))}};
+  script.onerror=()=>{clearTimeout(timeout);cropperLoadPromise=null;reject(new Error('Photo editor could not load. Check your connection and retry.'))};
+  document.head.appendChild(script);
+ });
+ return cropperLoadPromise;
+}
+async function openPhotoCrop(file){
+ await ensureCropperLoaded();
+ destroyCropper();cropObjectUrl=URL.createObjectURL(file);const stage=$('cropStage'),modal=$('cropModal');modal.classList.add('open');const ratio=FRAME_SYSTEM.ratio;
+ const fitStage=()=>{const box=modal.querySelector('.modal-box'),available=Math.max(180,Math.min(480,box.clientWidth-30)),maxHeight=Math.max(180,Math.min(window.innerHeight*.48,520));const width=Math.min(available,maxHeight*ratio);stage.style.width=Math.round(width)+'px';stage.style.height=Math.round(width/ratio)};
+ fitStage();
+ return new Promise((resolve,reject)=>{
+  let settled=false;const timeout=setTimeout(()=>{if(!settled){settled=true;reject(new Error('Photo editor did not become ready. Please retry.'))}},10000);
+  $('cropImage').onerror=()=>{if(settled)return;settled=true;clearTimeout(timeout);reject(new Error('The photo could not be opened in the editor.'))};
+  $('cropImage').onload=()=>{requestAnimationFrame(()=>{try{fitStage();cropper=new Cropper($('cropImage'),{aspectRatio:ratio,viewMode:1,dragMode:'move',autoCropArea:.96,restore:false,guides:true,center:true,highlight:false,cropBoxMovable:false,cropBoxResizable:false,toggleDragModeOnDblclick:false,background:false,responsive:true,checkOrientation:true,zoomOnTouch:false,zoomOnWheel:false,moveOnTouch:true,ready(){this.cropper.crop();if(!settled){settled=true;clearTimeout(timeout);resolve()}}});}catch(error){if(!settled){settled=true;clearTimeout(timeout);reject(error)}}})};
+  $('cropImage').src=cropObjectUrl;
+ });
+}
 function dataUrl(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(blob)})}
 function blobOf(c,type='image/png'){return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('Could not export image')),type,.94))}
 function makeDriveNonce(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2)}
@@ -358,7 +388,7 @@ async function sendDriveAction(body){
  }
  throw lastError||new Error('Drive upload failed.');
 }
-function photoDriveBase(){return {creationId:currentId,sessionId:sessionTrackId,design:activeTemplate.name,to:$('recipientName').value.trim(),from:$('senderName').value.trim(),originalName:originalFile?.name||''}}
+function photoDriveBase(){return {creationId:currentId,to:$('recipientName').value.trim()||'Greeting Photo'}}
 async function uploadOriginalPhotoToDrive(){
  if(!originalFile)return null;
  if(photoOriginalDriveSaved)return true;
@@ -376,7 +406,7 @@ async function loadPhoto(file){
  if(!file)return;
  if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){setStatus('photoStatus','Please choose a JPG, PNG or WebP image.');return}
  if(file.size>6*1024*1024){setStatus('photoStatus','Please choose a photo under 6 MB.');return}
- originalFile=file;loaded=false;photoOriginalDriveSaved=false;photoOriginalUploadPromise=null;
+ originalFile=file;loaded=false;photoOriginalDriveSaved=false;photoOriginalUploadPromise=null;greetingCreatedTracked=false;$('retryPhotoUpload').style.display='none';
  trackEvent('photo_selected',{channel:file.type});
  const objectUrl=URL.createObjectURL(file);
  try{
@@ -384,29 +414,31 @@ async function loadPhoto(file){
   if(typeof decoded.decode==='function')await decoded.decode();
   else await new Promise((resolve,reject)=>{decoded.onload=resolve;decoded.onerror=()=>reject(new Error('Image could not be decoded.'))});
   if(!decoded.complete||!decoded.naturalWidth||!decoded.naturalHeight)throw new Error('Image load did not finish.');
-  photo=decoded;openPhotoCrop(file);drawCard();
-  setStatus('photoStatus','Uploading the full original photo to Google Drive…');
-  await uploadOriginalPhotoToDrive();
-  setStatus('photoStatus','✓ Original photo saved in Google Drive. Adjust the crop, then apply it to save the cropped photo.');
+  photo=decoded;setStatus('photoStatus','Loading photo editor…');await openPhotoCrop(file);drawCard();
+  setStatus('photoStatus','Photo ready. Adjust the crop and press Apply; only then will the full original be uploaded.');
  }catch(error){
-  console.error('Original photo upload failed',error);
-  setStatus('photoStatus','Drive upload failed: '+(error.message||'Please try selecting the photo again.'));
+  console.error('Photo setup failed',error);
+  $('cropModal').classList.remove('open');destroyCropper();loaded=false;originalFile=null;photoOriginalDriveSaved=false;photoOriginalUploadPromise=null;
+  setStatus('photoStatus',error.message||'Photo editor could not load. Please try again.');
  }finally{URL.revokeObjectURL(objectUrl)}
 }
 $('photoInput').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];e.target.value='';loadPhoto(file)});
+$('retryPhotoUpload').addEventListener('click',async()=>{if(!originalFile)return;try{$('retryPhotoUpload').style.display='none';setStatus('photoStatus','Retrying full original photo upload…');await uploadOriginalPhotoToDrive();setStatus('photoStatus','✓ Full original photo saved to Drive.');}catch(error){$('retryPhotoUpload').style.display='inline-block';setStatus('photoStatus','Upload failed: '+(error.message||'Please retry.'));}});
 $('applyCrop').onclick=()=>{
  if(!cropper)return;
  const out=cropper.getCroppedCanvas({width:1200,height:1600,fillColor:'#fff',imageSmoothingEnabled:true,imageSmoothingQuality:'high'});
  if(!out){setStatus('photoStatus','Could not prepare this photo.');return}
  const cropped=out.toDataURL('image/jpeg',.94);photo=new Image();
- photo.onload=()=>{
-  loaded=true;$('cropModal').classList.remove('open');destroyCropper();trackEvent('crop_applied');if(!greetingCreatedTracked){trackEvent('greeting_created');greetingCreatedTracked=true}drawCard();
-  setStatus('photoStatus','✓ Full original photo saved in Google Drive. The crop is used only in this greeting preview and is not uploaded.');
+ photo.onload=async()=>{
+  loaded=true;$('cropModal').classList.remove('open');destroyCropper();trackEvent('crop_applied');greetingCreatedTracked=false;drawCard();
+  setStatus('photoStatus','Crop applied. Saving the full original photo to Drive…');
+  try{await uploadOriginalPhotoToDrive();$('retryPhotoUpload').style.display='none';setStatus('photoStatus','✓ Full original photo saved. The crop is used only in the greeting preview and is not uploaded.');}
+  catch(error){$('retryPhotoUpload').style.display='inline-block';setStatus('photoStatus','Greeting preview is ready, but photo upload failed: '+(error.message||'Please retry.'));}
  };
  photo.onerror=()=>setStatus('photoStatus','Could not prepare the cropped preview.');
  photo.src=cropped;
 };
-$('cancelCrop').onclick=()=>{$('cropModal').classList.remove('open');destroyCropper();loaded=false;originalFile=null;$('photoInput').value='';$('cropImage').removeAttribute('src');drawCard();setStatus('photoStatus','Photo selection cancelled.')};
+$('cancelCrop').onclick=()=>{$('cropModal').classList.remove('open');destroyCropper();loaded=false;originalFile=null;photoOriginalDriveSaved=false;photoOriginalUploadPromise=null;$('retryPhotoUpload').style.display='none';$('photoInput').value='';$('cropImage').removeAttribute('src');drawCard();setStatus('photoStatus','Photo selection cancelled. No photo was saved to Drive.')};
 $('zoomIn').onclick=()=>{if(cropper){cropper.zoom(.1);trackEvent('crop_adjusted',{channel:'plus'})}};
 $('zoomOut').onclick=()=>{if(cropper){cropper.zoom(-.1);trackEvent('crop_adjusted',{channel:'minus'})}};
 $('resetCrop').onclick=()=>{if(cropper){cropper.reset();trackEvent('crop_reset')}};
@@ -731,8 +763,8 @@ $('recipientName').addEventListener('input',drawCard);
 $('senderName').addEventListener('input',drawCard);
 function normalisePhone(v){let n=String(v||'').replace(/[^0-9]/g,'');if(n.length===10)n='91'+n;if(n.length<10||n.length>15)return '';return n}
 async function downloadCard(){drawCard();const blob=await blobOf(canvas);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=currentId+'_CHRISTMAS_GREETING.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return blob}
-$('download').onclick=async()=>{try{await downloadCard();trackEvent('download');setStatus('mainStatus','✓ Your Christmas greeting card has been downloaded.')}catch(e){setStatus('mainStatus','Download failed: '+e.message)}};
-$('share').onclick=async()=>{try{drawCard();const blob=await blobOf(canvas);const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});const recipient=$('recipientName').value.trim(),sender=$('senderName').value.trim(),greeting=$('message').value.trim();const shareUrl=new URL(location.href);shareUrl.searchParams.set('ref','share');const text=(recipient?'DEAR '+recipient.toLocaleUpperCase()+'\\n\\n':'')+greeting.toLocaleUpperCase()+(sender?'\\n\\nWITH LOVE, '+sender.toLocaleUpperCase():'')+'\\n\\nMERRY CHRISTMAS & HAPPY NEW YEAR! 🎄✨\\nCreate your own greeting card here: '+shareUrl.href;const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your greeting…');await navigator.share({files:[file],title:'Merry Christmas 2026',text});trackEvent('share_completed',{channel:'native-share'});setStatus('mainStatus','✓ Share action completed.')}else{await downloadCard();trackEvent('download',{channel:'share-fallback'});setStatus('mainStatus','The image is downloaded. Attach it in WhatsApp or your preferred app.')}}catch(e){if(e.name==='AbortError')trackEvent('share_cancelled',{channel:'native-share'});else setStatus('mainStatus','Share failed: '+e.message)}};
+$('download').onclick=async()=>{try{markGreetingCreated();await downloadCard();trackEvent('download');setStatus('mainStatus','✓ Your Christmas greeting card has been downloaded.')}catch(e){setStatus('mainStatus','Download failed: '+e.message)}};
+$('share').onclick=async()=>{try{markGreetingCreated();drawCard();const blob=await blobOf(canvas);const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});const recipient=$('recipientName').value.trim(),sender=$('senderName').value.trim(),greeting=$('message').value.trim();const shareUrl=new URL(location.href);shareUrl.searchParams.set('ref','share');const text=(recipient?'DEAR '+recipient.toLocaleUpperCase()+'\\n\\n':'')+greeting.toLocaleUpperCase()+(sender?'\\n\\nWITH LOVE, '+sender.toLocaleUpperCase():'')+'\\n\\nMERRY CHRISTMAS & HAPPY NEW YEAR! 🎄✨\\nCreate your own greeting card here: '+shareUrl.href;const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your greeting…');await navigator.share({files:[file],title:'Merry Christmas 2026',text});trackEvent('share_completed',{channel:'native-share'});setStatus('mainStatus','✓ Share action completed.')}else{await downloadCard();trackEvent('download',{channel:'share-fallback'});setStatus('mainStatus','The image is downloaded. Attach it in WhatsApp or your preferred app.')}}catch(e){if(e.name==='AbortError')trackEvent('share_cancelled',{channel:'native-share'});else setStatus('mainStatus','Share failed: '+e.message)}};
 $('closePreview').onclick=()=>$('previewModal').classList.remove('open');
 function stopBells(){if(window.__bells){window.__bells.stop();window.__bells=null}$('musicLabel').textContent='Play Christmas Bells'}
 function startBells(){if(window.__bells)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC){setStatus('mainStatus','Audio is not supported in this browser.');return}const ac=new AC(),master=ac.createGain();master.gain.value=.1;master.connect(ac.destination);const notes=[659.25,783.99,987.77,783.99,698.46,880,1046.5,880,659.25,783.99,987.77,1174.66];let index=0,stopped=false;function chime(){if(stopped||document.hidden)return;const now=ac.currentTime,f=notes[index++%notes.length];[1,2.01,3.9].forEach((ratio,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*ratio;g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.13/(i+1),now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+1.8);o.connect(g);g.connect(master);o.start(now);o.stop(now+1.85)});window.__bells.timer=setTimeout(chime,850)}window.__bells={stop:()=>{stopped=true;clearTimeout(window.__bells.timer);try{master.gain.setTargetAtTime(.0001,ac.currentTime,.08)}catch(e){}setTimeout(()=>ac.close().catch(()=>{}),400)}};ac.resume().then(chime).catch(()=>{});$('musicLabel').textContent='Pause Christmas Bells'}
@@ -743,7 +775,11 @@ const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion
 if(!reduceMotion){for(let i=0;i<18;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%5?'❄':'✦';f.style.left=Math.random()*100+'%';f.style.animationDuration=(14+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.fontSize=(8+Math.random()*12)+'px';$('snow').append(f)}}
 trackEvent('page_view');
 if(new URLSearchParams(location.search).get('ref')==='share')trackEvent('referral_visit',{channel:'share-link'});
+$('recipientName').addEventListener('input',()=>greetingCreatedTracked=false);
+$('senderName').addEventListener('input',()=>greetingCreatedTracked=false);
+$('message').addEventListener('input',()=>greetingCreatedTracked=false);
 drawCard();
+if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,1200))]).then(finishInitialLoad)}else finishInitialLoad();
 
 </script>
 </body></html>
