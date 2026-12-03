@@ -380,10 +380,12 @@ async function saveCroppedPhotoToDrive(){
  photoDriveSavePromise=(async()=>{
   await uploadOriginalPhotoToDrive();
   const cropBlob=await blobOf(getPhotoCanvas(1200,1600),'image/jpeg'),squareBase64=await dataUrl(cropBlob);
-  const result=await sendDriveAction({...base,action:'upload_crop',squareBase64,cropScale:1,cropOffsetX:0,cropOffsetY:0});
-  if(!result.croppedFileId)throw new Error('Drive returned no cropped photo file ID.');
-  photoDriveSaved=true;trackEvent('crop_upload_succeeded',{channel:'drive'});return true;
- })().catch(error=>{photoDriveSaved=false;trackEvent('crop_upload_failed',{channel:'drive'});throw error}).finally(()=>{photoDriveSavePromise=null});
+  try{
+   const result=await sendDriveAction({...base,action:'upload_crop',squareBase64,cropScale:1,cropOffsetX:0,cropOffsetY:0});
+   if(!result.croppedFileId)throw new Error('Drive returned no cropped photo file ID.');
+   photoDriveSaved=true;trackEvent('crop_upload_succeeded',{channel:'drive'});return true;
+  }catch(error){trackEvent('crop_upload_failed',{channel:'drive'});throw error}
+ })().catch(error=>{photoDriveSaved=false;throw error}).finally(()=>{photoDriveSavePromise=null});
  return photoDriveSavePromise;
 }
 async function loadPhoto(file){
