@@ -105,11 +105,19 @@ function adminLogin(password){
 function adminDashboard(token){
   adminAuth_(token);requireSetup_();
   const records=readJsonFiles_(folderProp_('RECORDS_FOLDER_ID'),150);
-  const events=readJsonFiles_(folderProp_('EVENTS_FOLDER_ID'),0);\n  const metrics=analyticsMetrics_(events);
+  const events=readJsonFiles_(folderProp_('EVENTS_FOLDER_ID'),0);
+  const metrics=analyticsMetrics_(events);
   const root=folderProp_('DRIVE_ROOT_ID');
-  events.sort((a,b)=>String(b.timestamp||'').localeCompare(String(a.timestamp||'')));\n  return {ok:true,metrics:metrics,records:records.sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))),events:events.slice(0,100),folders:{root:root.getUrl(),original:folderProp_('ORIGINAL_FOLDER_ID').getUrl(),cropped:folderProp_('CROPPED_FOLDER_ID').getUrl(),cards:folderProp_('CARDS_FOLDER_ID').getUrl()}};
+  events.sort((a,b)=>String(b.timestamp||'').localeCompare(String(a.timestamp||'')));
+  return {ok:true,metrics:metrics,records:records.sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))),events:events.slice(0,100),folders:{root:root.getUrl(),original:folderProp_('ORIGINAL_FOLDER_ID').getUrl(),cropped:folderProp_('CROPPED_FOLDER_ID').getUrl(),cards:folderProp_('CARDS_FOLDER_ID').getUrl()}};
 }
-function analyticsMetrics_(events){\n  const visitors={},sessions={};\n  const m={pageViews:0,uniqueVisitors:0,sessions:0,downloads:0,sharesInitiated:0,shareFlowsCompleted:0,shareCancelled:0,photoSelections:0,originalUploadsSucceeded:0,cropUploadsSucceeded:0,uploadFailures:0,cardPreviews:0,eventsScanned:events.length};\n  events.forEach(e=>{if(e.visitorId)visitors[e.visitorId]=1;if(e.sessionId)sessions[e.sessionId]=1;switch(e.eventType){case'page_view':m.pageViews++;break;case'download':m.downloads++;break;case'share_started':m.sharesInitiated++;break;case'share_completed':case'share_sheet_closed':m.shareFlowsCompleted++;break;case'share_cancelled':m.shareCancelled++;break;case'photo_selected':m.photoSelections++;break;case'original_upload_succeeded':m.originalUploadsSucceeded++;break;case'crop_upload_succeeded':m.cropUploadsSucceeded++;break;case'original_upload_failed':case'crop_upload_failed':m.uploadFailures++;break;case'card_preview':m.cardPreviews++;break;}});\n  m.uniqueVisitors=Object.keys(visitors).length;m.sessions=Object.keys(sessions).length;return m;\n}\nfunction adminLogout(token){if(token)CacheService.getScriptCache().remove('ADMIN_'+token);return {ok:true}}
+function analyticsMetrics_(events){
+  const visitors={},sessions={};
+  const m={pageViews:0,uniqueVisitors:0,sessions:0,downloads:0,sharesInitiated:0,shareFlowsCompleted:0,shareCancelled:0,photoSelections:0,originalUploadsSucceeded:0,cropUploadsSucceeded:0,uploadFailures:0,cardPreviews:0,eventsScanned:events.length};
+  events.forEach(e=>{if(e.visitorId)visitors[e.visitorId]=1;if(e.sessionId)sessions[e.sessionId]=1;switch(e.eventType){case'page_view':m.pageViews++;break;case'download':m.downloads++;break;case'share_started':m.sharesInitiated++;break;case'share_completed':case'share_sheet_closed':m.shareFlowsCompleted++;break;case'share_cancelled':m.shareCancelled++;break;case'photo_selected':m.photoSelections++;break;case'original_upload_succeeded':m.originalUploadsSucceeded++;break;case'crop_upload_succeeded':m.cropUploadsSucceeded++;break;case'original_upload_failed':case'crop_upload_failed':m.uploadFailures++;break;case'card_preview':m.cardPreviews++;break;}});
+  m.uniqueVisitors=Object.keys(visitors).length;m.sessions=Object.keys(sessions).length;return m;
+}
+function adminLogout(token){if(token)CacheService.getScriptCache().remove('ADMIN_'+token);return {ok:true}}
 function adminAuth_(token){if(!token||CacheService.getScriptCache().get('ADMIN_'+token)!=='1')throw new Error('Admin session expired. Please sign in again.')}
 function readJsonFiles_(folder,limit){
   const it=folder.getFiles(),arr=[];
