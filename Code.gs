@@ -66,7 +66,7 @@ function uploadOriginal_(d){
   requireSetup_();requireId_(d.creationId);
   checkBase64_(d.originalBase64,SYS.MAX_ORIGINAL,'Full photo');
   const folder=folderProp_('ORIGINAL_FOLDER_ID');
-  const title=clean_(d.to||d.title||'Greeting Photo',100).replace(/[\\\\/:*?"<>|\\u0000-\\u001f]/g,' ').replace(/\\s+/g,' ').trim()||'Greeting Photo';
+  const title=clean_(d.to||d.title||'Greeting Photo',100).replace(/[\\/:*?"<>|]/g,' ').replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim()||'Greeting Photo';
   const extension=ext_(d.originalType),name=title+' - '+safeId_(d.creationId)+' - FULL'+extension;
   // Replace the previous full image for this creation instead of leaving duplicate uploads.
   const it=folder.getFiles();
@@ -110,24 +110,27 @@ function listPhotoFiles_(folder){
   return photos.slice(0,500);
 }
 function analyticsMetrics_(events){
-  const visitors={},sessions={};
-  const m={pageViews:0,uniqueVisitors:0,sessions:0,downloads:0,sharesInitiated:0,sharesCompleted:0,shareCancelled:0,referralVisits:0,photoSelections:0,photoUploadsSucceeded:0,photoUploadsFailed:0,greetingsCreated:0,eventsScanned:events.length};
+  const visitors={},sessions={},uploaders={},sharers={},creators={};
+  const m={pageViews:0,uniqueVisitors:0,sessions:0,downloads:0,sharesInitiated:0,sharesCompleted:0,shareUsers:0,shareCancelled:0,referralVisits:0,photoSelections:0,photoUploadsSucceeded:0,photoUploaders:0,photoUploadsFailed:0,greetingsCreated:0,greetingCreators:0,eventsScanned:events.length};
   events.forEach(e=>{
-    if(e.visitorId)visitors[e.visitorId]=1;if(e.sessionId)sessions[e.sessionId]=1;
+    const visitor=e.visitorId||'';
+    if(visitor)visitors[visitor]=1;if(e.sessionId)sessions[e.sessionId]=1;
     switch(e.eventType){
       case'page_view':m.pageViews++;break;
       case'download':m.downloads++;break;
       case'share_started':m.sharesInitiated++;break;
-      case'share_completed':case'share_sheet_closed':m.sharesCompleted++;break;
+      case'share_completed':case'share_sheet_closed':m.sharesCompleted++;if(visitor)sharers[visitor]=1;break;
       case'share_cancelled':m.shareCancelled++;break;
       case'referral_visit':m.referralVisits++;break;
       case'photo_selected':m.photoSelections++;break;
-      case'photo_upload_succeeded':m.photoUploadsSucceeded++;break;
+      case'photo_upload_succeeded':m.photoUploadsSucceeded++;if(visitor)uploaders[visitor]=1;break;
       case'photo_upload_failed':m.photoUploadsFailed++;break;
-      case'greeting_created':m.greetingsCreated++;break;
+      case'greeting_created':m.greetingsCreated++;if(visitor)creators[visitor]=1;break;
     }
   });
-  m.uniqueVisitors=Object.keys(visitors).length;m.sessions=Object.keys(sessions).length;return m;
+  m.uniqueVisitors=Object.keys(visitors).length;m.sessions=Object.keys(sessions).length;
+  m.photoUploaders=Object.keys(uploaders).length;m.shareUsers=Object.keys(sharers).length;m.greetingCreators=Object.keys(creators).length;
+  return m;
 }
 function adminLogout(token){if(token)CacheService.getScriptCache().remove('ADMIN_'+token);return {ok:true}}
 function adminAuth_(token){if(!token||CacheService.getScriptCache().get('ADMIN_'+token)!=='1')throw new Error('Admin session expired. Please sign in again.')}
