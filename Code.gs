@@ -94,8 +94,9 @@ function verifyChristmasDriveSystem() {
 function doPost(e) {
   const nonce = e && e.parameter ? String(e.parameter.nonce || '') : '';
   try {
-    if (!e || !e.parameter || !e.parameter.payload) throw new Error('Request payload is missing.');
-    const raw = String(e.parameter.payload);
+    if (!e || !e.postData) throw new Error('Request payload is missing.');
+    const raw = String((e.parameter && e.parameter.payload) || e.postData.contents || '');
+    if (!raw) throw new Error('Request payload is missing.');
     if (Utilities.newBlob(raw).getBytes().length > SYS.MAX_POST) throw new Error('Request is too large.');
     const data = JSON.parse(raw);
     if (data.action === 'track') {
