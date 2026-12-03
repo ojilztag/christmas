@@ -121,7 +121,7 @@ function adminLogout(token){if(token)CacheService.getScriptCache().remove('ADMIN
 function adminAuth_(token){if(!token||CacheService.getScriptCache().get('ADMIN_'+token)!=='1')throw new Error('Admin session expired. Please sign in again.')}
 function readJsonFiles_(folder,limit){
   const it=folder.getFiles(),arr=[];
-  while(it.hasNext()&&arr.length<limit){const f=it.next();if(f.getMimeType()!=='application/json'&&f.getName().indexOf('.json')<0)continue;try{const obj=JSON.parse(f.getBlob().getDataAsString());obj._fileId=f.getId();arr.push(obj)}catch(_){}}
+  while(it.hasNext()&&(limit===0||arr.length<limit)){const f=it.next();if(f.getMimeType()!=='application/json'&&f.getName().indexOf('.json')<0)continue;try{const obj=JSON.parse(f.getBlob().getDataAsString());obj._fileId=f.getId();arr.push(obj)}catch(_){}}
   return arr;
 }
 function replaceFile_(folder,name,b64,mime){
