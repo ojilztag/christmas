@@ -1,76 +1,60 @@
-# OJILZTAG.COM — Clean Christmas & New Year Greeting Studio
+# OJILZTAG Greetings — Complete Clean Rebuild
 
 Website: https://greetings.ojilztag.com/  
 Repository: https://github.com/ojilztag/greetings.ojilztag.com
 
-## What the clean version includes
+## What is retained
 
-- 50 greeting-card designs retained with the same 1200 × 1600 portrait canvas.
-- Recipient name, sender name, editable greeting text, photo crop preview, instant card preview.
-- Download PNG and native share where the browser supports it. WhatsApp image attachment is handled by the device share sheet; if image sharing is unavailable, download the card and attach it manually.
-- Photo editor library loads only when a visitor selects a photo, not during initial page load. The startup loader has a bounded fallback and cannot remain visible indefinitely due to font loading.
-- The photo is not uploaded when selected. It is uploaded only after the visitor presses Apply in the crop dialog.
-- Drive stores one full original photo per greeting ID. The cropped image is only used locally in the browser and is never uploaded.
-- Filename is based on the recipient/title, followed by a unique greeting ID and FULL.
-- Re-uploading for the same greeting ID replaces the previous full photo.
-- No greeting-card PNGs, cropped-photo files, or per-photo JSON/metadata files are created.
+- Existing website identity, logo, CNAME and all 50 greeting designs.
+- 1200 × 1600 portrait greeting canvas.
+- Recipient/sender/message fields, photo crop dialog, preview, PNG download and native device sharing.
+- Existing photo editor is lazy-loaded only when a photo is selected. The startup loader has a six-second failsafe.
+- Cropped photo and greeting-card output stay in the browser. Only the full original photo is uploaded to Drive after Apply.
 
-## Minimal storage
+## New backend
 
-The clean Drive root contains only:
+- `Code.gs`: new backend, Drive reset/initialization, schema verification, photo MIME/signature checks, upload throttling, event analytics, admin login throttling, session expiry and password change.
+- `Admin.html`: private dashboard, statistics, original-photo listing, storage links and password change.
+- `index.html`: website frontend; must point to the newly deployed Apps Script Web App URL.
+- `README.md`: this deployment and test guide.
 
-1. Original Photos — full original photo files.
-2. GREETINGS_STATISTICS — one Google spreadsheet with a single Events sheet.
+## Important: reset is destructive to the app's existing data
 
-The statistics sheet stores only event ID, timestamp, event type, anonymous visitor ID, anonymous session ID, and a limited channel value. It does not store names, greeting messages, card design IDs, photo content, or individual photo records. Statistics include page views, estimated unique visitors/sessions, greeting output actions, photo selections/uploads/failures, shares, downloads, and shared-link visits.
+The reset moves the previous app-owned root and spreadsheet to Google Drive Trash, then creates a new root, Original Photos folder and a new statistics spreadsheet. It does not permanently empty Drive Trash. It also clears Script Properties in this dedicated Apps Script project. Do not run it in a project shared with other applications.
 
-## Full clean reset and deployment
+Before running reset, download a backup of any old photos/statistics you may need. Do not empty Drive Trash until the new system has passed all tests.
 
-Important: the setup function is destructive to this app's existing Drive data. It moves the existing app root and old statistics file to Google Drive Trash, then creates a fresh app root, photo folder, and statistics spreadsheet. It does not permanently empty Drive Trash.
+## Deployment — do these steps in order
 
-1. Open the Google Apps Script project connected to the website's existing Web App deployment.
-2. Back up the current Code.gs and Admin.html if a rollback copy is desired.
-3. Replace Apps Script Code.gs with this repository's clean Code.gs.
-4. Replace the Apps Script HTML file named exactly Admin with this repository's Admin.html.
+1. Open the existing Google Apps Script project connected to the current Greetings Web App.
+2. Make a backup copy of the old `Code.gs` and `Admin.html` outside the live project.
+3. Replace the Apps Script `Code.gs` with the repository's new `Code.gs`.
+4. Replace the HTML file named exactly `Admin` with the repository's `Admin.html`. Do not name it `Admin.html` inside the Apps Script editor; its file name there is `Admin`.
 5. Save the project.
-6. Run setupChristmasDriveSystem() once. Approve Google Drive and Google Sheets access.
-7. Copy the one-time admin password from the Apps Script execution log. It is not saved in plain text.
-8. Run verifyChristmasDriveSystem() and confirm it passes.
-9. In Deploy → Manage deployments, edit the existing Web App deployment and deploy a new version. Keep the same Web App URL if possible; the public site is already configured to use its existing endpoint.
-10. Open https://greetings.ojilztag.com/ and complete the smoke tests below.
-11. Open the deployed Web App URL with ?admin=1 and sign in with the one-time password.
+6. Run `setupGreetingsSystem()` exactly once. Approve the requested Google Drive and Sheets permissions.
+7. Open Executions / Logs and copy the one-time admin password. Store it safely; the script stores only a salted hash.
+8. Run `verifyGreetingsSystem()`. It must complete without throwing and report all checks true.
+9. Deploy → Manage deployments → Edit the existing Web App → select New version → Deploy. Keep the deployment URL if Google allows it.
+10. If the deployment URL changes, update `DRIVE_WEB_APP_URL` in `index.html` to the new `/exec` URL, commit that change and wait for GitHub Pages to publish.
+11. Open `https://greetings.ojilztag.com/` and complete every test below.
+12. Open the Web App URL with `?admin=1`, sign in with the one-time password and immediately change it in the Admin dashboard.
 
-## Clean-system verification
+## Required live tests
 
-After `setupChristmasDriveSystem()`, run `verifyChristmasDriveSystem()`. It now checks all of the following before the setup is considered valid:
+- Website opens on mobile and desktop; loader disappears even if a remote font/editor resource fails.
+- All 50 template choices render and can be selected.
+- For every design, select a portrait photo and a landscape photo; confirm the correct silhouette, crop, face position, preview and downloaded PNG.
+- Crop editor supports drag, zoom, reset, apply and cancel.
+- Cancel does not upload. Apply uploads one original photo only.
+- Upload accepts valid JPG/PNG/WebP under 6 MB and rejects unsupported/oversized files.
+- Re-uploading the same greeting ID replaces its previous original.
+- Download PNG and native share work on supported browsers.
+- Admin sign-in, password change, sign-out and session expiry work.
+- Dashboard statistics update; Drive root contains only Original Photos and the statistics spreadsheet.
+- Confirm no cropped images or greeting-card PNGs are stored in Drive.
 
-- The app Drive root contains exactly one `Original Photos` folder and one `GREETINGS_STATISTICS` spreadsheet.
-- The Original Photos folder contains only supported image files named with the `FULL` suffix and the app's greeting-ID marker.
-- The statistics spreadsheet contains exactly one `Events` sheet with the expected six columns.
-- The admin password hash and salt are present.
+## Important limitations / honest verification status
 
-The verification reports the number of stored original photos and direct links to the new app folders and spreadsheet. A successful static code check or mock test is not a substitute for running this verification in the connected Apps Script project.
+A GitHub Pages success only publishes the static website; it does not deploy Apps Script. The backend is not live until the Apps Script project has been saved, authorized, initialized and deployed by its owner. This repository change has not itself authorized or executed Google Drive/Sheets in your account. The live test checklist is required before calling the system production-verified.
 
-## Required smoke tests
-
-- Website loads and the startup loader disappears.
-- All 50 designs are selectable and preview correctly.
-- Photo selection opens the crop editor; cancel does not upload anything.
-- Apply uploads one full original photo only.
-- The photo filename uses the recipient/title.
-- Drive contains no newly created crop, card PNG, or per-photo metadata files.
-- Download and share work.
-- Admin login works; statistics update after visits, greeting output, photo upload, download and share.
-- Admin lists the uploaded full original photo and links to the private statistics sheet.
-
-## Privacy and limits
-
-- Keep the Drive root, photo folder, and statistics spreadsheet private.
-- Visitor IDs are random first-party browser IDs; unique-person counts are estimates, not verified identities.
-- Share completion is an approximate browser share result, not proof of message delivery.
-- The public upload endpoint accepts user images; keep the 6 MB limit and monitor Apps Script executions for abuse.
-- Existing old files are not permanently erased from Drive Trash by the setup. Review and empty Trash only after confirming the clean setup works.
-
-## Publish source
-
-GitHub Pages serves index.html, CNAME, and the logo. Apps Script backend deployment is separate and must be updated in the Apps Script project; merging GitHub code does not publish a new Apps Script version automatically.
+The frontend's current 50 frame definitions share a common photo region and use individual frame silhouettes. A full visual acceptance test must check each design because code review alone cannot confirm face composition for every uploaded photo.
