@@ -418,6 +418,7 @@ async function loadPhoto(file){
   setStatus('photoStatus','Photo ready. Adjust the crop and press Apply; only then will the full original be uploaded.');
  }catch(error){
   console.error('Photo setup failed',error);
+  $('cropModal').classList.remove('open');destroyCropper();loaded=false;originalFile=null;photoOriginalDriveSaved=false;photoOriginalUploadPromise=null;
   setStatus('photoStatus',error.message||'Photo editor could not load. Please try again.');
  }finally{URL.revokeObjectURL(objectUrl)}
 }
