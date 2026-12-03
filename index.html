@@ -147,9 +147,10 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 <script>
 const $=id=>document.getElementById(id),canvas=$('card'),ctx=canvas.getContext('2d');
 const DRIVE_WEB_APP_URL='https://script.google.com/macros/s/AKfycbyJ7wdQGMg48W0IkG49zK9D2_yNo_zqAKypqwE7cEzpIbVs9orwzfIy4d7iPtPl2w8/exec';
-function analyticsId(storage,key,prefix){try{let v=storage.getItem(key);if(!v){v=prefix+'-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));storage.setItem(key,v)}return v}catch(e){return prefix+'-temporary-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}}
-const analyticsVisitorId=analyticsId(localStorage,'ojilztag_analytics_visitor_v1','VISITOR');
-const sessionTrackId=analyticsId(sessionStorage,'ojilztag_analytics_session_v1','SESSION');
+function safeStorage(name){try{return window[name]}catch(e){return null}}
+function analyticsId(storage,key,prefix){try{if(!storage)throw new Error('Storage unavailable');let v=storage.getItem(key);if(!v){v=prefix+'-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));storage.setItem(key,v)}return v}catch(e){return prefix+'-temporary-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}}
+const analyticsVisitorId=analyticsId(safeStorage('localStorage'),'ojilztag_analytics_visitor_v1','VISITOR');
+const sessionTrackId=analyticsId(safeStorage('sessionStorage'),'ojilztag_analytics_session_v1','SESSION');
 let currentId='XMAS-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
 let originalFile=null,photo=new Image(),loaded=false,cropper=null,cropObjectUrl=null,driveSavePromise=null,photoOriginalDriveSaved=false,photoOriginalUploadPromise=null,photoDriveSaved=false,photoDriveSavePromise=null;
 const templates=[
@@ -406,7 +407,7 @@ async function loadPhoto(file){
   setStatus('photoStatus','Drive upload failed: '+(error.message||'Please try selecting the photo again.'));
  }finally{URL.revokeObjectURL(objectUrl)}
 }
-$('photoInput').addEventListener('change',e=>loadPhoto(e.target.files[0]));
+$('photoInput').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];e.target.value='';loadPhoto(file)});
 $('applyCrop').onclick=async()=>{
  if(!cropper)return;
  const out=cropper.getCroppedCanvas({width:1200,height:1600,fillColor:'#fff',imageSmoothingEnabled:true,imageSmoothingQuality:'high'});
@@ -415,7 +416,7 @@ $('applyCrop').onclick=async()=>{
  photo.onload=async()=>{
   loaded=true;$('cropModal').classList.remove('open');destroyCropper();trackEvent('crop_applied');drawCard();
   setStatus('photoStatus','Crop applied. Saving cropped photo to Google Drive…');
-  try{await saveCroppedPhotoToDrive();setStatus('photoStatus','✓ Photo and crop confirmed in Google Drive.')}
+  try{await saveCroppedPhotoToDrive();setStatus('photoStatus','✓ Photo and crop confirmed in Google Drive. Select another photo when ready.')}
   catch(error){console.error('Cropped photo upload failed',error);setStatus('photoStatus','Crop upload failed: '+(error.message||'Please apply the crop again.'))}
  };
  photo.onerror=()=>setStatus('photoStatus','Could not prepare the cropped photo.');
