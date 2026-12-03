@@ -90,7 +90,7 @@ function mergeRecord_(d,extra){
 }
 function recordEvent_(d){
   requireSetup_();
-  const allowed=['page_view','card_preview','download','share_started','whatsapp_opened','referral_visit','design_selected','photo_selected','crop_applied','photo_saved','crop_saved','share_completed','inquiry'];
+  const allowed=['page_view','card_preview','download','share_started','whatsapp_opened','referral_visit','design_selected','photo_selected','crop_applied','photo_saved','crop_saved','share_completed','share_sheet_closed','inquiry'];
   const type=clean_(d.eventType,40);if(allowed.indexOf(type)<0)return;
   const event={eventId:Utilities.getUuid(),timestamp:new Date().toISOString(),eventType:type,sessionId:clean_(d.sessionId,100),cardId:clean_(d.cardId,100),design:clean_(d.design,120),channel:clean_(d.channel,80),pageUrl:clean_(d.pageUrl,300),recipientName:clean_(d.to,100),senderName:clean_(d.from,100)};
   folderProp_('EVENTS_FOLDER_ID').createFile('EVENT_'+event.timestamp.replace(/[:.]/g,'-')+'_'+event.eventId+'.json',JSON.stringify(event),MimeType.PLAIN_TEXT);
