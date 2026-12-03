@@ -92,7 +92,7 @@ function doPost(e) {
 function postResponse_(result,nonce) {
   if (!nonce) return jsonOutput_(result);
   const payload = JSON.stringify({type:'ojilztag-drive-result',nonce:nonce,result:result}).replace(/</g,'\\u003c');
-  return HtmlService.createHtmlOutput('<!doctype html><html><body><script>parent.postMessage('+payload+', "*");</script></body></html>')
+  return HtmlService.createHtmlOutput('<!doctype html><html><body><script>window.top.postMessage('+payload+', "*");</script></body></html>')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
