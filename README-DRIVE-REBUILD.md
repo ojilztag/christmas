@@ -8,7 +8,8 @@ This branch replaces the photo-storage/admin workflow while preserving the exist
 - Minimal JSON upload record in **Upload Records** (optional recipient/sender name, design, file IDs and verification times).
 - Activity JSON in **Activity Logs** for page views, anonymous visitor/session IDs, downloads, share-sheet events, and confirmed photo-upload stages.
 - Admin lifetime metrics: page views, estimated unique browsers, sessions, downloads, share attempts/completions, photo selections, original/crop upload confirmations, failures, and card previews.
-- Mobile-first analytics KPI grid; activity and upload tables remain horizontally scrollable on narrow screens.
+- Mobile-first analytics KPI grid; activity and upload rows become stacked, labelled cards on narrow screens.
+- Share links include `ref=share` so visits arriving from a shared greeting can be attributed.
 - Greeting card PNG in **Greeting Cards** when downloaded/shared.
 - Small upload spinner; photo-ready status only after Drive file-ID acknowledgement.
 - Hidden admin page at Apps Script web app URL + `?admin=1`; no public admin button.
