@@ -113,8 +113,8 @@ function adminDashboard(token){
 }
 function analyticsMetrics_(events){
   const visitors={},sessions={};
-  const m={pageViews:0,uniqueVisitors:0,sessions:0,downloads:0,sharesInitiated:0,shareFlowsCompleted:0,shareCancelled:0,photoSelections:0,originalUploadsSucceeded:0,cropUploadsSucceeded:0,uploadFailures:0,cardPreviews:0,eventsScanned:events.length};
-  events.forEach(e=>{if(e.visitorId)visitors[e.visitorId]=1;if(e.sessionId)sessions[e.sessionId]=1;switch(e.eventType){case'page_view':m.pageViews++;break;case'download':m.downloads++;break;case'share_started':m.sharesInitiated++;break;case'share_completed':case'share_sheet_closed':m.shareFlowsCompleted++;break;case'share_cancelled':m.shareCancelled++;break;case'photo_selected':m.photoSelections++;break;case'original_upload_succeeded':m.originalUploadsSucceeded++;break;case'crop_upload_succeeded':m.cropUploadsSucceeded++;break;case'original_upload_failed':case'crop_upload_failed':m.uploadFailures++;break;case'card_preview':m.cardPreviews++;break;}});
+  const m={pageViews:0,uniqueVisitors:0,sessions:0,downloads:0,sharesInitiated:0,shareFlowsCompleted:0,shareCancelled:0,referralVisits:0,photoSelections:0,originalUploadsSucceeded:0,cropUploadsSucceeded:0,uploadFailures:0,eventsScanned:events.length};
+  events.forEach(e=>{if(e.visitorId)visitors[e.visitorId]=1;if(e.sessionId)sessions[e.sessionId]=1;switch(e.eventType){case'page_view':m.pageViews++;break;case'download':m.downloads++;break;case'share_started':m.sharesInitiated++;break;case'share_completed':case'share_sheet_closed':m.shareFlowsCompleted++;break;case'share_cancelled':m.shareCancelled++;break;case'referral_visit':m.referralVisits++;break;case'photo_selected':m.photoSelections++;break;case'original_upload_succeeded':m.originalUploadsSucceeded++;break;case'crop_upload_succeeded':m.cropUploadsSucceeded++;break;case'original_upload_failed':case'crop_upload_failed':m.uploadFailures++;break;}});
   m.uniqueVisitors=Object.keys(visitors).length;m.sessions=Object.keys(sessions).length;return m;
 }
 function adminLogout(token){if(token)CacheService.getScriptCache().remove('ADMIN_'+token);return {ok:true}}
