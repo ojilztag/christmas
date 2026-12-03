@@ -262,7 +262,8 @@ function requireSetup_() {
 }
 function trashFileById_(id) {
   if(!id)return;
-  try{DriveApp.getFileById(id).setTrashed(true)}catch(_){}
+  try{DriveApp.getFileById(id).setTrashed(true);return}catch(_){}
+  try{DriveApp.getFolderById(id).setTrashed(true)}catch(_){}
 }
 function trashOldAppRoots_() {
   const names=[SYS.ROOT.toLowerCase(),'ojilztag christmas greetings 2026','christmas greetings'];
