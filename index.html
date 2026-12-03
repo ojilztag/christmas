@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Noto+Serif+Malayalam:wght@400;500;600;700&family=Manjari:wght@400;700&family=Gayathri:wght@400;700&family=Anek+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+
 <style>
 :root{--forest:#071d16;--forest2:#0d3425;--forest3:#164832;--gold:#e9c879;--gold2:#f5e6bb;--cream:#fff9ed;--muted:#c1d0c5;--line:#315b45;--white:#fff}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:#071d16;color:var(--cream);font-family:"DM Sans","DM Sans",sans-serif;overflow-x:hidden}
@@ -146,7 +146,6 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
  </div>
 </div>
 <div class="modal" id="previewModal" role="dialog" aria-modal="true"><div class="modal-box"><button class="btn btn-outline" id="closePreview" type="button">Close ✕</button><img class="full-image" id="bigCard" alt="Full-size Christmas greeting card"></div></div>
-</script>
 <script>
 const $=id=>document.getElementById(id),canvas=$('card'),ctx=canvas.getContext('2d');
 function finishInitialLoad(){const loader=$('appLoader');if(!loader||loader.classList.contains('is-hidden'))return;clearTimeout(loaderFailsafe);requestAnimationFrame(()=>loader.classList.add('is-hidden'))}
@@ -340,6 +339,7 @@ function ensureCropperLoaded(){
  if(window.Cropper)return Promise.resolve();
  if(cropperLoadPromise)return cropperLoadPromise;
  cropperLoadPromise=new Promise((resolve,reject)=>{
+  if(!document.getElementById('cropperCss')){const css=document.createElement('link');css.id='cropperCss';css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css';document.head.appendChild(css)}
   const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js';script.async=true;
   const timeout=setTimeout(()=>{cropperLoadPromise=null;reject(new Error('Photo editor loading timed out. Check your connection and retry.'))},12000);
   script.onload=()=>{clearTimeout(timeout);if(window.Cropper)resolve();else{cropperLoadPromise=null;reject(new Error('Photo editor could not initialize.'))}};
