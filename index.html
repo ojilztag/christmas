@@ -350,7 +350,15 @@ function ensureCropperLoaded(){
 }
 async function openPhotoCrop(file){
  await ensureCropperLoaded();
- destroyCropper();cropObjectUrl=URL.createObjectURL(file);const stage=$('cropStage'),modal=$('cropModal');modal.classList.add('open');const ratio=FRAME_SYSTEM.ratio;const fitStage=()=>{const box=modal.querySelector('.modal-box'),available=Math.max(180,Math.min(480,box.clientWidth-30)),maxHeight=Math.max(180,Math.min(window.innerHeight*.48,520));const width=Math.min(available,maxHeight*ratio);stage.style.width=Math.round(width)+'px';stage.style.height=Math.round(width/ratio)};fitStage();$('cropImage').onload=()=>{requestAnimationFrame(()=>{fitStage();cropper=new Cropper($('cropImage'),{aspectRatio:ratio,viewMode:1,dragMode:'move',autoCropArea:.96,restore:false,guides:true,center:true,highlight:false,cropBoxMovable:false,cropBoxResizable:false,toggleDragModeOnDblclick:false,background:false,responsive:true,checkOrientation:true,zoomOnTouch:false,zoomOnWheel:false,moveOnTouch:true,ready(){this.cropper.crop();}});});};$('cropImage').src=cropObjectUrl
+ destroyCropper();cropObjectUrl=URL.createObjectURL(file);const stage=$('cropStage'),modal=$('cropModal');modal.classList.add('open');const ratio=FRAME_SYSTEM.ratio;
+ const fitStage=()=>{const box=modal.querySelector('.modal-box'),available=Math.max(180,Math.min(480,box.clientWidth-30)),maxHeight=Math.max(180,Math.min(window.innerHeight*.48,520));const width=Math.min(available,maxHeight*ratio);stage.style.width=Math.round(width)+'px';stage.style.height=Math.round(width/ratio)};
+ fitStage();
+ return new Promise((resolve,reject)=>{
+  let settled=false;const timeout=setTimeout(()=>{if(!settled){settled=true;reject(new Error('Photo editor did not become ready. Please retry.'))}},10000);
+  $('cropImage').onerror=()=>{if(settled)return;settled=true;clearTimeout(timeout);reject(new Error('The photo could not be opened in the editor.'))};
+  $('cropImage').onload=()=>{requestAnimationFrame(()=>{try{fitStage();cropper=new Cropper($('cropImage'),{aspectRatio:ratio,viewMode:1,dragMode:'move',autoCropArea:.96,restore:false,guides:true,center:true,highlight:false,cropBoxMovable:false,cropBoxResizable:false,toggleDragModeOnDblclick:false,background:false,responsive:true,checkOrientation:true,zoomOnTouch:false,zoomOnWheel:false,moveOnTouch:true,ready(){this.cropper.crop();if(!settled){settled=true;clearTimeout(timeout);resolve()}}});}catch(error){if(!settled){settled=true;clearTimeout(timeout);reject(error)}}})};
+  $('cropImage').src=cropObjectUrl;
+ });
 }
 function dataUrl(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(blob)})}
 function blobOf(c,type='image/png'){return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('Could not export image')),type,.94))}
@@ -406,7 +414,7 @@ async function loadPhoto(file){
   if(typeof decoded.decode==='function')await decoded.decode();
   else await new Promise((resolve,reject)=>{decoded.onload=resolve;decoded.onerror=()=>reject(new Error('Image could not be decoded.'))});
   if(!decoded.complete||!decoded.naturalWidth||!decoded.naturalHeight)throw new Error('Image load did not finish.');
-  photo=decoded;await openPhotoCrop(file);drawCard();
+  photo=decoded;setStatus('photoStatus','Loading photo editor…');await openPhotoCrop(file);drawCard();
   setStatus('photoStatus','Photo ready. Adjust the crop and press Apply; only then will the full original be uploaded.');
  }catch(error){
   console.error('Photo setup failed',error);
