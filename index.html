@@ -150,7 +150,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 const $=id=>document.getElementById(id),canvas=$('card'),ctx=canvas.getContext('2d');
 function finishInitialLoad(){const loader=$('appLoader');if(!loader||loader.classList.contains('is-hidden'))return;clearTimeout(loaderFailsafe);requestAnimationFrame(()=>loader.classList.add('is-hidden'))}
 const loaderFailsafe=setTimeout(finishInitialLoad,6000);
-const DRIVE_WEB_APP_URL='https://script.google.com/macros/s/AKfycbyJ7wdQGMg48W0IkG49zK9D2_yNo_zqAKypqwE7cEzpIbVs9orwzfIy4d7iPtPl2w8/exec';
+const DRIVE_WEB_APP_URL='https://script.google.com/macros/s/AKfycbzMdX157gTkgodjAi8wadMjmkgjCbRb9iuZlHNtsx604c0ZnPNEFVKaayKYbPTRRSBI/exec';
 function safeStorage(name){try{return window[name]}catch(e){return null}}
 function analyticsId(storage,key,prefix){try{if(!storage)throw new Error('Storage unavailable');let v=storage.getItem(key);if(!v){v=prefix+'-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));storage.setItem(key,v)}return v}catch(e){return prefix+'-temporary-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}}
 const analyticsVisitorId=analyticsId(safeStorage('localStorage'),'ojilztag_analytics_visitor_v1','VISITOR');
