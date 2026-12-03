@@ -25,7 +25,9 @@ This branch replaces the photo-storage/admin workflow while preserving the exist
 6. Open the run's execution log and copy the one-time admin password. It is printed once and not stored in plain text.
 7. Deploy → Manage deployments → Edit web app → **New version** → Deploy. Set **Execute as: Me** and **Who has access: Anyone** for the public upload endpoint.
 8. Keep the web app URL matching `DRIVE_WEB_APP_URL` in `index.html`. If the deployment URL changes, update that constant.
-9. Open the web app URL with `?admin=1` and sign in.
+9. Open the deployed web app URL with `?health=1`. It must return JSON with `"setupConfigured":true` and all six folder checks set to `true`. This health response reveals no Drive IDs or folder URLs.
+10. In the Apps Script editor, run `verifyChristmasDriveSystem()` and confirm it completes without an error. This checks that the script project behind the deployment can access each stored Drive folder.
+11. Open the same deployed URL with `?admin=1` and sign in.
 
 ## Privacy
 Drive photos remain private; this backend does not change sharing permissions. Drive links open for the Drive owner/admin. Activity records distinguish share attempts from the share sheet returning successfully; they do not prove a message was sent, which app was selected, or that a recipient received it. A random first-party browser ID estimates unique visitors; clearing browser storage or using another browser/device can count the same person again. Analytics events do not store recipient/sender names.
