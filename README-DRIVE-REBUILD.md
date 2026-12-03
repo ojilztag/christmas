@@ -6,7 +6,7 @@ This branch replaces the photo-storage/admin workflow while preserving the exist
 - Full original image in **Original Photos**.
 - Applied crop in **Cropped Photos**.
 - Minimal JSON upload record in **Upload Records** (optional recipient/sender name, design, file IDs and verification times).
-- Activity JSON in **Activity Logs** for page, download and share-sheet events.
+- Activity JSON in **Activity Logs** for page views, anonymous visitor/session IDs, downloads, share-sheet events, and confirmed photo-upload stages.\n- Admin lifetime metrics: page views, estimated unique browsers, sessions, downloads, share attempts/completions, photo selections, original/crop upload confirmations, failures, and card previews.\n- Mobile-first analytics KPI grid; activity and upload tables remain horizontally scrollable on narrow screens.
 - Greeting card PNG in **Greeting Cards** when downloaded/shared.
 - Small upload spinner; photo-ready status only after Drive file-ID acknowledgement.
 - Hidden admin page at Apps Script web app URL + `?admin=1`; no public admin button.
@@ -25,7 +25,7 @@ This branch replaces the photo-storage/admin workflow while preserving the exist
 9. Open the web app URL with `?admin=1` and sign in.
 
 ## Privacy
-Drive photos remain private; this backend does not change sharing permissions. Drive links open for the Drive owner/admin. Activity records indicate a share action or share-sheet closure; they do not prove the user actually sent or the recipient received a message.
+Drive photos remain private; this backend does not change sharing permissions. Drive links open for the Drive owner/admin. Activity records distinguish share attempts from the share sheet returning successfully; they do not prove a message was sent, which app was selected, or that a recipient received it. A random first-party browser ID estimates unique visitors; clearing browser storage or using another browser/device can count the same person again. Analytics events do not store recipient/sender names.
 
 ## Test
 - Select a JPG/PNG/WebP under 6 MB: spinner appears; original appears in Original Photos and server returns its file ID.
