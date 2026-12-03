@@ -116,8 +116,8 @@ function verifyChristmasDriveSystem() {
   while (photos.hasNext()) {
     const file = photos.next();
     photoCount++;
-    const validMime = /^image\\/(jpeg|png|webp)$/i.test(file.getMimeType());
-    const validName = / - FULL\\.(jpg|png|webp)$/i.test(file.getName());
+    const validMime = /^image\/(jpeg|png|webp)$/i.test(file.getMimeType());
+    const validName = / - FULL\.(jpg|png|webp)$/i.test(file.getName());
     const validDescription = /^OJILZTAG_GREETING_ID:[A-Za-z0-9_-]{1,80}$/.test(file.getDescription() || '');
     if (!validMime || !validName || !validDescription) photosValid = false;
   }
@@ -180,7 +180,7 @@ function uploadOriginal_(data) {
   const bytes = Utilities.base64Decode(String(data.originalBase64).replace(/^data:[^,]+,/,''));
   if (!bytes.length || bytes.length > SYS.MAX_ORIGINAL) throw new Error('Photo size is invalid.');
   const folder = folderProp_('ORIGINAL_FOLDER_ID');
-  const title = clean_(data.to || data.title || 'Greeting Photo',100).replace(/[\\/:*?"<>|]/g,' ').split(' ').filter(Boolean).join(' ') || 'Greeting Photo';
+  const title = clean_(data.to || data.title || 'Greeting Photo',100).replace(/[\/:*?"<>|]/g,' ').split(' ').filter(Boolean).join(' ') || 'Greeting Photo';
   const name = title + ' - ' + safeId_(creationId) + ' - FULL' + ext_(mime);
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -245,7 +245,7 @@ function listPhotoFiles_(folder) {
   const iterator = folder.getFiles(), photos = [];
   while (iterator.hasNext()) {
     const file = iterator.next();
-    if (!/^image\\//i.test(file.getMimeType())) continue;
+    if (!/^image\//i.test(file.getMimeType())) continue;
     photos.push({title:file.getName(),createdAt:file.getDateCreated().toISOString(),sizeBytes:file.getSize(),url:file.getUrl()});
   }
   photos.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
