@@ -102,7 +102,7 @@ function uploadOriginal_(data) {
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(creationId)) throw publicError_('Greeting reference is invalid.');
   const visitor = safeId_(data.visitorId,100);
   if (!visitor) throw publicError_('Please refresh the page and try again.');
-  rateLimit_('upload:'+visitor,4,3600,'Too many photo uploads. Please try again later.');
+  rateLimit_('upload_v2:'+visitor,20,3600,'Photo upload limit reached. Please try again later.');
 
   const mime = String(data.originalType || '').toLowerCase();
   if (['image/jpeg','image/png','image/webp'].indexOf(mime) < 0) throw publicError_('Please use a JPG, PNG or WebP photo.');
