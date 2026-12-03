@@ -376,7 +376,7 @@ async function sendDriveAction(body){
    const cleanup=()=>{window.removeEventListener('message',onMessage);clearTimeout(timeout);form.remove();frame.remove()};
    const finish=(fn,value)=>{if(settled)return;settled=true;cleanup();fn(value)};
    const onMessage=event=>{
-    if(event.source!==frame.contentWindow||!event.data||event.data.type!=='ojilztag-drive-result'||event.data.nonce!==nonce)return;
+    if(!event.data||event.data.type!=='ojilztag-drive-result'||event.data.nonce!==nonce)return;
     const result=event.data.result;
     if(result&&result.ok===true)finish(resolve,result);
     else finish(reject,new Error(result&&result.error?String(result.error):'Drive did not confirm the upload.'));
