@@ -388,7 +388,7 @@ async function sendDriveAction(body){
  }
  throw lastError||new Error('Drive upload failed.');
 }
-function photoDriveBase(){return {creationId:currentId,to:$('recipientName').value.trim()||'Greeting Photo'}}
+function photoDriveBase(){return {creationId:currentId,to:$('recipientName').value.trim()||'Greeting Photo',visitorId:analyticsVisitorId,sessionId:sessionTrackId}}
 async function uploadOriginalPhotoToDrive(){
  if(!originalFile)return null;
  if(photoOriginalDriveSaved)return true;
