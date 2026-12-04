@@ -1059,7 +1059,8 @@ function toggleMusic(){
 }
 // Start on the visitor's first deliberate screen interaction (tap, click or key).
 // Browsers block audible autoplay before a user gesture, so page-load autoplay is not reliable.
-function startMusicAfterFirstInteraction(){
+function startMusicAfterFirstInteraction(event){
+ if(event && event.target && event.target.closest && event.target.closest('#musicBtn'))return;
  if(!window.__bells)startBells();
  document.removeEventListener('pointerdown',startMusicAfterFirstInteraction,true);
  document.removeEventListener('keydown',startMusicAfterFirstInteraction,true);
