@@ -59,6 +59,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 @media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr);width:min(720px,calc(100% - 2*var(--layout-gutter)));gap:16px}.preview-section{position:static;grid-row:2}.section{padding:var(--panel-pad)}.card-wrap{width:min(100%,var(--frame-max))}}
 @media(max-width:420px){.top{padding:23px 14px 12px}.brand-logo{display:none}.brand-logo-image{display:none}.hero{font-size:clamp(43px,12vw,56px)}.intro{font-size:12px}.shell{width:calc(100% - 2*var(--layout-gutter));margin-top:10px}.section{padding:var(--panel-pad);border-radius:15px}.section-title{font-size:19px}.actions{grid-template-columns:1fr}.actions .wide{grid-column:auto}.row{gap:7px}.btn-small{padding:8px 10px;font-size:11px}.template-grid{gap:8px}.template-choice{gap:8px;padding:8px}.template-choice[aria-pressed="true"]{padding:7px}.template-thumb{width:clamp(48px,15vw,58px)}.card-wrap{width:100%}.card-tag{max-width:100%;font-size:9px;letter-spacing:.6px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+ .template-load-more{display:block;width:min(100%,320px);min-height:46px;margin:14px auto 4px;padding:11px 18px;border:1px solid #d9bd79;border-radius:12px;background:linear-gradient(120deg,#f5e6bb,#d5ad62);color:#14251b;font:800 12px "DM Sans",sans-serif;cursor:pointer;box-shadow:0 6px 18px #0002;transition:transform .18s,filter .18s}.template-load-more:hover{filter:brightness(1.05)}.template-load-more:disabled{opacity:.72;cursor:wait}.template-load-more.is-loading:before{content:"";display:inline-block;width:12px;height:12px;margin-right:9px;border:2px solid #14251b55;border-top-color:#14251b;border-radius:50%;vertical-align:-2px;animation:uploadspin .7s linear infinite}.template-load-more[hidden]{display:none}
  .occasion-fixed{border:1px solid #d8bd79a8;background:linear-gradient(135deg,#153f32,#0b2b22);color:#f7e6b5;border-radius:12px;padding:13px 15px;font:700 15px "DM Sans",Arial,sans-serif;text-align:center;box-shadow:inset 0 1px #ffffff18}
 
 /* Premium template chooser: English-only catalogue, readable mobile layout. */
@@ -74,7 +75,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 .template-meta{font-size:11px;line-height:1.45;color:#b9c9bf}
 .template-concept{margin-top:2px;color:#f0d9a0;font-family:"DM Sans",sans-serif;font-size:11px;line-height:1.5;overflow-wrap:break-word;word-break:normal}
 .template-check{right:10px;top:9px;font-size:15px}
-@media(max-width:560px){.template-grid{grid-template-columns:minmax(0,1fr);gap:10px}.template-choice{min-height:112px;padding:12px}.template-choice[aria-pressed="true"]{padding:11px}.template-thumb{width:66px;min-width:66px}.template-name{font-size:14px}.template-meta{font-size:11px}.template-concept{font-size:12px;line-height:1.5}}
+@media(max-width:560px){.template-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.template-choice{min-height:98px;padding:8px;gap:7px;border-radius:12px}.template-choice[aria-pressed="true"]{padding:7px}.template-thumb{width:48px;min-width:48px;border-radius:7px}.template-name{font-size:11px;line-height:1.3}.template-meta{font-size:9px;line-height:1.3}.template-concept{display:none}.template-copy{padding-right:7px;gap:3px}.template-check{right:6px;top:5px;font-size:12px}.template-load-more{width:100%;margin-top:12px}}
 .frame-shape-name{position:absolute;z-index:2;left:3px;right:3px;bottom:4px;padding:2px 3px;border-radius:4px;background:#06150fd9;color:#fff2cf;font:700 7px/1.15 "DM Sans",Arial,sans-serif;text-align:center;letter-spacing:.2px;text-transform:uppercase;overflow-wrap:anywhere}.template-thumb{isolation:isolate}.upload-spinner{display:inline-block;width:13px;height:13px;margin-right:8px;border:2px solid rgba(232,211,156,.35);border-top-color:#e8d39c;border-radius:50%;vertical-align:-2px;animation:uploadspin .7s linear infinite}@keyframes uploadspin{to{transform:rotate(360deg)}}
 #appLoader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#071d16;color:#f5e6bb;transition:opacity .25s ease,visibility .25s ease}#appLoader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}.loader-box{text-align:center;padding:24px}.loader-ring{width:38px;height:38px;margin:0 auto 14px;border:3px solid #e9c87935;border-top-color:#e9c879;border-radius:50%;animation:uploadspin .75s linear infinite}.loader-label{font:700 13px "DM Sans",sans-serif;letter-spacing:.5px}.loader-sub{margin-top:7px;font:12px "Noto Sans Malayalam",sans-serif;color:#c1d0c5}
 </style>
@@ -108,8 +109,9 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
   <p class="sub">Bring your festive wishes to life. Choose a design, add your photo, write your message and make the card yours.<span class="ml" lang="ml">ഒരു ഡിസൈൻ തിരഞ്ഞെടുക്കൂ, ഫോട്ടോയും സന്ദേശവും ചേർക്കൂ, നിങ്ങളുടെ സ്വന്തം ആശംസാകാർഡ് തയ്യാറാക്കൂ.</span></p>
   <div class="template-field">
    <label style="display:block;margin-bottom:9px;color:#f5e5bd;font-weight:700;font-size:13px">Choose Your Card Design <span class="ml" lang="ml">· കാർഡ് ഡിസൈൻ തിരഞ്ഞെടുക്കുക</span></label>
-   <p class="help" style="margin:0 0 12px">Explore 50+ Premium Designs, each with its own colour palette, festive artwork and photo-frame style — all in one balanced card format.<span class="ml" lang="ml">50-ൽ കൂടുതൽ പ്രീമിയം ഡിസൈനുകൾ — ഓരോന്നിനും തനതായ നിറക്കൂട്ട്, ആഘോഷ അലങ്കാരം, ഫോട്ടോ ഫ്രെയിം ശൈലി. എല്ലാം ഒരേ മനോഹരമായ കാർഡ് വലുപ്പത്തിൽ.</span></p>
-   <div class="template-grid" id="templateGrid" aria-label="Choose from 50+ Premium Christmas card designs"></div>
+   <p class="help" style="margin:0 0 12px">Explore 80 Premium Designs, each with its own colour palette, festive artwork and photo-frame style — all in one balanced card format.<span class="ml" lang="ml">80 പ്രീമിയം ഡിസൈനുകൾ — ഓരോന്നിനും തനതായ നിറക്കൂട്ട്, ആഘോഷ അലങ്കാരം, ഫോട്ടോ ഫ്രെയിം ശൈലി. എല്ലാം ഒരേ മനോഹരമായ കാർഡ് വലുപ്പത്തിൽ.</span></p>
+   <div class="template-grid" id="templateGrid" aria-label="Choose from 80 Premium Christmas card designs"></div>
+   <button class="template-load-more" id="templateLoadMore" type="button">Load More Designs · 8 / 80</button>
    <div class="status" id="templateStatus" aria-live="polite">Template 01 · Royal Nativity selected</div>
   </div>
   <div class="field">
@@ -265,6 +267,39 @@ templates.push(
 );
 templates.forEach((t,i)=>{[t.bg,t.bg2,t.panel,t.ink,t.accent,t.accent2]=brightPalettes[i]});
 templates.push({id:'multiluxe',name:'Multi-Panel Luxe',mood:'Emerald · Sapphire · Champagne gold',bg:'#0d2928',bg2:'#071b27',panel:'#173b3a',ink:'#fff9ed',accent:'#f2d28a',accent2:'#8fc8c0',style:'multipanel',symbol:'✦',font:'Playfair Display',photoFrameIndex:29});
+const additionalPremiumDesigns=[
+{id:'alpineglow',name:'Alpine Glow',mood:'Alpine teal · Glacier pearl',style:'snow',symbol:'✧',font:'Playfair Display',photoFrameIndex:0,bg:'#164d59',bg2:'#092c3b',panel:'#205e68',ink:'#f5ffff',accent:'#d9f0e9',accent2:'#82c6c8'},
+{id:'noirvelvet',name:'Noir Velvet',mood:'Velvet black · Garnet red',style:'starlight',symbol:'❖',font:'Playfair Display',photoFrameIndex:1,bg:'#24151f',bg2:'#09070d',panel:'#3b202d',ink:'#fff4f0',accent:'#d9a0a5',accent2:'#8e435d'},
+{id:'cobaltstar',name:'Cobalt Star',mood:'Cobalt · Electric ice',style:'bethlehem',symbol:'✦',font:'Playfair Display',photoFrameIndex:2,bg:'#173a83',bg2:'#071638',panel:'#234d99',ink:'#f5f8ff',accent:'#f2dc9b',accent2:'#8ec8e8'},
+{id:'terracotta',name:'Terracotta Noel',mood:'Terracotta · Sandstone',style:'rustic',symbol:'❀',font:'DM Sans',photoFrameIndex:3,bg:'#91472f',bg2:'#48251f',panel:'#a65b3d',ink:'#fff5e9',accent:'#f2d4a4',accent2:'#d69b76'},
+{id:'jadeempire',name:'Jade Empire',mood:'Imperial jade · Pale gold',style:'evergreen',symbol:'❧',font:'Playfair Display',photoFrameIndex:4,bg:'#145b4b',bg2:'#062b27',panel:'#1e705c',ink:'#f8fff4',accent:'#e8d18b',accent2:'#8fc5a6'},
+{id:'pinkfrost',name:'Pink Frost',mood:'Rose quartz · Winter white',style:'angelic',symbol:'❄',font:'Playfair Display',photoFrameIndex:5,bg:'#8c526e',bg2:'#39253f',panel:'#a66b86',ink:'#fff8fb',accent:'#f6e5df',accent2:'#e5a9c3'},
+{id:'midnightcopper',name:'Midnight Copper',mood:'Ink navy · Burnished copper',style:'ornament',symbol:'✺',font:'Playfair Display',photoFrameIndex:6,bg:'#172b3c',bg2:'#080f1b',panel:'#294052',ink:'#fff6eb',accent:'#e7ad78',accent2:'#a96d4c'},
+{id:'saffronlight',name:'Saffron Light',mood:'Saffron · Deep aubergine',style:'candlelight',symbol:'✦',font:'Playfair Display',photoFrameIndex:7,bg:'#78502a',bg2:'#2e1a2b',panel:'#956334',ink:'#fff8e9',accent:'#ffe09a',accent2:'#d89b68'},
+{id:'glacierblue',name:'Glacier Blue',mood:'Glacier blue · Platinum',style:'village',symbol:'❅',font:'Playfair Display',photoFrameIndex:8,bg:'#2b6586',bg2:'#102d4a',panel:'#397a9a',ink:'#f7fcff',accent:'#e4f4ff',accent2:'#9dc8e2'},
+{id:'mulberrylace',name:'Mulberry Lace',mood:'Mulberry · Antique blush',style:'poinsettia',symbol:'❀',font:'Playfair Display',photoFrameIndex:9,bg:'#713653',bg2:'#2d172f',panel:'#874763',ink:'#fff5f2',accent:'#f2d1bc',accent2:'#c58aa4'},
+{id:'citrusgold',name:'Citrus Gold',mood:'Citrus amber · Olive leaf',style:'bells',symbol:'✺',font:'DM Sans',photoFrameIndex:10,bg:'#a66b22',bg2:'#3e381c',panel:'#bd842f',ink:'#fff9e9',accent:'#ffe49a',accent2:'#a8b36b'},
+{id:'deeplagoon',name:'Deep Lagoon',mood:'Lagoon teal · Sea glass',style:'kerala',symbol:'✧',font:'DM Sans',photoFrameIndex:11,bg:'#075a62',bg2:'#062c3a',panel:'#0b7376',ink:'#f2ffff',accent:'#f0d88f',accent2:'#8ed4c7'},
+{id:'ivoryheirloom',name:'Ivory Heirloom',mood:'Warm ivory · Antique bronze',style:'chapel',symbol:'✥',font:'Playfair Display',photoFrameIndex:12,bg:'#6e5943',bg2:'#28201d',panel:'#8b7054',ink:'#fff9eb',accent:'#f4e3b9',accent2:'#c99c69'},
+{id:'violetnova',name:'Violet Nova',mood:'Cosmic violet · Silver lilac',style:'bethlehem',symbol:'✶',font:'Playfair Display',photoFrameIndex:13,bg:'#513d91',bg2:'#17143c',panel:'#6851aa',ink:'#fffaff',accent:'#f2e2ff',accent2:'#b9a4eb'},
+{id:'pineandpearl',name:'Pine & Pearl',mood:'Deep pine · Pearl cream',style:'nordic',symbol:'❧',font:'Playfair Display',photoFrameIndex:14,bg:'#244c3b',bg2:'#0d241d',panel:'#35664c',ink:'#fffbed',accent:'#f2e6c9',accent2:'#a9c7a9'},
+{id:'scarletdeco',name:'Scarlet Deco',mood:'Scarlet · Deco champagne',style:'candy',symbol:'✦',font:'Playfair Display',photoFrameIndex:15,bg:'#9d2637',bg2:'#3e1022',panel:'#b73a49',ink:'#fff8f2',accent:'#f6dca9',accent2:'#e99b8d'},
+{id:'silverbirch',name:'Silver Birch',mood:'Birch grey · Frosted sage',style:'snow',symbol:'❄',font:'DM Sans',photoFrameIndex:16,bg:'#536d70',bg2:'#1c343b',panel:'#6b8582',ink:'#f7fffb',accent:'#e2eee5',accent2:'#b8d4d0'},
+{id:'amethystcrown',name:'Amethyst Crown',mood:'Amethyst · Royal ink',style:'ornament',symbol:'♛',font:'Playfair Display',photoFrameIndex:17,bg:'#67458d',bg2:'#21163f',panel:'#805ba7',ink:'#fff9ff',accent:'#f2d8a2',accent2:'#c3a4e1'},
+{id:'harvestember',name:'Harvest Ember',mood:'Burnt orange · Espresso',style:'rustic',symbol:'✺',font:'DM Sans',photoFrameIndex:18,bg:'#9b4c28',bg2:'#321b19',panel:'#b96537',ink:'#fff6e9',accent:'#f3d09b',accent2:'#d58a5b'},
+{id:'seaglass',name:'Sea Glass Noel',mood:'Sea glass · Mist silver',style:'window',symbol:'◇',font:'Playfair Display',photoFrameIndex:19,bg:'#3c8580',bg2:'#173e4b',panel:'#559b93',ink:'#f6fffc',accent:'#f0e9cf',accent2:'#b3dcd4'},
+{id:'cranberryice',name:'Cranberry Ice',mood:'Cranberry · Icy blue',style:'holly',symbol:'❧',font:'Playfair Display',photoFrameIndex:20,bg:'#842c48',bg2:'#29182f',panel:'#a33b59',ink:'#fff7f7',accent:'#d9edf2',accent2:'#a7c6d6'},
+{id:'desertmoon',name:'Desert Moon',mood:'Desert sand · Moonlit indigo',style:'candlelight',symbol:'☾',font:'Playfair Display',photoFrameIndex:21,bg:'#8b6247',bg2:'#282542',panel:'#a57958',ink:'#fff7e9',accent:'#f1d59a',accent2:'#aeb8dc'},
+{id:'opalwinter',name:'Opal Winter',mood:'Opal mint · Pearl blue',style:'angelic',symbol:'✧',font:'Playfair Display',photoFrameIndex:22,bg:'#397b7d',bg2:'#1c3b5c',panel:'#55979a',ink:'#f7ffff',accent:'#e8f4ed',accent2:'#b8d8ed'},
+{id:'garnetroyale',name:'Garnet Royale',mood:'Garnet · Royal champagne',style:'royal',symbol:'♕',font:'Playfair Display',photoFrameIndex:23,bg:'#76243b',bg2:'#210e22',panel:'#96364b',ink:'#fff5ec',accent:'#f3d69b',accent2:'#c28a70'},
+{id:'mossandmauve',name:'Moss & Mauve',mood:'Moss green · Dusty mauve',style:'wreath',symbol:'❀',font:'Playfair Display',photoFrameIndex:24,bg:'#526345',bg2:'#30243d',panel:'#6d7956',ink:'#fff9ef',accent:'#ead8bd',accent2:'#c69aaa'},
+{id:'electricwinter',name:'Electric Winter',mood:'Electric blue · Neon mint',style:'multipanel',symbol:'✧',font:'DM Sans',photoFrameIndex:25,bg:'#153d8a',bg2:'#091d43',panel:'#2453a0',ink:'#f7fbff',accent:'#b8f4dc',accent2:'#73c7e8'},
+{id:'rosechampagne',name:'Rose Champagne',mood:'Blush rose · Champagne',style:'poinsettia',symbol:'❀',font:'Playfair Display',photoFrameIndex:26,bg:'#96556c',bg2:'#3c263e',panel:'#b16d83',ink:'#fff8f3',accent:'#f5dfc1',accent2:'#d7a4a9'},
+{id:'forestaurora',name:'Forest Aurora',mood:'Aurora green · Midnight teal',style:'multipanel',symbol:'✦',font:'Playfair Display',photoFrameIndex:27,bg:'#12604c',bg2:'#082b3c',panel:'#26765e',ink:'#f5fff8',accent:'#e5d99d',accent2:'#7ec9c4'},
+{id:'bluehour',name:'Blue Hour Elegance',mood:'Blue hour · Soft silver',style:'starlight',symbol:'✧',font:'Playfair Display',photoFrameIndex:28,bg:'#344f83',bg2:'#141e42',panel:'#49699b',ink:'#f8faff',accent:'#e8e9f1',accent2:'#a6c3e2'},
+{id:'festivalmosaic',name:'Festival Mosaic',mood:'Jewel mosaic · Warm gold',style:'multipanel',symbol:'✥',font:'DM Sans',photoFrameIndex:29,bg:'#5b2f68',bg2:'#123f48',panel:'#78467d',ink:'#fff8ed',accent:'#f5d28c',accent2:'#83c9bd'}
+];
+templates.push(...additionalPremiumDesigns);
 const STYLE_CONCEPTS={
 royal:{en:'Royal Christmas elegance with rich ornament details.',ml:"സമ്പന്നമായ അലങ്കാരങ്ങളോടെ രാജകീയ ക്രിസ്മസ് ഭംഗി."},
 snow:{en:'A calm winter look with crisp frost and silver accents.',ml:"മഞ്ഞുതുള്ളികളുടെ തണുപ്പും വെള്ളിനിറത്തിന്റെ തിളക്കവും ചേർന്ന ശാന്തമായ ശൈലി."},
@@ -288,18 +323,18 @@ village:{en:'A storybook winter village with cosy seasonal charm.',ml:"മഞ്
 bells:{en:'Joyful bell motifs with bright celebratory accents.',ml:"ആഘോഷത്തിന്റെ സന്തോഷം പകരുന്ന മണികളുടെ മനോഹരമായ രൂപങ്ങൾ."},
 multipanel:{en:'A refined multi-panel colour composition with layered jewel tones and champagne-gold detailing.',ml:'ജ്വൽ ടോണുകളും ഷാംപെയ്ൻ ഗോൾഡ് ഡീറ്റെയിൽസും ചേർന്ന പ്രീമിയം മൾട്ടി-പാനൽ നിറക്കൂട്ട്.'}
 };
-templates.forEach((t,i)=>{const c=STYLE_CONCEPTS[t.style]||{en:'A distinctive festive design with a coordinated colour palette.',ml:'ഒത്തിണങ്ങിയ നിറങ്ങളോടുകൂടിയ പ്രത്യേക ആഘോഷ ഡിസൈൻ.'};t.conceptEn=c.en+' Christmas warmth · New Year hope.';t.conceptMl=c.ml;});
-if(templates.length!==51||new Set(templates.map(t=>t.id)).size!==51||new Set(templates.map(t=>t.name)).size!==51)throw new Error('Template catalogue integrity check failed: expected 51 unique IDs and names.');
+templates.forEach((t,i)=>{if(!Number.isInteger(t.photoFrameIndex))t.photoFrameIndex=i%50;const c=STYLE_CONCEPTS[t.style]||{en:'A distinctive festive design with a coordinated colour palette.',ml:'ഒത്തിണങ്ങിയ നിറങ്ങളോടുകൂടിയ പ്രത്യേക ആഘോഷ ഡിസൈൻ.'};t.conceptEn=c.en+' Christmas warmth · New Year hope.';t.conceptMl=c.ml;});
+if(templates.length!==80||new Set(templates.map(t=>t.id)).size!==80||new Set(templates.map(t=>t.name)).size!==80)throw new Error('Template catalogue integrity check failed: expected 80 unique IDs and names.');
+// Shuffle the catalogue on each page load while keeping each template's own frame index stable.
+for(let i=templates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[templates[i],templates[j]]=[templates[j],templates[i]];}
 let activeTemplate=templates[0];
 const design={name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,gold:activeTemplate.accent};
 
-// Render all 51 unique template definitions as a selectable card.
-// Keep this connected to the live canvas: selecting any tile changes the artwork,
-// palette, photo mask and selected-template label immediately.
-function renderTemplateChoices(){
- const grid=$('templateGrid');
- if(!grid)return;
- grid.innerHTML=templates.map((t,index)=>`
+// Render the shuffled catalogue in small batches so mobile users are not overwhelmed.
+// Selecting a tile updates the existing canvas without forcing a page scroll.
+const TEMPLATE_BATCH_SIZE=8;
+let renderedTemplateCount=0;
+function templateChoiceMarkup(t,index){return `
   <button class="template-choice" type="button" data-template-index="${index}" aria-pressed="${index===0?'true':'false'}" aria-label="Choose ${String(index+1).padStart(2,'0')} ${t.name}">
    <span class="template-thumb" style="background:linear-gradient(145deg,${t.bg},${t.bg2});--thumb-accent:${t.accent}">
     <span>${t.symbol||'✦'}</span><small class="frame-shape-name">${PHOTO_FRAME_NAMES[Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:index]||'Portrait'}</small>
@@ -310,7 +345,18 @@ function renderTemplateChoices(){
     <span class="template-concept">${t.conceptEn}</span>
    </span>
    <span class="template-check" aria-hidden="true">✓</span>
-  </button>`).join('');
+  </button>`;}
+function renderTemplateBatch(){
+ const grid=$('templateGrid');if(!grid)return;
+ const end=Math.min(renderedTemplateCount+TEMPLATE_BATCH_SIZE,templates.length);
+ const fragment=document.createDocumentFragment();
+ for(let index=renderedTemplateCount;index<end;index++){const holder=document.createElement('div');holder.innerHTML=templateChoiceMarkup(templates[index],index).trim();fragment.appendChild(holder.firstElementChild);}
+ grid.appendChild(fragment);renderedTemplateCount=end;
+ const more=$('templateLoadMore');if(more){more.hidden=renderedTemplateCount>=templates.length;more.textContent=renderedTemplateCount>=templates.length?'All 80 designs loaded':`Load More Designs · ${renderedTemplateCount} / ${templates.length}`;}
+}
+function renderTemplateChoices(){
+ const grid=$('templateGrid');if(!grid)return;grid.innerHTML='';renderedTemplateCount=0;
+ if(!grid.dataset.bound){
  grid.addEventListener('click',event=>{
   const button=event.target.closest('[data-template-index]');
   if(!button)return;
@@ -323,10 +369,13 @@ function renderTemplateChoices(){
   $('previewTemplateName').textContent=String(index+1).padStart(2,'0')+' · '+activeTemplate.name;
   $('previewConcept').textContent=activeTemplate.conceptEn;
   drawCard();
-  // Move smoothly to the generated greeting so the selected frame is immediately visible.
-  requestAnimationFrame(()=>document.querySelector('.preview-section')?.scrollIntoView({behavior:'smooth',block:'start'}));
+  // Keep the visitor at the current form position; the preview updates in place.
   greetingCreatedTracked=false;
  });
+ grid.dataset.bound='true';
+ const more=$('templateLoadMore');if(more&&!more.dataset.bound){more.addEventListener('click',()=>{more.disabled=true;more.classList.add('is-loading');more.textContent='Loading designs…';requestAnimationFrame(()=>requestAnimationFrame(()=>{renderTemplateBatch();more.disabled=false;more.classList.remove('is-loading');}));});more.dataset.bound='true';}
+ }
+ renderTemplateBatch();
 }
 
 $('previewTemplateName').textContent='01 · '+templates[0].name;
@@ -711,8 +760,8 @@ function drawSnowVillage(c,x,y,s,t){c.save();c.fillStyle=t.panel;c.strokeStyle=t
 function drawBells(c,x,y,s,t){c.save();c.strokeStyle=t.accent;c.lineWidth=4;c.beginPath();c.moveTo(x-s*.35,y-s*.7);c.quadraticCurveTo(x,y-s*1.1,x+s*.35,y-s*.7);c.stroke();drawBell(c,x-s*.2,y,s*.36,t);drawBell(c,x+s*.2,y+s*.04,s*.36,t);c.fillStyle='#a52d3d';c.beginPath();c.arc(x,y-s*.57,s*.1,0,Math.PI*2);c.fill();c.restore()}
 function drawPremiumPosterFrame(c,t){
  const frame=FRAME_SYSTEM.poster,outer=frame.outer,inner=frame.inner;
- // One coordinated frame system with five elegant border treatments.
- const index=Math.max(0,templates.findIndex(item=>item.id===t.id));
+ // Preserve each template's original coordinated frame treatment after shuffling.
+ const index=Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:Math.max(0,templates.findIndex(item=>item.id===t.id));
  const variant=index%5;
  c.save();c.lineJoin='round';c.strokeStyle=t.accent;
  c.lineWidth=variant===1?5:variant===3?11:8;c.beginPath();
