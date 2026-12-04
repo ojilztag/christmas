@@ -1065,17 +1065,32 @@ function toggleMusic(){
  backgroundMusic.muted = !backgroundMusic.muted;
  updateMusicLabel();
 }
-// Start music on the first touch/click anywhere, including the music button.
+// Start audio directly within the first trusted user gesture anywhere on the page.
 let skipMusicButtonClickOnce = false;
+let firstMusicGestureHandled = false;
 function startMusicAfterFirstInteraction(event){
+ if(firstMusicGestureHandled)return;
+ firstMusicGestureHandled = true;
  if(event && event.target && event.target.closest && event.target.closest('#musicBtn')) skipMusicButtonClickOnce = true;
- startBackgroundMusic();
+ backgroundMusic.muted = false;
+ const playRequest = backgroundMusic.play();
+ if(playRequest && typeof playRequest.then === 'function'){
+  playRequest.then(updateMusicLabel).catch(()=>{
+   firstMusicGestureHandled = false;
+   $('musicLabel').textContent = 'Tap to Play Music';
+   setStatus('mainStatus','Tap anywhere once more to start the background music.');
+  });
+ }else{
+  updateMusicLabel();
+ }
  document.removeEventListener('pointerdown',startMusicAfterFirstInteraction,true);
  document.removeEventListener('touchstart',startMusicAfterFirstInteraction,true);
+ document.removeEventListener('click',startMusicAfterFirstInteraction,true);
  document.removeEventListener('keydown',startMusicAfterFirstInteraction,true);
 }
 document.addEventListener('pointerdown',startMusicAfterFirstInteraction,true);
-document.addEventListener('touchstart',startMusicAfterFirstInteraction,{capture:true,passive:true});
+document.addEventListener('touchstart',startMusicAfterFirstInteraction,true);
+document.addEventListener('click',startMusicAfterFirstInteraction,true);
 document.addEventListener('keydown',startMusicAfterFirstInteraction,true);
 $('musicBtn').onclick=()=>{
  if(skipMusicButtonClickOnce){skipMusicButtonClickOnce=false;return;}
