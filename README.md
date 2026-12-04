@@ -4,6 +4,23 @@
 **GitHub repository:** https://github.com/ojilztag/greetings.ojilztag.com  
 **Primary branch:** `main`
 
+## 0. Latest pre-audit backup — 4 December 2026
+
+- **Backup branch:** `backup/pre-audit-2026-12-04`
+- **Snapshot commit:** `5799022b714195c8cb5ecb751ed9b96646fd124a`
+- **Branch archive:** [Download the latest pre-audit source ZIP](https://github.com/ojilztag/greetings.ojilztag.com/archive/refs/heads/backup/pre-audit-2026-12-04.zip)
+- This branch preserves the complete GitHub repository tree before the audit. Do not delete or overwrite it.
+
+## Audit notes — 4 December 2026
+
+- Repository source reviewed: `index.html`, `Code.gs`, `Admin.html`, `CNAME`, `README.md`, and the logo asset.
+- The active frontend dependencies are the Google Apps Script web-app endpoint (photo upload and analytics), CropperJS (photo cropping), and Google Fonts (typography). These are referenced by the live frontend; they were not treated as unused connections and were not removed.
+- The Admin page uses `google.script.run` and is coupled to the Apps Script backend.
+- No unreferenced third-party integration was established by this static source review. No dependencies or files were deleted.
+- `setupGreetingsSystem()` in `Code.gs` is explicitly destructive: it trashes the app-owned Drive store and deletes Script Properties. **Do not run it as part of routine maintenance or this audit.**
+- The audit was source-level only. It did not execute the live website, Apps Script deployment, admin login, upload flow, analytics, or inspect live Drive/Sheets data, Script Properties, deployment settings, or credentials.
+- `Code.gs` and the live Apps Script deployment were not changed. GitHub source backup does not back up Google Drive photos, spreadsheet records, Apps Script properties, deployments, or secrets.
+
 ## 1. Protected working version
 
 The user-selected known-good source snapshot is:
