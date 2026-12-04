@@ -666,12 +666,11 @@ renderTemplateChoices();
 function photoFrameName(t){const i=Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:Math.max(0,templates.findIndex(item=>item.id===t.id));return PHOTO_FRAME_NAMES[i]||'Portrait';}
 function photoSpec(t){
  const index=Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:Math.max(0,templates.findIndex(item=>item.id===t.id));
- // Per-template portrait proportions: every frame keeps its own silhouette and opening size
- // while remaining inside the reserved portrait row and the poster's safe rails.
- const base=FRAME_SYSTEM.photo,profile=index%10;
- const widths=[490,540,450,510,470,560,430,500,520,460];
- const heights=[620,590,610,560,620,540,620,580,600,610];
- const w=Math.min(570,widths[profile]),h=Math.min(620,heights[profile]),y=base.top+Math.round((base.height-h)/2);
+ // All 100 frames use a near-maximum portrait opening. The dimensions vary smoothly
+ // per index (rather than repeating a 10-size preset) and remain inside the photo row.
+ const base=FRAME_SYSTEM.photo;
+ const w=520+((index*17)%51),h=590+((index*13)%31);
+ const y=base.top+Math.round((base.height-h)/2);
  return {shape:PHOTO_FRAME_SHAPES[index]||'rounded',r:30,x:Math.round((FRAME_SYSTEM.width-w)/2),y,w,h};
 }
 function clipToSideRails(c){
@@ -681,61 +680,52 @@ function clipToSideRails(c){
  c.clip();
 }
 function traceCustomPhotoShape(c,x,y,w,h,shape){
- const n=Math.max(0,Number(String(shape).replace('custom-',''))-1),cx=x+w/2,cy=y+h/2;
- const poly=(count,inner=1,phase=-Math.PI/2)=>{for(let i=0;i<count*2;i++){const a=phase+i*Math.PI/count,r=i%2?inner:1,px=cx+Math.cos(a)*w*.5*r,py=cy+Math.sin(a)*h*.5*r;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()};
- const ellipse=(rx,ry)=>c.ellipse(cx,cy,w*rx,h*ry,0,0,Math.PI*2);
- switch(n){
-  case 0: ellipse(.5,.5); break;
-  case 1: ellipse(.5,.38); break;
-  case 2: poly(6); break;
-  case 3: poly(8); break;
-  case 4: poly(5); break;
-  case 5: poly(7); break;
-  case 6: poly(10); break;
-  case 7: poly(12,.82); break;
-  case 8: {const r=w*.5;c.moveTo(x,y+h);c.lineTo(x,y+r);c.arc(cx,y+r,r,Math.PI,0);c.lineTo(x+w,y+h);c.closePath();break}
-  case 9: {c.moveTo(x,y+h);c.lineTo(x,y+h*.34);c.quadraticCurveTo(x,y,cx,y);c.quadraticCurveTo(x+w,y,cx+w/2,y+h*.34);c.lineTo(x+w,y+h);c.closePath();break}
-  case 10: {c.moveTo(cx,y);c.bezierCurveTo(x+w*.95,y+h*.12,x+w*.9,y+h*.85,cx,y+h);c.bezierCurveTo(x+w*.1,y+h*.85,x+w*.05,y+h*.12,cx,y);c.closePath();break}
-  case 11: {c.moveTo(cx,y);c.bezierCurveTo(x+w*.8,y+h*.2,x+w,y+h*.45,cx,y+h);c.bezierCurveTo(x,y+h*.45,x+w*.2,y+h*.2,cx,y);c.closePath();break}
-  case 12: {c.moveTo(x,y+h*.2);c.quadraticCurveTo(cx,y-h*.12,x+w,y+h*.2);c.lineTo(x+w,y+h*.8);c.quadraticCurveTo(cx,y+h*1.12,x,y+h*.8);c.closePath();break}
-  case 13: {const r=Math.min(w,h)*.13;c.roundRect(x,y,w,h,r);c.moveTo(x,y+h*.28);c.arc(x,y+h*.28,r,Math.PI*1.5,Math.PI*.5,true);c.moveTo(x+w,y+h*.28);c.arc(x+w,y+h*.28,r,Math.PI*.5,Math.PI*1.5,true);break}
-  case 14: {c.moveTo(cx,y);c.lineTo(x+w,y+h*.38);c.lineTo(x+w*.78,y+h);c.lineTo(x+w*.22,y+h);c.lineTo(x,y+h*.38);c.closePath();break}
-  case 15: {c.moveTo(x,y+h*.12);c.lineTo(x+w*.5,y);c.lineTo(x+w,y+h*.12);c.lineTo(x+w*.86,y+h*.82);c.lineTo(cx,y+h);c.lineTo(x+w*.14,y+h*.82);c.closePath();break}
-  case 16: {c.moveTo(x,y+h*.25);c.quadraticCurveTo(x+w*.5,y-h*.12,x+w,y+h*.25);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();break}
-  case 17: {c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w,y+h*.72);c.lineTo(cx,y+h);c.lineTo(x,y+h*.72);c.closePath();break}
-  case 18: {c.moveTo(x+w*.12,y);c.lineTo(x+w*.88,y);c.lineTo(x+w,y+h*.5);c.lineTo(x+w*.88,y+h);c.lineTo(x+w*.12,y+h);c.lineTo(x,y+h*.5);c.closePath();break}
-  case 19: {c.moveTo(cx,y);for(let i=1;i<=16;i++){const a=-Math.PI/2+i*Math.PI/8,r=i%2?.86:1;c.lineTo(cx+Math.cos(a)*w*.5*r,cy+Math.sin(a)*h*.5*r)}c.closePath();break}
-  case 20: {const lobes=5+(n%4);for(let i=0;i<=lobes*8;i++){const a=-Math.PI/2+i*Math.PI/(lobes*4),r=.78+.22*Math.cos(lobes*a);const px=cx+Math.cos(a)*w*.5*r,py=cy+Math.sin(a)*h*.5*r;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();break}
-  case 21: {c.moveTo(cx,y);c.bezierCurveTo(x+w*.92,y+h*.18,x+w*.98,y+h*.8,cx,y+h);c.bezierCurveTo(x+w*.02,y+h*.8,x+w*.08,y+h*.18,cx,y);c.closePath();break}
-  case 22: {c.moveTo(x,y+h*.18);c.lineTo(x+w*.5,y+h*.34);c.lineTo(x+w,y+h*.18);c.lineTo(x+w*.82,y+h);c.lineTo(x+w*.18,y+h);c.closePath();break}
-  case 23: {c.moveTo(x,y+h*.5);c.bezierCurveTo(x+w*.2,y-h*.05,x+w*.8,y+h*1.05,x+w,y+h*.5);c.bezierCurveTo(x+w*.8,y-h*.05,x+w*.2,y+h*1.05,x,y+h*.5);c.closePath();break}
-  case 24: {c.moveTo(cx,y);c.bezierCurveTo(x+w*.25,y+h*.2,x+w*.05,y+h*.72,cx,y+h);c.bezierCurveTo(x+w*.95,y+h*.72,x+w*.75,y+h*.2,cx,y);c.closePath();break}
-  case 25: {const r=w*.42;c.moveTo(x,y+h);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,cx,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h);c.closePath();c.moveTo(x+w*.18,y+h);c.lineTo(x+w*.18,y+r*1.12);c.quadraticCurveTo(x+w*.18,y+h*.2,cx,y+h*.2);c.quadraticCurveTo(x+w*.82,y+h*.2,x+w*.82,y+r*1.12);c.lineTo(x+w*.82,y+h);break}
-  case 26: {c.moveTo(x,y+h*.16);c.lineTo(x+w*.5,y);c.lineTo(x+w,y+h*.16);c.lineTo(x+w*.82,y+h*.84);c.lineTo(cx,y+h);c.lineTo(x+w*.18,y+h*.84);c.closePath();break}
-  case 27: {c.moveTo(x,y);c.lineTo(x+w*.72,y);c.lineTo(x+w,y+h*.28);c.lineTo(x+w,y+h);c.lineTo(x+w*.28,y+h);c.lineTo(x,y+h*.72);c.closePath();break}
-  case 28: {const r=Math.min(w,h)*.2;c.roundRect(x,y,w,h,r);c.moveTo(x+w*.2,y);c.lineTo(x+w*.2,y+h);c.moveTo(x+w*.8,y);c.lineTo(x+w*.8,y+h);break}
-  case 29: {c.moveTo(cx,y);c.bezierCurveTo(x+w*.98,y+h*.28,x+w*.82,y+h*.82,cx,y+h);c.bezierCurveTo(x+w*.18,y+h*.82,x+w*.02,y+h*.28,cx,y);c.closePath();break}
-  case 30: {c.moveTo(x,y+h*.25);c.quadraticCurveTo(cx,y-h*.12,x+w,y+h*.25);c.lineTo(x+w*.86,y+h);c.lineTo(x+w*.14,y+h);c.closePath();break}
-  case 31: {c.moveTo(x,y+h*.12);c.lineTo(x+w*.5,y+h*.28);c.lineTo(x+w,y+h*.12);c.lineTo(x+w*.86,y+h);c.lineTo(x+w*.14,y+h);c.closePath();break}
-  case 32: {c.moveTo(cx,y);c.lineTo(x+w,y+h*.5);c.lineTo(cx,y+h);c.lineTo(x,y+h*.5);c.closePath();c.moveTo(cx,y+h*.2);c.lineTo(x+w*.78,y+h*.5);c.lineTo(cx,y+h*.8);c.lineTo(x+w*.22,y+h*.5);c.closePath();break}
-  case 33: {c.moveTo(x,y+h*.3);c.quadraticCurveTo(x+w*.5,y-h*.1,x+w,y+h*.3);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();break}
-  case 34: {const r=Math.min(w,h)*.12;c.roundRect(x,y,w,h,r);c.moveTo(x+w*.14,y+h*.14);c.lineTo(x+w*.86,y+h*.14);c.lineTo(x+w*.86,y+h*.86);c.lineTo(x+w*.14,y+h*.86);c.closePath();break}
-  case 35: {c.moveTo(x,y+h*.18);c.quadraticCurveTo(cx,y+h*.5,x,y+h*.82);c.lineTo(x+w*.2,y+h);c.quadraticCurveTo(cx,y+h*.5,x+w*.2,y);c.closePath();c.moveTo(x+w,y+h*.18);c.quadraticCurveTo(cx,y+h*.5,x+w,y+h*.82);c.lineTo(x+w*.8,y+h);c.quadraticCurveTo(cx,y+h*.5,x+w*.8,y);c.closePath();break}
-  case 36: {c.moveTo(cx,y);c.lineTo(x+w,y+h*.25);c.lineTo(x+w*.75,y+h);c.lineTo(x+w*.25,y+h);c.lineTo(x,y+h*.25);c.closePath();break}
-  case 37: {c.moveTo(x,y+h*.5);c.bezierCurveTo(x+w*.3,y+h*.05,x+w*.7,y+h*.95,x+w,y+h*.5);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();break}
-  case 38: {c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w*.82,y+h*.5);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.lineTo(x+w*.18,y+h*.5);c.closePath();break}
-  case 39: {c.moveTo(cx,y);c.bezierCurveTo(x+w*.8,y+h*.2,x+w,y+h*.7,cx,y+h);c.bezierCurveTo(x,y+h*.7,x+w*.2,y+h*.2,cx,y);c.closePath();break}
-  case 40: {const r=Math.min(w,h)*.18;c.roundRect(x,y,w,h,r);c.moveTo(x+w*.5,y);c.lineTo(x+w*.5,y+h);c.moveTo(x,y+h*.5);c.lineTo(x+w,y+h*.5);break}
-  case 41: {c.moveTo(x,y+h*.1);c.lineTo(x+w*.5,y);c.lineTo(x+w,y+h*.1);c.lineTo(x+w*.9,y+h*.9);c.lineTo(x+w*.5,y+h);c.lineTo(x+w*.1,y+h*.9);c.closePath();break}
-  case 42: {c.moveTo(x,y+h*.22);c.quadraticCurveTo(cx,y-h*.12,x+w,y+h*.22);c.quadraticCurveTo(cx,y+h*.62,x,y+h*.22);c.closePath();break}
-  case 43: {c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w*.75,y+h*.25);c.lineTo(x+w,y+h*.5);c.lineTo(x+w*.75,y+h*.75);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.lineTo(x+w*.25,y+h*.75);c.lineTo(x,y+h*.5);c.lineTo(x+w*.25,y+h*.25);c.closePath();break}
-  case 44: {c.moveTo(cx,y);c.bezierCurveTo(x+w*.98,y+h*.1,x+w*.9,y+h*.9,cx,y+h);c.bezierCurveTo(x+w*.1,y+h*.9,x+w*.02,y+h*.1,cx,y);c.closePath();break}
-  case 45: {const r=Math.min(w,h)*.16;c.roundRect(x,y,w,h,r);c.moveTo(x+w*.08,y+h*.22);c.lineTo(x+w*.92,y+h*.22);c.moveTo(x+w*.08,y+h*.78);c.lineTo(x+w*.92,y+h*.78);break}
-  case 46: {c.moveTo(x,y+h*.3);c.lineTo(x+w*.25,y);c.lineTo(x+w*.75,y);c.lineTo(x+w,y+h*.3);c.lineTo(x+w*.82,y+h);c.lineTo(x+w*.18,y+h);c.closePath();break}
-  case 47: {c.moveTo(cx,y);c.lineTo(x+w,y+h*.38);c.lineTo(x+w*.8,y+h);c.lineTo(x+w*.2,y+h);c.lineTo(x,y+h*.38);c.closePath();break}
-  case 48: {c.moveTo(x,y+h*.12);c.quadraticCurveTo(cx,y+h*.42,x+w,y+h*.12);c.lineTo(x+w,y+h*.88);c.quadraticCurveTo(cx,y+h*.58,x,y+h*.88);c.closePath();break}
-  default: {const lobes=6;for(let i=0;i<=lobes*12;i++){const a=-Math.PI/2+i*Math.PI/(lobes*6),r=.72+.28*Math.cos(lobes*a),px=cx+Math.cos(a)*w*.5*r,py=cy+Math.sin(a)*h*.5*r;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()}
+ const n=Math.max(0,Math.min(49,Number(String(shape).replace('custom-',''))-1));
+ const cx=x+w/2,cy=y+h/2,TAU=Math.PI*2;
+ // Fifty purpose-built ornamental silhouettes. Each index has its own contour
+ // recipe; unlike the old fallback, custom-50 is a real, distinct geometry too.
+ const family=Math.floor(n/10),v=n%10;
+ const k=3+((v+family*2)%8),phase=(v*0.137+family*0.291);
+ const recipes=[
+  // Petal / floral cameos
+  [0.18+v*.006,0.035+v*.002,4+v*.0,7+v,0.10+v*.006],
+  // Faceted jewel and crown outlines
+  [0.13+v*.005,0.055+v*.002,5+v,9+v,0.12+v*.004],
+  // Flowing ogee / wave contours
+  [0.15+v*.004,0.075+v*.0015,3+v,6+v,0.16+v*.003],
+  // Soft-square / architectural contours
+  [0.11+v*.004,0.045+v*.002,4+v,8+v,0.08+v*.005],
+  // Leaf, flame and shell medallions
+  [0.20+v*.004,0.065+v*.001,5+v,7+v,0.18+v*.002]
+ ];
+ const recipe=recipes[family],amp=recipe[0],secondary=recipe[1],m=recipe[2],q=recipe[3],vertical=recipe[4];
+ const points=240;
+ c.moveTo(cx+w*.5,cy);
+ for(let i=1;i<=points;i++){
+  const t=TAU*i/points,angle=t+phase;
+  let r;
+  if(family===0){
+   r=.79+amp*Math.cos(m*angle)+secondary*Math.sin(q*angle+phase*2);
+  }else if(family===1){
+   const ridge=Math.cos(m*angle);
+   r=.82+amp*(ridge>=0?ridge:ridge*.58)+secondary*Math.cos(q*angle+phase);
+  }else if(family===2){
+   r=.84+amp*Math.sin(m*angle+phase)+secondary*Math.cos(q*angle-phase*.7);
+  }else if(family===3){
+   const superAngle=Math.atan2(Math.sin(angle),Math.cos(angle));
+   const exponent=1.45+v*.11;
+   const sx=Math.sign(Math.cos(superAngle))*Math.pow(Math.abs(Math.cos(superAngle)),2/exponent);
+   const sy=Math.sign(Math.sin(superAngle))*Math.pow(Math.abs(Math.sin(superAngle)),2/exponent);
+   r=Math.sqrt(sx*sx+sy*sy)*(0.84+amp*Math.cos(m*angle)+secondary*Math.sin(q*angle));
+  }else{
+   r=.78+amp*Math.cos(m*angle+phase)+secondary*Math.sin(q*angle+phase*1.7);
+   r*=.94+.06*Math.cos(angle-phase);
+  }
+  const px=cx+Math.cos(angle)*w*.5*r;
+  const py=cy+Math.sin(angle)*h*.5*r*(1+vertical*.18*Math.sin(angle*2+phase));
+  c.lineTo(px,py);
  }
+ c.closePath();
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();if(p.shape&&p.shape.startsWith('custom-')){traceCustomPhotoShape(c,x,y,w,h,p.shape);return;}
@@ -798,7 +788,7 @@ function drawPhotoFrame(t){
  c.save();c.shadowColor='#00000088';c.shadowBlur=18;c.shadowOffsetY=7;c.fillStyle=t.panel;tracePhotoShape(c,frame,0);c.fill();c.restore();
  c.save();c.lineJoin='round';c.lineWidth=13;c.strokeStyle=t.accent;tracePhotoShape(c,frame,0);c.stroke();c.lineWidth=4;c.strokeStyle=t.accent2;tracePhotoShape(c,{...frame,x:frame.x+9,y:frame.y+9,w:frame.w-18,h:frame.h-18},0);c.stroke();c.restore();
  c.save();tracePhotoShape(c,p);c.clip();
- if(has){const fitted=getPhotoCanvas(p.w,p.h);c.drawImage(fitted,p.x,p.y,p.w,p.h)}
+ if(has){const sw=photo.naturalWidth,sh=photo.naturalHeight,targetRatio=p.w/p.h,sourceRatio=sw/sh;let sx=0,sy=0,sWidth=sw,sHeight=sh;if(sourceRatio>targetRatio){sWidth=sh*targetRatio;sx=(sw-sWidth)/2}else{sHeight=sw/targetRatio;sy=(sh-sHeight)/2}c.drawImage(photo,sx,sy,sWidth,sHeight,p.x,p.y,p.w,p.h)}
  else{c.fillStyle=t.panel;c.fillRect(p.x,p.y,p.w,p.h);star(c,p.x+p.w/2,p.y+p.h/2-24,38,t.accent,4);c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';c.font='700 29px "DM Sans",Arial';c.fillText('YOUR PHOTO',p.x+p.w/2,p.y+p.h/2+42)}
  c.restore();
  // Removed the decorative photo-frame label so it no longer overlaps the portrait opening.
