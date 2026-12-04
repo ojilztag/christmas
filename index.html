@@ -139,6 +139,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
   <div class="actions">
    <button class="btn btn-green wide" id="share" type="button" disabled>↗ Share Greeting</button>
   </div>
+  <p class="help" role="note" style="margin-top:10px;color:#ffdf9a;text-align:center">⚠️ Please ensure a stable Wi-Fi or mobile data connection before continuing. · തുടരുന്നതിന് മുമ്പ് നല്ല നെറ്റ്‌വർക്ക് ഉറപ്പാക്കുക.</p>
   <p class="share-note">Share the finished greeting image with friends and family. Choose WhatsApp or your preferred app from the share sheet.</p>
   <div class="status" id="mainStatus" role="status" aria-live="polite"></div>
  </section>
@@ -156,7 +157,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
    <label for="photoInput">Add Your Photo <span class="ml" lang="ml">· നിങ്ങളുടെ ഫോട്ടോ ചേർക്കുക</span></label>
    <div class="photo-file-picker" id="photoFilePicker"><span class="photo-file-button">Choose file</span><span class="photo-file-state" id="photoFileState">No file chosen</span><input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose your photo"></div>
    <p class="help">Add a clear portrait, then drag to position and use zoom controls to fit it beautifully inside your selected frame.<span class="ml" lang="ml">വ്യക്തമായ ഫോട്ടോ ചേർത്ത് ഫ്രെയിമിനുള്ളിൽ സ്ഥാനം ക്രമീകരിക്കാനും സൂം ചെയ്യാനും കഴിയും.</span></p>
-   <p class="help" role="note" style="margin-top:10px;color:#ffdf9a;text-align:center">⚠️ Please ensure a stable Wi-Fi or mobile data connection before continuing. · തുടരുന്നതിന് മുമ്പ് നല്ല നെറ്റ്‌വർക്ക് ഉറപ്പാക്കുക.</p>   <div class="status" id="photoStatus" aria-live="polite">No photo selected yet.</div><button class="btn btn-outline btn-small" id="retryPhotoUpload" type="button" style="display:none;margin-top:8px">Try Again</button>
+      <div class="status" id="photoStatus" aria-live="polite">No photo selected yet.</div><button class="btn btn-outline btn-small" id="retryPhotoUpload" type="button" style="display:none;margin-top:8px">Try Again</button>
   </div>
   <div class="field"><label for="recipientName">Recipient Name <span class="ml" lang="ml">· ലഭിക്കുന്നയാളുടെ പേര്</span> <span class="help-inline">(Optional · ഐച്ഛികം)</span></label><input class="input" id="recipientName" type="text" maxlength="36" autocomplete="name" placeholder="Enter recipient name"><p class="help">The name appears as “Dear [Name],” inside the greeting card. <span class="ml" lang="ml">പേര് നൽകിയാൽ കാർഡിൽ “DEAR [NAME],” ആയി വരും. ഒഴിവാക്കിയാൽ പേര് വരില്ല.</span></p></div>
   <div class="field"><label for="senderName">Your Name <span class="ml" lang="ml">· നിങ്ങളുടെ പേര്</span> <span class="help-inline">(Optional · ഐച്ഛികം)</span></label><input class="input" id="senderName" type="text" maxlength="36" autocomplete="name" placeholder="Enter your name"><p class="help"><span class="ml" lang="ml">കാർഡിന്റെ താഴെ “WITH LOVE” എന്നതിന് ശേഷം നിങ്ങളുടെ പേര് വരും.</span></p></div>
