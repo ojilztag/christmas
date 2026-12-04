@@ -53,6 +53,11 @@ button,input,select,textarea{font:inherit}button{touch-action:manipulation}
 .eyebrow{font-size:10px;letter-spacing:3.5px;font-weight:800;color:var(--gold)}.hero{font:700 clamp(42px,8vw,72px)/1.04 "Playfair Display",Georgia,serif;margin:13px 0 10px;color:var(--gold2);background:linear-gradient(90deg,#fff7dc,#e9c879,#fff,#dcb35c);background-size:220%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 12s linear infinite}
 .intro{max-width:680px;margin:auto;color:#e0e9e1;font-size:14px;line-height:1.9}.intro .ml{display:block;margin-top:5px;color:#f1dca6;font-family:"DM Sans",sans-serif}
 .music{margin-top:17px;border:1px solid #d8bd7a99;border-radius:30px;padding:10px 17px;background:#ffffff0a;color:var(--gold2);font-weight:700;font-size:12px;cursor:pointer}
+.music-panel{display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:14px}
+.music-panel .music{margin-top:0}
+.volume-control{display:flex;align-items:center;justify-content:center;gap:10px;width:min(280px,82vw);color:#f3dfad;font-size:11px;font-weight:700}
+.volume-control input{flex:1;min-width:70px;accent-color:#e4c477;cursor:pointer}
+.volume-control output{width:38px;text-align:right;font-variant-numeric:tabular-nums}
 /* Shared responsive rhythm: one scale and spacing system for every frame. */
 :root{--layout-max:1120px;--layout-gutter:clamp(12px,2.2vw,24px);--panel-pad:clamp(15px,2vw,22px);--panel-radius:20px;--frame-ratio:3/4;--frame-max:560px;--frame-border:clamp(6px,1vw,12px);--frame-inset:2.25%}
 .shell{width:min(var(--layout-max),calc(100% - 2*var(--layout-gutter)));margin:8px auto 36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.4vw,28px);align-items:start}
@@ -173,7 +178,10 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
  <div class="eyebrow">LOVE · PEACE · HOPE</div>
  <h1 class="hero" id="heroHeading">Merry Christmas &amp; Happy New Year</h1>
  <p class="intro" id="heroIntro">Create a beautiful, personalised Christmas &amp; New Year greeting card for free. Choose from 100+ free templates, add your favourite photo, write a heartfelt message and personalise it with your signature. Preview instantly, then download or share your finished card.</p>
+ <div class="music-panel">
  <button class="music" id="musicBtn" type="button">♫ <span id="musicLabel">Play Christmas Bells</span></button>
+ <label class="volume-control" for="musicVolume"><span>🔊 Volume</span><input id="musicVolume" type="range" min="0" max="100" value="55" step="1" aria-label="Background music volume"><output id="volumeValue" for="musicVolume">55%</output></label>
+</div>
 </header>
 <main class="shell">
  <section class="section preview-section">
@@ -1028,6 +1036,16 @@ const backgroundMusic = new Audio('christmas-background.mp3');
 backgroundMusic.loop = true;
 backgroundMusic.preload = 'auto';
 backgroundMusic.volume = 0.55;
+const musicVolume = $('musicVolume');
+const volumeValue = $('volumeValue');
+musicVolume.addEventListener('input',()=>{
+ const level = Number(musicVolume.value);
+ backgroundMusic.volume = level / 100;
+ volumeValue.textContent = level + '%';
+ if(level > 0 && backgroundMusic.paused) startBackgroundMusic();
+ if(level === 0){backgroundMusic.muted = false;}
+ updateMusicLabel();
+});
 window.__backgroundMusic = backgroundMusic;
 function updateMusicLabel(){
  $('musicLabel').textContent = backgroundMusic.muted ? 'Unmute Music' : (backgroundMusic.paused ? 'Play Music' : 'Mute Music');
