@@ -1023,58 +1023,45 @@ function normalisePhone(v){let n=String(v||'').replace(/[^0-9]/g,'');if(n.length
 async function downloadCard(){drawCard();const blob=await blobOf(canvas);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=currentId+'_CHRISTMAS_GREETING.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return blob}
 
 $('share').onclick=async()=>{if(!greetingRenderReady||greetingGenerationBusy)return;try{markGreetingCreated();drawCard();const blob=await blobOf(canvas);const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});const recipient=$('recipientName').value.trim(),sender=$('senderName').value.trim(),greeting=$('message').value.trim();const shareUrl='https://greetings.ojilztag.com/';const personal=[recipient?'🎄✨ DEAR '+recipient.toLocaleUpperCase()+' ✨🎄':'',greeting.toLocaleUpperCase(),sender?'💝 WITH LOVE, '+sender.toLocaleUpperCase():'','🎅🎄 MERRY CHRISTMAS & HAPPY NEW YEAR! 🎉✨'].filter(Boolean).join('\n\n');const promo=['🎄✨ *CHRISTMAS & NEW YEAR SPECIAL GREETINGS CARD* 📸','','💌 നിങ്ങളുടെ സ്വന്തം Greeting Card തികച്ചും സൗജന്യമായി തയ്യാറാക്കാം!','','സ്വന്തം ഫോട്ടോയും പേരും ചേർത്ത് നിങ്ങൾക്ക് ഇഷ്ടമുള്ള 🎨 *FREE 100+ TEMPLATES*-ൽ നിന്ന് ഇഷ്ടമുള്ള ഡിസൈൻ തിരഞ്ഞെടുത്ത് നിങ്ങളുടെ സുഹൃത്തുക്കൾക്കും ബന്ധുക്കൾക്കും അയച്ചുകൊടുക്കൂ!','','🎁 Create • Personalise • Share','👇 ഇപ്പോൾ തന്നെ പരീക്ഷിച്ചുനോക്കൂ!','🔗 greetings.ojilztag.com/','','❤️ Share the Love. Spread the Joy! 🎉'].join('\n');const text=[personal,promo].filter(Boolean).join('\n\n　　　────────────　　　\n\n');const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your greeting…');await navigator.share({files:[file],title:'Merry Christmas 2026',text});trackEvent('share_completed',{channel:'native-share'});setStatus('mainStatus','✓ Share action completed.')}else{await downloadCard();trackEvent('download',{channel:'share-fallback'});setStatus('mainStatus','The image is downloaded. Attach it in WhatsApp or your preferred app.')}}catch(e){if(e.name==='AbortError')trackEvent('share_cancelled',{channel:'native-share'});else setStatus('mainStatus','Share failed: '+e.message)}};$('closePreview').onclick=()=>$('previewModal').classList.remove('open');
-function updateMusicLabel(){ $('musicLabel').textContent = window.__bells && !window.__bells.muted ? 'Mute Music' : 'Unmute Music'; }
-function startBells(){
- if(window.__bells){return}
- const AC=window.AudioContext||window.webkitAudioContext;
- if(!AC){setStatus('mainStatus','Audio is not supported in this browser.');return}
- const ac=new AC(),master=ac.createGain();
- master.gain.value=.1;master.connect(ac.destination);
- const notes=[659.25,783.99,987.77,783.99,698.46,880,1046.5,880,659.25,783.99,987.77,1174.66];
- let index=0,stopped=false;
- function chime(){
-  if(stopped||document.hidden)return;
-  const now=ac.currentTime,f=notes[index++%notes.length];
-  [1,2.01,3.9].forEach((ratio,i)=>{
-   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*ratio;
-   g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.13/(i+1),now+.025);
-   g.gain.exponentialRampToValueAtTime(.0001,now+1.8);o.connect(g);g.connect(master);o.start(now);o.stop(now+1.85);
-  });
-  window.__bells.timer=setTimeout(chime,850);
+// Background music file: upload it to /music/christmas-background.mp3 in this repository.
+const backgroundMusic = new Audio('music/christmas-background.mp3');
+backgroundMusic.loop = true;
+backgroundMusic.preload = 'auto';
+backgroundMusic.volume = 0.55;
+window.__backgroundMusic = backgroundMusic;
+function updateMusicLabel(){
+ $('musicLabel').textContent = backgroundMusic.muted ? 'Unmute Music' : (backgroundMusic.paused ? 'Play Music' : 'Mute Music');
+}
+async function startBackgroundMusic(){
+ try{
+  backgroundMusic.muted = false;
+  await backgroundMusic.play();
+  updateMusicLabel();
+ }catch(error){
+  $('musicLabel').textContent = 'Tap to Play Music';
+  setStatus('mainStatus','Music could not start. Please check that music/christmas-background.mp3 has been uploaded.');
  }
- window.__bells={
-  muted:false,
-  setMuted(value){
-   this.muted=!!value;
-   try{master.gain.setTargetAtTime(this.muted?0:.1,ac.currentTime,.06)}catch(e){}
-   updateMusicLabel();
-  }
- };
- ac.resume().then(chime).catch(()=>{});
- updateMusicLabel();
 }
 function toggleMusic(){
- if(!window.__bells){startBells();return}
- window.__bells.setMuted(!window.__bells.muted);
+ if(backgroundMusic.paused){startBackgroundMusic();return}
+ backgroundMusic.muted = !backgroundMusic.muted;
+ updateMusicLabel();
 }
-// Start on the visitor's first deliberate screen interaction (tap, click or key).
-// Browsers block audible autoplay before a user gesture, so page-load autoplay is not reliable.
+// Start on the visitor's first deliberate screen interaction.
 function startMusicAfterFirstInteraction(event){
  if(event && event.target && event.target.closest && event.target.closest('#musicBtn'))return;
- if(!window.__bells)startBells();
+ startBackgroundMusic();
  document.removeEventListener('pointerdown',startMusicAfterFirstInteraction,true);
  document.removeEventListener('keydown',startMusicAfterFirstInteraction,true);
 }
 document.addEventListener('pointerdown',startMusicAfterFirstInteraction,true);
 document.addEventListener('keydown',startMusicAfterFirstInteraction,true);
 $('musicBtn').onclick=toggleMusic;
-$('musicLabel').textContent='Music On / Off';
-// Mute while the page is hidden; restore sound when the visitor returns.
+$('musicLabel').textContent='Tap to Play Music';
 document.addEventListener('visibilitychange',()=>{
- if(!window.__bells)return;
- if(document.hidden)window.__bells.setMuted(true);
+ if(document.hidden){backgroundMusic.muted=true;updateMusicLabel();}
 });
-window.addEventListener('pagehide',()=>{if(window.__bells)window.__bells.setMuted(true)});
+window.addEventListener('pagehide',()=>{backgroundMusic.pause();});
 const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!reduceMotion){for(let i=0;i<18;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%5?'❄':'✦';f.style.left=Math.random()*100+'%';f.style.animationDuration=(14+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.fontSize=(8+Math.random()*12)+'px';$('snow').append(f)}}
 trackEvent('page_view');
