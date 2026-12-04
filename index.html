@@ -1023,8 +1023,8 @@ function normalisePhone(v){let n=String(v||'').replace(/[^0-9]/g,'');if(n.length
 async function downloadCard(){drawCard();const blob=await blobOf(canvas);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=currentId+'_CHRISTMAS_GREETING.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return blob}
 
 $('share').onclick=async()=>{if(!greetingRenderReady||greetingGenerationBusy)return;try{markGreetingCreated();drawCard();const blob=await blobOf(canvas);const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});const recipient=$('recipientName').value.trim(),sender=$('senderName').value.trim(),greeting=$('message').value.trim();const shareUrl='https://greetings.ojilztag.com/';const personal=[recipient?'🎄✨ DEAR '+recipient.toLocaleUpperCase()+' ✨🎄':'',greeting.toLocaleUpperCase(),sender?'💝 WITH LOVE, '+sender.toLocaleUpperCase():'','🎅🎄 MERRY CHRISTMAS & HAPPY NEW YEAR! 🎉✨'].filter(Boolean).join('\n\n');const promo=['🎄✨ *CHRISTMAS & NEW YEAR SPECIAL GREETINGS CARD* 📸','','💌 നിങ്ങളുടെ സ്വന്തം Greeting Card തികച്ചും സൗജന്യമായി തയ്യാറാക്കാം!','','സ്വന്തം ഫോട്ടോയും പേരും ചേർത്ത് നിങ്ങൾക്ക് ഇഷ്ടമുള്ള 🎨 *FREE 100+ TEMPLATES*-ൽ നിന്ന് ഇഷ്ടമുള്ള ഡിസൈൻ തിരഞ്ഞെടുത്ത് നിങ്ങളുടെ സുഹൃത്തുക്കൾക്കും ബന്ധുക്കൾക്കും അയച്ചുകൊടുക്കൂ!','','🎁 Create • Personalise • Share','👇 ഇപ്പോൾ തന്നെ പരീക്ഷിച്ചുനോക്കൂ!','🔗 greetings.ojilztag.com/','','❤️ Share the Love. Spread the Joy! 🎉'].join('\n');const text=[personal,promo].filter(Boolean).join('\n\n　　　────────────　　　\n\n');const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your greeting…');await navigator.share({files:[file],title:'Merry Christmas 2026',text});trackEvent('share_completed',{channel:'native-share'});setStatus('mainStatus','✓ Share action completed.')}else{await downloadCard();trackEvent('download',{channel:'share-fallback'});setStatus('mainStatus','The image is downloaded. Attach it in WhatsApp or your preferred app.')}}catch(e){if(e.name==='AbortError')trackEvent('share_cancelled',{channel:'native-share'});else setStatus('mainStatus','Share failed: '+e.message)}};$('closePreview').onclick=()=>$('previewModal').classList.remove('open');
-// Background music file: upload it to /music/christmas-background.mp3 in this repository.
-const backgroundMusic = new Audio('music/christmas-background.mp3');
+// Background music file: upload it to /christmas-background.mp3 in this repository.
+const backgroundMusic = new Audio('christmas-background.mp3');
 backgroundMusic.loop = true;
 backgroundMusic.preload = 'auto';
 backgroundMusic.volume = 0.55;
@@ -1039,7 +1039,7 @@ async function startBackgroundMusic(){
   updateMusicLabel();
  }catch(error){
   $('musicLabel').textContent = 'Tap to Play Music';
-  setStatus('mainStatus','Music could not start. Please check that music/christmas-background.mp3 has been uploaded.');
+  setStatus('mainStatus','Music could not start. Please check that christmas-background.mp3 has been uploaded.');
  }
 }
 function toggleMusic(){
