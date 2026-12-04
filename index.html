@@ -111,7 +111,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
    <label style="display:block;margin-bottom:9px;color:#f5e5bd;font-weight:700;font-size:13px">Choose Your Card Design <span class="ml" lang="ml">· കാർഡ് ഡിസൈൻ തിരഞ്ഞെടുക്കുക</span></label>
    <p class="help" style="margin:0 0 12px">Explore 80 Premium Designs, each with its own colour palette, festive artwork and photo-frame style — all in one balanced card format.<span class="ml" lang="ml">80 പ്രീമിയം ഡിസൈനുകൾ — ഓരോന്നിനും തനതായ നിറക്കൂട്ട്, ആഘോഷ അലങ്കാരം, ഫോട്ടോ ഫ്രെയിം ശൈലി. എല്ലാം ഒരേ മനോഹരമായ കാർഡ് വലുപ്പത്തിൽ.</span></p>
    <div class="template-grid" id="templateGrid" aria-label="Choose from 80 Premium Christmas card designs"></div>
-   <button class="template-load-more" id="templateLoadMore" type="button">Load More Designs · 8 / 80</button>
+   <button class="template-load-more" id="templateLoadMore" type="button">Load More Designs · 10 / 80</button>
    <div class="status" id="templateStatus" aria-live="polite">Template 01 · Royal Nativity selected</div>
   </div>
   <div class="field">
@@ -330,9 +330,9 @@ for(let i=templates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[t
 let activeTemplate=templates[0];
 const design={name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,gold:activeTemplate.accent};
 
-// Render the shuffled catalogue in small batches so mobile users are not overwhelmed.
-// Selecting a tile updates the existing canvas without forcing a page scroll.
-const TEMPLATE_BATCH_SIZE=8;
+// Render the shuffled catalogue in deliberate batches of ten.
+// Selecting a tile brings its updated photo-frame preview into view.
+const TEMPLATE_BATCH_SIZE=10;
 let renderedTemplateCount=0;
 function templateChoiceMarkup(t,index){return `
   <button class="template-choice" type="button" data-template-index="${index}" aria-pressed="${index===0?'true':'false'}" aria-label="Choose ${String(index+1).padStart(2,'0')} ${t.name}">
@@ -369,11 +369,12 @@ function renderTemplateChoices(){
   $('previewTemplateName').textContent=String(index+1).padStart(2,'0')+' · '+activeTemplate.name;
   $('previewConcept').textContent=activeTemplate.conceptEn;
   drawCard();
-  // Keep the visitor at the current form position; the preview updates in place.
+  // Bring the selected design's photo frame into view so the change is immediately visible.
+  const previewFrame=$('card');if(previewFrame)previewFrame.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'});
   greetingCreatedTracked=false;
  });
  grid.dataset.bound='true';
- const more=$('templateLoadMore');if(more&&!more.dataset.bound){const loadNext=()=>{if(more.disabled||more.hidden)return;more.disabled=true;more.classList.add('is-loading');more.textContent='Loading designs…';requestAnimationFrame(()=>requestAnimationFrame(()=>{renderTemplateBatch();more.disabled=false;more.classList.remove('is-loading');}));};more.addEventListener('click',loadNext);if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))loadNext();},{rootMargin:'120px 0px'});observer.observe(more);}more.dataset.bound='true';}
+ const more=$('templateLoadMore');if(more&&!more.dataset.bound){const loadNext=()=>{if(more.disabled||more.hidden)return;more.disabled=true;more.classList.add('is-loading');more.textContent='Loading designs…';requestAnimationFrame(()=>requestAnimationFrame(()=>{renderTemplateBatch();more.disabled=false;more.classList.remove('is-loading');}));};more.addEventListener('click',loadNext);more.dataset.bound='true';}
  }
  renderTemplateBatch();
 }
