@@ -1065,8 +1065,10 @@ function toggleMusic(){
  backgroundMusic.muted = !backgroundMusic.muted;
  updateMusicLabel();
 }
-// Start music on the visitor's first touch or click anywhere on the screen.
-function startMusicAfterFirstInteraction(){
+// Start music on the first touch/click anywhere, including the music button.
+let skipMusicButtonClickOnce = false;
+function startMusicAfterFirstInteraction(event){
+ if(event && event.target && event.target.closest && event.target.closest('#musicBtn')) skipMusicButtonClickOnce = true;
  startBackgroundMusic();
  document.removeEventListener('pointerdown',startMusicAfterFirstInteraction,true);
  document.removeEventListener('touchstart',startMusicAfterFirstInteraction,true);
@@ -1075,7 +1077,10 @@ function startMusicAfterFirstInteraction(){
 document.addEventListener('pointerdown',startMusicAfterFirstInteraction,true);
 document.addEventListener('touchstart',startMusicAfterFirstInteraction,{capture:true,passive:true});
 document.addEventListener('keydown',startMusicAfterFirstInteraction,true);
-$('musicBtn').onclick=toggleMusic;
+$('musicBtn').onclick=()=>{
+ if(skipMusicButtonClickOnce){skipMusicButtonClickOnce=false;return;}
+ toggleMusic();
+};
 $('musicLabel').textContent='Tap to Play Music';
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){backgroundMusic.muted=true;updateMusicLabel();}
