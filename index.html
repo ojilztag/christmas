@@ -116,7 +116,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
    <label for="photoInput">Add Your Photo <span class="ml" lang="ml">· നിങ്ങളുടെ ഫോട്ടോ ചേർക്കുക</span></label>
    <div class="photo-file-picker" id="photoFilePicker"><span class="photo-file-button">Choose file</span><span class="photo-file-state" id="photoFileState">No file chosen</span><input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose your photo"></div>
    <p class="help">Add a clear portrait, then drag to position and use zoom controls to fit it beautifully inside your selected frame.<span class="ml" lang="ml">വ്യക്തമായ ഫോട്ടോ ചേർത്ത് ഫ്രെയിമിനുള്ളിൽ സ്ഥാനം ക്രമീകരിക്കാനും സൂം ചെയ്യാനും കഴിയും.</span></p>
-   <p class="help" role="note" style="margin-top:10px;color:#ffdf9a;text-align:center">⚠️ Please ensure a stable Wi-Fi or mobile data connection before continuing. · തുടരുന്നതിന് മുമ്പ് നല്ല നെറ്റ്‌വർക്ക് ഉറപ്പാക്കുക.</p>   <div class="status" id="photoStatus" aria-live="polite">No photo selected yet.</div><button class="btn btn-outline btn-small" id="retryPhotoUpload" type="button" style="display:none;margin-top:8px">Retry full photo upload</button>
+   <p class="help" role="note" style="margin-top:10px;color:#ffdf9a;text-align:center">⚠️ Please ensure a stable Wi-Fi or mobile data connection before continuing. · തുടരുന്നതിന് മുമ്പ് നല്ല നെറ്റ്‌വർക്ക് ഉറപ്പാക്കുക.</p>   <div class="status" id="photoStatus" aria-live="polite">No photo selected yet.</div><button class="btn btn-outline btn-small" id="retryPhotoUpload" type="button" style="display:none;margin-top:8px">Try Again</button>
   </div>
   <div class="field"><label for="recipientName">Recipient Name <span class="ml" lang="ml">· ലഭിക്കുന്നയാളുടെ പേര്</span> <span class="help-inline">(Optional · ഐച്ഛികം)</span></label><input class="input" id="recipientName" type="text" maxlength="36" autocomplete="name" placeholder="Enter recipient name"><p class="help">The name appears as “Dear [Name],” inside the greeting card. <span class="ml" lang="ml">പേര് നൽകിയാൽ കാർഡിൽ “DEAR [NAME],” ആയി വരും. ഒഴിവാക്കിയാൽ പേര് വരില്ല.</span></p></div>
   <div class="field"><label for="senderName">Your Name <span class="ml" lang="ml">· നിങ്ങളുടെ പേര്</span> <span class="help-inline">(Optional · ഐച്ഛികം)</span></label><input class="input" id="senderName" type="text" maxlength="36" autocomplete="name" placeholder="Enter your name"><p class="help"><span class="ml" lang="ml">കാർഡിന്റെ താഴെ “WITH LOVE” എന്നതിന് ശേഷം നിങ്ങളുടെ പേര് വരും.</span></p></div>
@@ -148,7 +148,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 <div class="modal" id="previewModal" role="dialog" aria-modal="true"><div class="modal-box"><button class="btn btn-outline" id="closePreview" type="button">Close ✕</button><img class="full-image" id="bigCard" alt="Full-size Christmas greeting card"></div></div>
 <script>
 const $=id=>document.getElementById(id),canvas=$('card'),ctx=canvas.getContext('2d');
-let greetingRenderReady=false,greetingGenerationBusy=false;function updateGreetingActions(){const disabled=!greetingRenderReady||greetingGenerationBusy;['download','share'].forEach(id=>{const b=$(id);if(b){b.disabled=disabled;b.setAttribute('aria-disabled',String(disabled))}});const d=$('download');if(d){d.classList.toggle('is-generating',greetingGenerationBusy);d.textContent=greetingGenerationBusy?'◌ Generating…':'↓ Download Card'}}function finishInitialLoad(){const loader=$('appLoader');greetingRenderReady=true;updateGreetingActions();if(!loader||loader.classList.contains('is-hidden'))return;clearTimeout(loaderFailsafe);requestAnimationFrame(()=>loader.classList.add('is-hidden'));if(!$('mainStatus').textContent)$('mainStatus').textContent='✓ Greeting card is ready. You can now download or share.'}
+let greetingRenderReady=false,greetingGenerationBusy=false;function updateGreetingActions(){const disabled=!greetingRenderReady||greetingGenerationBusy;['download','share'].forEach(id=>{const b=$(id);if(b){b.disabled=disabled;b.setAttribute('aria-disabled',String(disabled))}});const d=$('download');if(d){d.classList.toggle('is-generating',greetingGenerationBusy);d.textContent=greetingGenerationBusy?'Generating…':'↓ Download Card'}}function finishInitialLoad(){const loader=$('appLoader');greetingRenderReady=true;updateGreetingActions();if(!loader||loader.classList.contains('is-hidden'))return;clearTimeout(loaderFailsafe);requestAnimationFrame(()=>loader.classList.add('is-hidden'));if(!$('mainStatus').textContent)$('mainStatus').textContent='✓ Greeting card is ready. You can now download or share.'}
 const loaderFailsafe=setTimeout(finishInitialLoad,6000);
 const DRIVE_WEB_APP_URL='https://script.google.com/macros/s/AKfycbzMdX157gTkgodjAi8wadMjmkgjCbRb9iuZlHNtsx604c0ZnPNEFVKaayKYbPTRRSBI/exec';
 function safeStorage(name){try{return window[name]}catch(e){return null}}
@@ -331,7 +331,7 @@ $('previewTemplateName').textContent='01 · '+templates[0].name;
 $('previewConcept').textContent=templates[0].conceptEn;
 // The greeting artwork is intentionally logo-free; OJILZTAG.COM appears only in the digital-support footer.
 function markGreetingCreated(){if(greetingCreatedTracked)return;greetingCreatedTracked=true;trackEvent('greeting_created')}
-function setStatus(id,msg){const el=$(id);el.textContent='';if(id==='photoStatus'){const state=$('photoFileState');if(state){const value=String(msg);state.classList.remove('is-loading','is-ready');if(/Crop applied|Saving the full original|Generating|uploading|saving|verifying/i.test(value)){state.textContent='Generating…';state.classList.add('is-loading')}else if(value.startsWith('✓')){state.textContent='✓ Photo Added';state.classList.add('is-ready')}else if(/upload failed|could not|timed out|request could not|too many photo/i.test(value)){state.textContent=value.length>180?value.slice(0,177)+'…':value;state.classList.add('is-error')}else if(/cancelled|No photo selected/i.test(value)){state.textContent='No file chosen'}else if(value){state.textContent='Photo selected'}}}el.appendChild(document.createTextNode(String(msg)))}
+function setStatus(id,msg){const el=$(id);el.textContent='';if(id==='photoStatus'){const state=$('photoFileState');if(state){const value=String(msg);state.classList.remove('is-loading','is-ready');if(/Crop applied|Generating|preparing|saving|verifying/i.test(value)){state.textContent='Generating…';state.classList.add('is-loading')}else if(value.startsWith('✓')){state.textContent='✓ Photo Added';state.classList.add('is-ready')}else if(/upload failed|could not|timed out|request could not|too many photo/i.test(value)){state.textContent=value.length>180?value.slice(0,177)+'…':value;state.classList.add('is-error')}else if(/cancelled|No photo selected/i.test(value)){state.textContent='No file chosen'}else if(value){state.textContent='Photo selected'}}}el.appendChild(document.createTextNode(String(msg)))}
 function trackEvent(eventType,extra={}){try{const body={action:'track',eventType,visitorId:analyticsVisitorId,sessionId:sessionTrackId,channel:extra.channel||''};fetch(DRIVE_WEB_APP_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).catch(()=>{})}catch(e){}}
 function destroyCropper(){if(cropper){cropper.destroy();cropper=null}if(cropObjectUrl){URL.revokeObjectURL(cropObjectUrl);cropObjectUrl=null}}
 let cropperLoadPromise=null;
@@ -445,7 +445,7 @@ async function loadPhoto(file){
   else await new Promise((resolve,reject)=>{decoded.onload=resolve;decoded.onerror=()=>reject(new Error('Image could not be decoded.'))});
   if(!decoded.complete||!decoded.naturalWidth||!decoded.naturalHeight)throw new Error('Image load did not finish.');
   photo=decoded;setStatus('photoStatus','Loading photo editor…');await openPhotoCrop(file);drawCard();
-  setStatus('photoStatus','Photo ready. Adjust the crop and press Apply; only then will the full original be uploaded.');
+  setStatus('photoStatus','Photo ready. Adjust the crop and press Apply to continue.');
  }catch(error){
   console.error('Photo setup failed',error);
   $('cropModal').classList.remove('open');destroyCropper();loaded=false;originalFile=null;photoOriginalDriveSaved=false;photoOriginalUploadPromise=null;
@@ -453,23 +453,23 @@ async function loadPhoto(file){
  }finally{URL.revokeObjectURL(objectUrl)}
 }
 $('photoInput').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];e.target.value='';loadPhoto(file)});
-$('retryPhotoUpload').addEventListener('click',async()=>{if(!originalFile)return;try{$('retryPhotoUpload').style.display='none';setStatus('photoStatus','Retrying full original photo upload…');await uploadOriginalPhotoToDrive();setStatus('photoStatus','✓ Full original photo saved to Drive.');}catch(error){$('retryPhotoUpload').style.display='inline-block';setStatus('photoStatus','Upload failed: '+(error.message||'Please retry.'));}});
+$('retryPhotoUpload').addEventListener('click',async()=>{if(!originalFile)return;try{$('retryPhotoUpload').style.display='none';setStatus('photoStatus','Generating…');await uploadOriginalPhotoToDrive();setStatus('photoStatus','✓ Photo Added');}catch(error){$('retryPhotoUpload').style.display='inline-block';setStatus('photoStatus','Photo could not be added. Please try again.');}});
 $('applyCrop').onclick=()=>{
  if(!cropper)return;
  const out=cropper.getCroppedCanvas({width:1200,height:1600,fillColor:'#fff',imageSmoothingEnabled:true,imageSmoothingQuality:'high'});
  if(!out){setStatus('photoStatus','Could not prepare this photo.');return}
  const cropped=out.toDataURL('image/jpeg',.94);photo=new Image();
  photo.onload=async()=>{
-  loaded=true;greetingGenerationBusy=true;updateGreetingActions();$('mainStatus').textContent='◌ Generating your greeting card… Please wait. Download and Share will be enabled when it is ready.';$('cropModal').classList.remove('open');destroyCropper();trackEvent('crop_applied');greetingCreatedTracked=false;drawCard();
-  setStatus('photoStatus','Crop applied. Saving the full original photo to Drive…');
-  try{await uploadOriginalPhotoToDrive();$('retryPhotoUpload').style.display='none';setStatus('photoStatus','✓ Full original photo saved. The crop is used only in the greeting preview and is not uploaded.');}
-  catch(error){$('retryPhotoUpload').style.display='inline-block';setStatus('photoStatus','Greeting preview is ready, but photo upload failed: '+(error.message||'Please retry.'));}
+  loaded=true;greetingGenerationBusy=true;updateGreetingActions();$('mainStatus').textContent='Generating your greeting card… Please wait. Download and Share will be enabled when it is ready.';$('cropModal').classList.remove('open');destroyCropper();trackEvent('crop_applied');greetingCreatedTracked=false;drawCard();
+  setStatus('photoStatus','Generating…');
+  try{await uploadOriginalPhotoToDrive();$('retryPhotoUpload').style.display='none';setStatus('photoStatus','✓ Photo Added');}
+  catch(error){$('retryPhotoUpload').style.display='inline-block';setStatus('photoStatus','Photo could not be added. Please try again.');}
   finally{greetingGenerationBusy=false;updateGreetingActions();$('mainStatus').textContent='✓ Your greeting card is ready! You can now Download or Share.'}
  };
  photo.onerror=()=>setStatus('photoStatus','Could not prepare the cropped preview.');
  photo.src=cropped;
 };
-$('cancelCrop').onclick=()=>{$('cropModal').classList.remove('open');destroyCropper();loaded=false;originalFile=null;photoOriginalDriveSaved=false;photoOriginalUploadPromise=null;$('retryPhotoUpload').style.display='none';$('photoInput').value='';$('cropImage').removeAttribute('src');drawCard();setStatus('photoStatus','Photo selection cancelled. No photo was saved to Drive.')};
+$('cancelCrop').onclick=()=>{$('cropModal').classList.remove('open');destroyCropper();loaded=false;originalFile=null;photoOriginalDriveSaved=false;photoOriginalUploadPromise=null;$('retryPhotoUpload').style.display='none';$('photoInput').value='';$('cropImage').removeAttribute('src');drawCard();setStatus('photoStatus','Photo selection cancelled.')};
 $('zoomIn').onclick=()=>{if(cropper){cropper.zoom(.1);trackEvent('crop_adjusted',{channel:'plus'})}};
 $('zoomOut').onclick=()=>{if(cropper){cropper.zoom(-.1);trackEvent('crop_adjusted',{channel:'minus'})}};
 $('resetCrop').onclick=()=>{if(cropper){cropper.reset();trackEvent('crop_reset')}};
