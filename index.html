@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071d16">
 <meta name="description" content="50+ Premium Designs ഉപയോഗിച്ച് നിങ്ങളുടെ ഫോട്ടോയും ആശംസകളും ചേർത്ത് മനോഹരമായ Christmas &amp; New Year greeting card തയ്യാറാക്കൂ. Create a personalised festive greeting card online, then download or share it.">
-<meta property="og:title" content="Christmas &amp; New Year Greetings 2026 | OJILZTAG.COM">
+<meta property="og:title" content="50+ Premium Christmas &amp; New Year Greeting Card Designs | OJILZTAG.COM">
 <meta property="og:description" content="50+ Premium Designs, your own photo and a personal message. Create a beautiful Christmas &amp; New Year greeting card online with OJILZTAG.COM.">
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="50+ Premium Greeting Card Designs | OJILZTAG.COM"><meta name="twitter:description" content="Create a personalised Christmas &amp; New Year greeting card with 50+ Premium Designs, your photo and your message."><title>50+ Premium Christmas &amp; New Year Greeting Card Designs | OJILZTAG.COM</title>
 <link rel="canonical" href="https://greetings.ojilztag.com/">
@@ -302,7 +302,7 @@ function renderTemplateChoices(){
  grid.innerHTML=templates.map((t,index)=>`
   <button class="template-choice" type="button" data-template-index="${index}" aria-pressed="${index===0?'true':'false'}" aria-label="Choose ${String(index+1).padStart(2,'0')} ${t.name}">
    <span class="template-thumb" style="background:linear-gradient(145deg,${t.bg},${t.bg2});--thumb-accent:${t.accent}">
-    <span>${t.symbol||'✦'}</span><small class="frame-shape-name">${PHOTO_FRAME_NAMES[index]}</small>
+    <span>${t.symbol||'✦'}</span><small class="frame-shape-name">${PHOTO_FRAME_NAMES[Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:index]||'Portrait'}</small>
    </span>
    <span class="template-copy">
     <span class="template-name">${String(index+1).padStart(2,'0')} · ${t.name}</span>
