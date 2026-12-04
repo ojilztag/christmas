@@ -297,7 +297,7 @@ const additionalPremiumDesigns=[
 {id:'rosechampagne',name:'Rose Champagne',mood:'Blush rose · Champagne',style:'poinsettia',symbol:'❀',font:'Playfair Display',photoFrameIndex:26,bg:'#96556c',bg2:'#3c263e',panel:'#b16d83',ink:'#fff8f3',accent:'#f5dfc1',accent2:'#d7a4a9'},
 {id:'forestaurora',name:'Forest Aurora',mood:'Aurora green · Midnight teal',style:'multipanel',symbol:'✦',font:'Playfair Display',photoFrameIndex:27,bg:'#12604c',bg2:'#082b3c',panel:'#26765e',ink:'#f5fff8',accent:'#e5d99d',accent2:'#7ec9c4'},
 {id:'bluehour',name:'Blue Hour Elegance',mood:'Blue hour · Soft silver',style:'starlight',symbol:'✧',font:'Playfair Display',photoFrameIndex:28,bg:'#344f83',bg2:'#141e42',panel:'#49699b',ink:'#f8faff',accent:'#e8e9f1',accent2:'#a6c3e2'},
-{id:'festivalmosaic',name:'Festival Mosaic',mood:'Jewel mosaic · Warm gold',style:'multipanel',symbol:'✥',font:'DM Sans',photoFrameIndex:29,bg:'#5b2f68',bg2:'#123f48',panel:'#78467d',ink:'#fff8ed',accent:'#f5d28c',accent2:'#83c9bd'}
+
 ];
 templates.push(...additionalPremiumDesigns);
 const STYLE_CONCEPTS={
@@ -364,7 +364,7 @@ function renderTemplateChoices(){
   if(!Number.isInteger(index)||!templates[index])return;
   activeTemplate=templates[index];
   Object.assign(design,{name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,gold:activeTemplate.accent});
-  grid.querySelectorAll('[data-template-index]').forEach((item,i)=>item.setAttribute('aria-pressed',i===index?'true':'false'));
+  grid.querySelectorAll('[data-template-index]').forEach(item=>item.setAttribute('aria-pressed',Number(item.dataset.templateIndex)===index?'true':'false'));
   setStatus('templateStatus',`Template ${String(index+1).padStart(2,'0')} · ${activeTemplate.name} selected`);
   $('previewTemplateName').textContent=String(index+1).padStart(2,'0')+' · '+activeTemplate.name;
   $('previewConcept').textContent=activeTemplate.conceptEn;
