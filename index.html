@@ -373,7 +373,7 @@ function renderTemplateChoices(){
   greetingCreatedTracked=false;
  });
  grid.dataset.bound='true';
- const more=$('templateLoadMore');if(more&&!more.dataset.bound){more.addEventListener('click',()=>{more.disabled=true;more.classList.add('is-loading');more.textContent='Loading designs…';requestAnimationFrame(()=>requestAnimationFrame(()=>{renderTemplateBatch();more.disabled=false;more.classList.remove('is-loading');}));});more.dataset.bound='true';}
+ const more=$('templateLoadMore');if(more&&!more.dataset.bound){const loadNext=()=>{if(more.disabled||more.hidden)return;more.disabled=true;more.classList.add('is-loading');more.textContent='Loading designs…';requestAnimationFrame(()=>requestAnimationFrame(()=>{renderTemplateBatch();more.disabled=false;more.classList.remove('is-loading');}));};more.addEventListener('click',loadNext);if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))loadNext();},{rootMargin:'120px 0px'});observer.observe(more);}more.dataset.bound='true';}
  }
  renderTemplateBatch();
 }
