@@ -970,9 +970,15 @@ function photoSpec(t){
   // photo silhouette changes. The secondary photo remains in its own slot.
   return {shape,r:30,x:260,y:420,w:470,h:540,dual:true,index,quickPreset:selectedQuickPresetId};
  }
- if(shape==="circle")return {shape,r:30,x:370,y:405,w:460,h:460,dual:false,index,quickPreset:selectedQuickPresetId};
- if(shape==="oval")return {shape,r:30,x:405,y:405,w:390,h:545,dual:false,index,quickPreset:selectedQuickPresetId};
- return {shape,r:30,x:190,y:405,w:820,h:545,dual:false,index,quickPreset:selectedQuickPresetId};
+ // Every single-photo silhouette is drawn inside the same hidden photo card.
+ // This fixed portrait viewport is centred in the reserved photo row, leaving
+ // title, message and footer zones untouched. The mask changes; its card does not.
+ const card={x:(FRAME_SYSTEM.width-FRAME_SYSTEM.photo.width)/2,y:FRAME_SYSTEM.photo.top,w:FRAME_SYSTEM.photo.width,h:FRAME_SYSTEM.photo.height};
+ if(shape==="circle"){
+  const side=Math.min(card.w,card.h),top=card.y+(card.h-side)/2;
+  return {shape,r:30,x:card.x+(card.w-side)/2,y:top,w:side,h:side,dual:false,index,quickPreset:selectedQuickPresetId,card};
+ }
+ return {shape,r:30,...card,dual:false,index,quickPreset:selectedQuickPresetId,card};
 }
 function clipToSideRails(c){
  const r=FRAME_SYSTEM.rows.rails;c.beginPath();
