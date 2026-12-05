@@ -1249,7 +1249,7 @@ $('share').onclick=async()=>{
   const blob=await blobOf(canvas,'image/png');
   const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});
   const shareUrl='https://greetings.ojilztag.com/';
-  const text='🎄Create A Personalized Greeting Card And Share Your Heartfelt Wishes With The People Who Matter Most. ❤️\\n\\n💌 നിങ്ങളുടെ Greeting Card 🎨 Free 100+ Premium Designs-ൽ നിന്ന് മനോഹരമായ കാർഡ് തയ്യാറാക്കാം!\\n\\n👉 '+shareUrl+'\\n\\nഇത് നിങ്ങളുടെ പ്രിയപ്പെട്ടവർക്കു Share ചെയ്യൂ! 👍\\n\\nThank You ❤️';
+  const text='🎄 Create A Personalized Greeting Card And Share Your Heartfelt Wishes With The People Who Matter Most. ❤️\n\n💌 നിങ്ങളുടെ Greeting Card 🎨 Free 100+ Premium Designs-ൽ നിന്ന് മനോഹരമായ കാർഡ് തയ്യാറാക്കാം!\n\n👉 '+shareUrl+'\n\nഇത് നിങ്ങളുടെ പ്രിയപ്പെട്ടവർക്കു Share ചെയ്യൂ! 👍\n\nThank You ❤️';
   const supportsImageShare=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));
   trackEvent('share_started',{channel:supportsImageShare?'native-image-share':'text-link-fallback'});
   if(supportsImageShare){
@@ -1308,7 +1308,7 @@ function prepareBackgroundMusic(){
  if(!musicSourceAssigned){backgroundMusic.src='christmas-background.mp3';musicSourceAssigned=true;}
 }
 // Play the complete background track continuously at a soft volume.
-const MUSIC_VOLUME = 0.05;
+const MUSIC_VOLUME = 0.03;
 backgroundMusic.loop = true;
 backgroundMusic.preload = 'none';
 backgroundMusic.volume = MUSIC_VOLUME;
@@ -1385,7 +1385,7 @@ $('musicBtn').onclick=()=>{
  toggleMusic();
 };
 $('musicLabel').textContent='Tap to Play Music';
-window.addEventListener('pagehide',()=>{backgroundMusic.pause();});
+function stopBackgroundMusic(){\n if(!backgroundMusic.paused){backgroundMusic.pause();}\n updateMusicLabel();\n}\n// Never keep audio playing when the visitor leaves or backgrounds the browser.\n// Playback does not resume automatically on return; a fresh user gesture is required.\ndocument.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stopBackgroundMusic();});\nwindow.addEventListener('pagehide',stopBackgroundMusic);
 const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!reduceMotion){for(let i=0;i<18;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%5?'❄':'✦';f.style.left=Math.random()*100+'%';f.style.animationDuration=(14+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.fontSize=(8+Math.random()*12)+'px';$('snow').append(f)}}
 trackEvent('page_view');
