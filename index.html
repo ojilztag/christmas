@@ -774,7 +774,30 @@ $('zoomIn').onclick=()=>{if(cropper){cropper.zoom(.1);trackEvent('crop_adjusted'
 $('zoomOut').onclick=()=>{if(cropper){cropper.zoom(-.1);trackEvent('crop_adjusted',{channel:'minus'})}};
 $('resetCrop').onclick=()=>{if(cropper){cropper.reset();trackEvent('crop_reset')}};
 window.addEventListener('resize',()=>{if(cropper){const box=$('cropModal').querySelector('.modal-box'),stage=$('cropStage'),ratio=activeCropAspectRatio,available=Math.max(180,Math.min(480,box.clientWidth-30)),maxHeight=Math.max(180,Math.min(window.innerHeight*.48,520)),width=Math.min(available,maxHeight*ratio);stage.style.width=Math.round(width)+'px';stage.style.height=Math.round(width/ratio)+'px';cropper.resize()}});
-function getPhotoCanvas(width=1200,height=1200){const out=document.createElement('canvas');out.width=Math.max(1,Math.round(width));out.height=Math.max(1,Math.round(height));const c=out.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.fillStyle=activeTemplate?.panel||'#f7f1e5';c.fillRect(0,0,out.width,out.height);if(loaded&&photo.complete&&photo.naturalWidth){/* Preserve the complete 3:4 user crop inside the selected photo mask. No forced cover/fill crop and no distortion. */const scale=Math.min(out.width/photo.naturalWidth,out.height/photo.naturalHeight),dw=photo.naturalWidth*scale,dh=photo.naturalHeight*scale,dx=(out.width-dw)/2,dy=(out.height-dh)/2;c.drawImage(photo,dx,dy,dw,dh)}return out}
+function getPhotoCanvas(width=1200,height=1200){
+ const out=document.createElement('canvas');out.width=Math.max(1,Math.round(width));out.height=Math.max(1,Math.round(height));
+ const c=out.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ c.fillStyle=activeTemplate?.panel||'#f7f1e5';c.fillRect(0,0,out.width,out.height);
+ if(loaded&&photo.complete&&photo.naturalWidth){
+  // Sample only the uploaded photo's edge colours; never enlarge or extract the
+  // whole photo as a background. This colour fill sits behind the complete,
+  // proportionally fitted photo so no part of the visitor's crop is cut off.
+  try{
+   const sample=document.createElement('canvas');sample.width=48;sample.height=48;
+   const sc=sample.getContext('2d',{willReadFrequently:true});sc.drawImage(photo,0,0,48,48);
+   const pixels=sc.getImageData(0,0,48,48).data;let rr=0,gg=0,bb=0,n=0;
+   for(let y=0;y<48;y++)for(let x=0;x<48;x++){
+    if(x<3||x>=45||y<3||y>=45){const k=(y*48+x)*4;rr+=pixels[k];gg+=pixels[k+1];bb+=pixels[k+2];n++;}
+   }
+   c.fillStyle='rgb('+Math.round(rr/n)+','+Math.round(gg/n)+','+Math.round(bb/n)+')';
+   c.fillRect(0,0,out.width,out.height);
+  }catch(_){c.fillStyle=activeTemplate?.panel||'#f7f1e5';c.fillRect(0,0,out.width,out.height)}
+  const scale=Math.min(out.width/photo.naturalWidth,out.height/photo.naturalHeight);
+  const dw=photo.naturalWidth*scale,dh=photo.naturalHeight*scale,dx=(out.width-dw)/2,dy=(out.height-dh)/2;
+  c.drawImage(photo,dx,dy,dw,dh);
+ }
+ return out;
+}
 function getSquareCanvas(size=1000){return getPhotoCanvas(size,size)}
 function rounded(c,x,y,w,h,r,fill,stroke,line=1){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=line;c.strokeStyle=stroke;c.stroke()}}
 function star(c,x,y,r,color,points=4){c.save();c.translate(x,y);c.beginPath();for(let i=0;i<points*2;i++){const a=-Math.PI/2+i*Math.PI/points,rr=i%2?r:r*.18;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.closePath();c.fillStyle=color;c.fill();c.restore()}
