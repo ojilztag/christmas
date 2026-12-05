@@ -80,7 +80,9 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 .help{font-size:11px;color:#bdcec2;line-height:1.8;margin:8px 0 0} .help-inline{font-size:10px;font-weight:500;color:#bdcec2}.status{min-height:20px;color:var(--gold2);font-size:12px;line-height:1.7;margin-top:9px}
 
 .row{display:flex;gap:9px;align-items:stretch}.row .input{flex:1;min-width:0}.btn{min-height:46px;border-radius:10px;border:1px solid #e5ca83;padding:11px 16px;font-size:12px;font-weight:800;cursor:pointer;transition:transform .18s,filter .18s}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.25);transform:none;box-shadow:none}.btn.is-generating{opacity:1;filter:none;color:#fff;background:linear-gradient(115deg,#8a6b2e,#5e481e);border-color:#e5ca83}.btn.is-generating:before{content:"";display:inline-block;width:12px;height:12px;margin-right:9px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;animation:gen-spin .75s linear infinite}@keyframes gen-spin{to{transform:rotate(360deg)}}.btn:hover{filter:brightness(1.1)}.btn-gold{background:linear-gradient(115deg,#f8e9bd,#d3a94f);color:#172519}.btn-green{background:linear-gradient(115deg,#176844,#0b4a31);color:white;border-color:#70a987}.btn-outline{background:transparent;color:var(--gold2);border-color:#d9bd7980}.btn-small{min-height:44px;padding:9px 12px}
-.preview-section{position:sticky;top:12px} .preview-head{text-align:center;margin-bottom:18px}.preview-head h2{margin:0 0 6px;font:700 22px "Playfair Display",Georgia,serif;color:var(--gold2)}.preview-head p{margin:0;color:var(--muted);font-size:11px;line-height:1.7}
+.preview-section{position:sticky;top:12px;scroll-margin-top:16px}.preview-section.preview-returned .card-wrap canvas{animation:preview-return-pulse .7s ease-out}
+@keyframes preview-return-pulse{0%{box-shadow:0 0 0 0 #e4c47700,0 18px 42px #0007}35%{box-shadow:0 0 0 5px #e4c477aa,0 18px 42px #0007}100%{box-shadow:0 0 0 0 #e4c47700,0 18px 42px #0007}}
+.preview-head{text-align:center;margin-bottom:18px}.preview-head h2{margin:0 0 6px;font:700 22px "Playfair Display",Georgia,serif;color:var(--gold2)}.preview-head p{margin:0;color:var(--muted);font-size:11px;line-height:1.7}
 .card-wrap{width:min(100%,var(--frame-max));margin:0 auto;position:relative;aspect-ratio:var(--frame-ratio);container-type:inline-size}.card-wrap canvas{width:100%;height:100%;aspect-ratio:var(--frame-ratio);display:block;border-radius:clamp(6px,1.1cqw,12px);box-shadow:0 18px 42px #0007}.card-tag{display:inline-flex;align-items:center;gap:7px;border:1px solid #d9bd7955;border-radius:30px;padding:8px 13px;margin:6px auto 0;color:#f1dfb0;font-size:10px;letter-spacing:1px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}.actions .btn{width:100%}.actions .wide{grid-column:1/-1}.share-note{margin:10px 0 0;text-align:center;color:#c2d0c5;font-size:11px;line-height:1.8}
 .privacy{margin-top:18px;padding-top:15px;border-top:1px solid #ffffff1b;display:flex;gap:9px;color:#b9c9bf;font-size:10px;line-height:1.7}.privacy strong{color:#e8d49f}
@@ -572,7 +574,7 @@ function renderTemplateChoices(){
   grid.innerHTML='';renderedTemplateCount=0;renderTemplateBatch();
   // Also reset the other chooser, so returning to Photo Shapes never leaves a long list expanded.
   const shapeRoot=$('photoShapeCollections');if(shapeRoot){shapeRoot.innerHTML='';renderedPhotoShapeCount=0;frameVariationChoicesRendered=false;renderPhotoShapeBatch();}
-  const previewFrame=$('card');if(previewFrame)previewFrame.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'});
+  returnToGreetingCardPreview();
   greetingCreatedTracked=false;
  });
  grid.dataset.bound='true';
@@ -836,6 +838,17 @@ document.querySelector('.creation-roadmap')?.addEventListener('click',async even
  target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
  if(target.matches('input:not([type=file]),textarea,select'))target.focus({preventScroll:true});
 });
+function returnToGreetingCardPreview(){
+ const previewCard=$('card');
+ if(!previewCard)return;
+ const behavior=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+ // Wait until the selected frame has been redrawn and the chooser has updated.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  previewCard.scrollIntoView({behavior,block:'center',inline:'nearest'});
+  const section=previewCard.closest('.preview-section');
+  if(section){section.classList.remove('preview-returned');void section.offsetWidth;section.classList.add('preview-returned');}
+ }));
+}
 function renderPhotoShapeCollections(){
  const root=$('photoShapeCollections');if(!root||root.dataset.bound)return;
  root.dataset.bound='true';
@@ -845,12 +858,14 @@ function renderPhotoShapeCollections(){
    selectedFrameVariation=variation.dataset.frameVariation;
    if(selectedFrameVariation==="template")selectedPhotoFrameIndex=null;
    updatePhotoShapeSelection();drawCard();greetingCreatedTracked=false;
+   returnToGreetingCardPreview();
    return;
   }
   const button=event.target.closest('[data-photo-shape-index]');if(!button)return;
   const index=Number(button.dataset.photoShapeIndex);if(!Number.isInteger(index)||index<0||index>=PHOTO_FRAME_NAMES.length)return;
   selectedPhotoFrameIndex=index;selectedFrameVariation="template";
   updatePhotoShapeSelection();drawCard();greetingCreatedTracked=false;
+  returnToGreetingCardPreview();
  });
  const more=$('photoShapeLoadMore');
  if(more&&!more.dataset.bound){
