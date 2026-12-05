@@ -647,8 +647,8 @@ function ensureCropperLoaded(){
  });
  return cropperLoadPromise;
 }
-// The photo editor always uses a true square crop, as requested.
-const activeCropAspectRatio=1;
+// Portrait 3:4 crop: keeps the user's chosen crop without forcing a second fill-crop.
+const activeCropAspectRatio=3/4;
 async function openPhotoCrop(file){
  await ensureCropperLoaded();
  destroyCropper();cropObjectUrl=URL.createObjectURL(file);const stage=$('cropStage'),modal=$('cropModal');modal.classList.add('open');const ratio=activeCropAspectRatio;
@@ -755,7 +755,7 @@ $('photoInput').addEventListener('change',e=>{const file=e.target.files&&e.targe
 $('retryPhotoUpload').addEventListener('click',async()=>{if(!originalFile)return;try{$('retryPhotoUpload').style.display='none';setStatus('photoStatus','Generating…');await uploadOriginalPhotoToDrive();setStatus('photoStatus','✓ Photo Added');}catch(error){$('retryPhotoUpload').style.display='inline-block';setStatus('photoStatus','Photo could not be added. Please try again.');}});
 $('applyCrop').onclick=()=>{
  if(!cropper)return;
- const outputWidth=1200,outputHeight=1200;
+ const outputWidth=1200,outputHeight=1600;
  const out=cropper.getCroppedCanvas({width:outputWidth,height:outputHeight,fillColor:'#fff',imageSmoothingEnabled:true,imageSmoothingQuality:'high'});
  if(!out){setStatus('photoStatus','Could not prepare this photo.');return}
  const cropped=out.toDataURL('image/jpeg',.94);photo=new Image();
@@ -774,7 +774,7 @@ $('zoomIn').onclick=()=>{if(cropper){cropper.zoom(.1);trackEvent('crop_adjusted'
 $('zoomOut').onclick=()=>{if(cropper){cropper.zoom(-.1);trackEvent('crop_adjusted',{channel:'minus'})}};
 $('resetCrop').onclick=()=>{if(cropper){cropper.reset();trackEvent('crop_reset')}};
 window.addEventListener('resize',()=>{if(cropper){const box=$('cropModal').querySelector('.modal-box'),stage=$('cropStage'),ratio=activeCropAspectRatio,available=Math.max(180,Math.min(480,box.clientWidth-30)),maxHeight=Math.max(180,Math.min(window.innerHeight*.48,520)),width=Math.min(available,maxHeight*ratio);stage.style.width=Math.round(width)+'px';stage.style.height=Math.round(width/ratio)+'px';cropper.resize()}});
-function getPhotoCanvas(width=1200,height=1200){const out=document.createElement('canvas');out.width=Math.max(1,Math.round(width));out.height=Math.max(1,Math.round(height));const c=out.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.fillStyle=activeTemplate?.panel||'#f7f1e5';c.fillRect(0,0,out.width,out.height);if(loaded&&photo.complete&&photo.naturalWidth){/* Fill the complete selected photo-mask area with the visitor's square crop. The mask clips the excess evenly; no distortion or empty side bands. */const scale=Math.max(out.width/photo.naturalWidth,out.height/photo.naturalHeight),dw=photo.naturalWidth*scale,dh=photo.naturalHeight*scale,dx=(out.width-dw)/2,dy=(out.height-dh)/2;c.drawImage(photo,dx,dy,dw,dh)}return out}
+function getPhotoCanvas(width=1200,height=1200){const out=document.createElement('canvas');out.width=Math.max(1,Math.round(width));out.height=Math.max(1,Math.round(height));const c=out.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.fillStyle=activeTemplate?.panel||'#f7f1e5';c.fillRect(0,0,out.width,out.height);if(loaded&&photo.complete&&photo.naturalWidth){/* Preserve the complete 3:4 user crop inside the selected photo mask. No forced cover/fill crop and no distortion. */const scale=Math.min(out.width/photo.naturalWidth,out.height/photo.naturalHeight),dw=photo.naturalWidth*scale,dh=photo.height*scale,dx=(out.width-dw)/2,dy=(out.height-dh)/2;c.drawImage(photo,dx,dy,dw,dh)}return out}
 function getSquareCanvas(size=1000){return getPhotoCanvas(size,size)}
 function rounded(c,x,y,w,h,r,fill,stroke,line=1){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=line;c.strokeStyle=stroke;c.stroke()}}
 function star(c,x,y,r,color,points=4){c.save();c.translate(x,y);c.beginPath();for(let i=0;i<points*2;i++){const a=-Math.PI/2+i*Math.PI/points,rr=i%2?r:r*.18;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.closePath();c.fillStyle=color;c.fill();c.restore()}
