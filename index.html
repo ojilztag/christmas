@@ -1131,15 +1131,14 @@ function drawPhotoFrame(t){
  // dedicated row. Nothing drawn here can enter the title or message/footer zones.
  c.save();c.beginPath();c.rect(72,390,1056,625);c.clip();
  function drawOne(spec,accentScale=1){
-  // Enlarge only the hidden photo-card/photo-mask footprint by 10%, keeping
-  // its centre fixed. The surrounding template, title, message and footer
-  // retain their original dimensions and positions.
+  // Scale the complete photo-card assembly by 10% around its centre:
+  // photo mask, decorative frame/border, shadow and strokes all grow together.
+  // The template artwork, title, message and footer remain untouched.
   const photoAreaScale=1.10;
-  spec={...spec};
   const centreX=spec.x+spec.w/2,centreY=spec.y+spec.h/2;
-  spec.w*=photoAreaScale;spec.h*=photoAreaScale;
-  spec.x=centreX-spec.w/2;spec.y=centreY-spec.h/2;
-  c.save();c.beginPath();c.rect(spec.x-30,spec.y-30,spec.w+60,spec.h+60);c.clip();
+  c.save();
+  c.translate(centreX,centreY);c.scale(photoAreaScale,photoAreaScale);c.translate(-centreX,-centreY);
+  c.beginPath();c.rect(spec.x-30,spec.y-30,spec.w+60,spec.h+60);c.clip();
   const frame={...spec,x:spec.x-22,y:spec.y-22,w:spec.w+44,h:spec.h+44};
   c.save();c.shadowColor='#00000099';c.shadowBlur=24;c.shadowOffsetY=9;c.fillStyle=t.panel;tracePhotoShape(c,frame,0);c.fill();c.restore();
   c.save();c.lineJoin='round';c.lineWidth=15*accentScale;c.strokeStyle=t.accent;tracePhotoShape(c,frame,0);c.stroke();
