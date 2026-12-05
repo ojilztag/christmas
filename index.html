@@ -1078,23 +1078,11 @@ $('share').onclick=async()=>{if(!greetingRenderReady||greetingGenerationBusy)ret
 // Background music file: upload it to /christmas-background.mp3 in this repository.
 const backgroundMusic = new Audio('christmas-background.mp3');
 // Respect a visitor's permanent Stop Music choice across refreshes and visits.
-const MUSIC_STOP_KEY='ojilztag_music_stopped';
+// Ask once per page load after 15 seconds of actual playback.
+// A previous No choice never blocks music on the next visit or manual replay.
 let musicStopPromptShown=false;
-let musicPermanentlyStopped=localStorage.getItem(MUSIC_STOP_KEY)==='muted'||localStorage.getItem(MUSIC_STOP_KEY)==='yes';
-if(musicPermanentlyStopped){backgroundMusic.muted=true;}
-function lockMusicControls(locked){
- const button=document.getElementById('musicBtn');
- const slider=document.getElementById('musicVolume');
- if(button){button.disabled=locked;button.setAttribute('aria-disabled',String(locked));}
- if(slider){slider.disabled=locked;slider.setAttribute('aria-disabled',String(locked));}
- if(locked){
-  const label=document.getElementById('musicLabel');
-  if(label)label.textContent='Music Muted';
- }
-}
-if(musicPermanentlyStopped)lockMusicControls(true);
 backgroundMusic.addEventListener('timeupdate',()=>{
- if(musicPermanentlyStopped||musicStopPromptShown||backgroundMusic.currentTime<15)return;
+ if(musicStopPromptShown||backgroundMusic.currentTime<15)return;
  musicStopPromptShown=true;
  const prompt=document.getElementById('musicStopPrompt');
  if(prompt)prompt.classList.add('open');
@@ -1116,11 +1104,9 @@ musicVolume.addEventListener('input',()=>{
 });
 window.__backgroundMusic = backgroundMusic;
 function updateMusicLabel(){
- $('musicLabel').textContent = musicPermanentlyStopped ? 'Music Muted' : (backgroundMusic.muted ? 'Unmute Music' : (backgroundMusic.paused ? 'Play Music' : 'Mute Music'));
- lockMusicControls(musicPermanentlyStopped);
+ $('musicLabel').textContent = backgroundMusic.muted ? 'Unmute Music' : (backgroundMusic.paused ? 'Play Music' : 'Mute Music');
 }
 async function startBackgroundMusic(){
- if(musicPermanentlyStopped)return;
  try{
   backgroundMusic.muted = false;
   await backgroundMusic.play();
@@ -1131,7 +1117,6 @@ async function startBackgroundMusic(){
  }
 }
 function toggleMusic(){
- if(musicPermanentlyStopped)return;
  if(backgroundMusic.paused){startBackgroundMusic();return}
  backgroundMusic.muted = !backgroundMusic.muted;
  updateMusicLabel();
@@ -1147,7 +1132,6 @@ function removeFirstMusicGestureListeners(){
  document.removeEventListener('keydown',startMusicAfterFirstInteraction,true);
 }
 function startMusicAfterFirstInteraction(event){
- if(musicPermanentlyStopped){removeFirstMusicGestureListeners();return;}
  if(firstMusicGestureHandled)return;
  firstMusicGestureHandled = true;
  if(event && event.target && event.target.closest && event.target.closest('#musicBtn')) skipMusicButtonClickOnce = true;
@@ -1278,26 +1262,19 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
  yes.textContent='Yes';
  no.textContent='No';
  yes.addEventListener('click',function(){
-  // Yes: keep the music playing and return to the page.
-  musicPermanentlyStopped=false;
-  localStorage.removeItem(MUSIC_STOP_KEY);
-  lockMusicControls(false);
-  backgroundMusic.muted=false;
+  // Yes: leave the music playing and return to the page.
   prompt.classList.remove('open');
-  if(backgroundMusic.paused)startBackgroundMusic();
   updateMusicLabel();
  });
  no.addEventListener('click',function(){
-  // No: mute the music, remember the choice, and return to the page.
-  musicPermanentlyStopped=true;
-  localStorage.setItem(MUSIC_STOP_KEY,'muted');
-  backgroundMusic.muted=true;
+  // No: stop music now, but keep the visible manual Play Music control available.
+  backgroundMusic.pause();
+  backgroundMusic.currentTime=0;
+  backgroundMusic.muted=false;
   prompt.classList.remove('open');
   updateMusicLabel();
  });
 })();
 </script>
-<style id="music-muted-control-lock">
-#musicBtn:disabled,#musicVolume:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.45)}
-</style>
+
 </body></html>
