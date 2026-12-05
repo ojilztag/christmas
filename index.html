@@ -929,26 +929,27 @@ if(!validatePhotoShapeCatalogue())console.error('Please review the 100-frame cat
 function photoFrameName(t){const i=Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:Math.max(0,templates.findIndex(item=>item.id===t.id));return PHOTO_FRAME_NAMES[i]||'Portrait';}
 function photoSpec(t){
  const templateIndex=Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:Math.max(0,templates.findIndex(item=>item.id===t.id));
- const hasExplicitPhotoShape=Number.isInteger(selectedPhotoFrameIndex);
- const index=hasExplicitPhotoShape?selectedPhotoFrameIndex:templateIndex;
- // The portrait row is a fixed, isolated zone: y=390..1015.
- // Every silhouette, including its frame and shadow, stays inside this row.
- if(selectedFrameVariation==="circle")return {shape:"circle",r:30,x:300,y:405,w:600,h:600,dual:false,index,variation:"circle"};
- if(selectedFrameVariation==="square")return {shape:"square",r:24,x:300,y:405,w:600,h:600,dual:false,index,variation:"square"};
- if(selectedFrameVariation==="tall-oval")return {shape:"oval",r:30,x:350,y:405,w:500,h:600,dual:false,index,variation:"tall-oval"};
- if(selectedFrameVariation==="double-circle")return {shape:"circle",r:30,x:165,y:485,w:390,h:390,dual:false,doubleCircle:true,secondary:{shape:"circle",r:24,x:645,y:485,w:390,h:390},index,variation:"double-circle"};
- // The single-photo frame uses nearly the full reserved portrait row while staying
- // clear of the title, message, footer and safe border.
- // Keep template dual-photo compositions only for their default frame.
- const dual=!hasExplicitPhotoShape&&templateIndex%4===0;
+ const index=Number.isInteger(selectedPhotoFrameIndex)?selectedPhotoFrameIndex:templateIndex;
+ // Template layout always wins: a dual-photo template stays dual even after
+ // the visitor changes the photo-frame shape.
+ const dual=templateIndex%4===0;
+ let shape=PHOTO_FRAME_SHAPES[index]||"rounded";
+ if(selectedFrameVariation==="circle")shape="circle";
+ else if(selectedFrameVariation==="square")shape="square";
+ else if(selectedFrameVariation==="tall-oval")shape="oval";
+ else if(selectedFrameVariation==="double-circle")return {shape:"circle",r:30,x:165,y:485,w:390,h:390,dual:false,doubleCircle:true,secondary:{shape:"circle",r:24,x:645,y:485,w:390,h:390},index,variation:"double-circle"};
  if(selectedQuickPresetId){
-  const preset=QUICK_SHAPE_PRESETS.find(item=>item.id===selectedQuickPresetId),quickShape=preset?preset.shape:"rounded";
-  const dimensions=quickShape==="circle"?{x:370,y:405,w:460,h:460}:quickShape==="oval"?{x:405,y:405,w:390,h:545}:{x:275,y:420,w:650,h:545};
-  return {shape:quickShape,r:30,...dimensions,dual:false,index,quickPreset:selectedQuickPresetId};
+  const preset=QUICK_SHAPE_PRESETS.find(item=>item.id===selectedQuickPresetId);
+  if(preset)shape=preset.shape;
  }
- const shape=PHOTO_FRAME_SHAPES[index]||"rounded";
- if(dual)return {shape,r:30,x:260,y:420,w:470,h:540,dual:true,index};
- return {shape,r:30,x:190,y:420,w:820,h:545,dual:false,index};
+ if(dual){
+  // Preserve the template's original two-photo composition; only the main
+  // photo silhouette changes. The secondary photo remains in its own slot.
+  return {shape,r:30,x:260,y:420,w:470,h:540,dual:true,index,quickPreset:selectedQuickPresetId};
+ }
+ if(shape==="circle")return {shape,r:30,x:370,y:405,w:460,h:460,dual:false,index,quickPreset:selectedQuickPresetId};
+ if(shape==="oval")return {shape,r:30,x:405,y:405,w:390,h:545,dual:false,index,quickPreset:selectedQuickPresetId};
+ return {shape,r:30,x:190,y:405,w:820,h:545,dual:false,index,quickPreset:selectedQuickPresetId};
 }
 function clipToSideRails(c){
  const r=FRAME_SYSTEM.rows.rails;c.beginPath();
