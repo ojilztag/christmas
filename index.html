@@ -762,15 +762,12 @@ function photoFrameName(t){const i=Number.isInteger(t.photoFrameIndex)?t.photoFr
 function photoSpec(t){
  const templateIndex=Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:Math.max(0,templates.findIndex(item=>item.id===t.id));
  const index=Number.isInteger(selectedPhotoFrameIndex)?selectedPhotoFrameIndex:templateIndex;
- // A visitor-selected photo shape is independent of the card template and uses
- // one generous portrait opening. The template's original layout remains the default.
- if(Number.isInteger(selectedPhotoFrameIndex)){
-  return {shape:PHOTO_FRAME_SHAPES[index]||'rounded',r:30,x:300,y:390,w:600,h:620,dual:false,index};
- }
+ // Keep a template's dual-photo layout even when the visitor chooses a custom frame.
+ // The selected shape is applied to the main frame; the secondary inset remains circular.
  const dual=templateIndex%4===0;
- const shape=PHOTO_FRAME_SHAPES[templateIndex]||'rounded';
- if(dual)return {shape,r:30,x:260,y:420,w:470,h:560,dual:true,index:templateIndex};
- return {shape,r:30,x:300,y:390,w:600,h:620,dual:false,index:templateIndex};
+ const shape=PHOTO_FRAME_SHAPES[index]||'rounded';
+ if(dual)return {shape,r:30,x:260,y:420,w:470,h:560,dual:true,index};
+ return {shape,r:30,x:300,y:390,w:600,h:620,dual:false,index};
 }
 function clipToSideRails(c){
  const r=FRAME_SYSTEM.rows.rails;c.beginPath();
@@ -1175,25 +1172,7 @@ drawCard();
 if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,1200))]).then(finishInitialLoad)}else finishInitialLoad();
 
 </script>
-<style id="guided-wizard-styles">
-.wizard-progress{display:flex;gap:6px;margin:16px 0 18px;align-items:center}
-.wizard-progress span{height:5px;flex:1;border-radius:8px;background:#ffffff22}
-.wizard-progress span.active,.wizard-progress span.done{background:linear-gradient(90deg,#f5e6bb,#d5ad62)}
-.wizard-stage{animation:rise .25s ease both}
-.wizard-stage[hidden]{display:none!important}
-.wizard-stage-title{margin:0 0 8px;color:#f5e5bd;font-size:16px;font-weight:800}
-.wizard-stage-hint{margin:0 0 15px;color:#bdcec2;font-size:12px;line-height:1.7}
-.wizard-nav{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}
-.wizard-nav .btn{width:100%}
-.wizard-nav .wizard-preview{grid-column:1/-1}
-.wizard-count{margin:0 0 9px;text-align:center;color:#f1d99b;font-size:11px;font-weight:800;letter-spacing:.5px}
-#previewModal{padding:0;background:#020806f5}
-#previewModal .modal-box{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;padding:clamp(8px,2vw,18px);display:flex;flex-direction:column;align-items:center;justify-content:center;background:#061b13;overflow:hidden}
-#previewModal #closePreview{align-self:flex-end;flex:none;margin-bottom:6px}
-#previewModal .full-image{width:100%;height:calc(100dvh - 68px);max-width:100%;max-height:none;object-fit:contain;margin:0 auto}
-.crop-stage{height:min(62dvh,620px);max-height:62dvh}
-@media(max-width:900px){.wizard-nav{position:sticky;bottom:8px;z-index:5;padding:8px;border:1px solid #d9bd794d;border-radius:14px;background:#071d16ed;backdrop-filter:blur(12px)}}
-</style>
+
 <style id="shape-thumbnail-geometry">
 /* Shape selector thumbnails depict frame geometry instead of repeating symbols. */
 .photo-shape-glyph{position:relative;width:25px;height:31px;flex:none;display:block;background:linear-gradient(145deg,#f5e6bb,#d9b66e);border:1px solid #f5e6bb;box-shadow:0 1px 5px #0005;clip-path:none;border-radius:2px}
@@ -1231,105 +1210,6 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
 .photo-shape-glyph[data-shape="custom-10"],.photo-shape-glyph[data-shape="custom-20"],.photo-shape-glyph[data-shape="custom-30"],.photo-shape-glyph[data-shape="custom-40"],.photo-shape-glyph[data-shape="custom-50"]{border-radius:50% 50% 2px 2px}
 
 </style>
-<script id="guided-wizard-script">
-(function(){
- const editor=document.querySelector('main.shell > section.section:not(.preview-section)');
- if(!editor||editor.dataset.wizardReady)return;
- editor.dataset.wizardReady='true';
- const template=editor.querySelector('.template-field');
- const shape=editor.querySelector('#photoShapeField');
- const photoField=editor.querySelector('#photoInput')?.closest('.field');
- const recipient=editor.querySelector('#recipientName')?.closest('.field');
- const sender=editor.querySelector('#senderName')?.closest('.field');
- const occasion=editor.querySelector('#occasion')?.closest('.field');
- const messageChoice=editor.querySelector('#messageChoice')?.closest('.field');
- const message=editor.querySelector('#message')?.closest('.field');
- const fields=[template,shape,photoField,recipient,sender,occasion,messageChoice,message];
- if(fields.some(x=>!x))return;
- const stages=[
-  {title:'1. Choose Photo Shape',hint:'ആദ്യം നിങ്ങളുടെ ഫോട്ടോയ്ക്ക് ഇഷ്ടമുള്ള ഫ്രെയിം തിരഞ്ഞെടുക്കുക.',nodes:[shape]},
-  {title:'2. Choose Card Template',hint:'ഇപ്പോൾ ആശംസാകാർഡിന്റെ ഡിസൈൻ തിരഞ്ഞെടുക്കുക.',nodes:[template]},
-  {title:'3. Upload & Crop Photo',hint:'ഫോട്ടോ ചേർക്കുക. Drag, Zoom, Reset എന്നിവ ഉപയോഗിച്ച് ഫ്രെയിമിൽ ക്രമീകരിച്ച് Apply ചെയ്യുക.',nodes:[photoField]},
-  {title:'4. Add Names & Message',hint:'ആശംസ ലഭിക്കുന്നയാളുടെയും അയക്കുന്നയാളുടെയും പേരുകൾ പ്രത്യേകം നൽകുക.',nodes:[recipient,sender,occasion,messageChoice,message]},
-  {title:'5. Generate & Share',hint:'Final Preview പരിശോധിച്ച് കാർഡ് Generate ചെയ്യുക. തുടർന്ന് Share Greeting ഉപയോഗിക്കുക.',nodes:[]}
- ];
- const intro=editor.querySelector('.sub');
- const progress=document.createElement('div');progress.className='wizard-progress';progress.setAttribute('aria-label','Creation progress');
- const count=document.createElement('p');count.className='wizard-count';count.setAttribute('aria-live','polite');
- const stageRoot=document.createElement('div');stageRoot.className='wizard-stages';
- const nav=document.createElement('div');nav.className='wizard-nav';
- const previous=document.createElement('button');previous.type='button';previous.className='btn btn-outline';previous.textContent='← Previous';
- const next=document.createElement('button');next.type='button';next.className='btn btn-gold';next.textContent='Next →';
- const preview=document.createElement('button');preview.type='button';preview.className='btn btn-outline wizard-preview';preview.textContent='▣ Preview Card';
- nav.append(previous,next,preview);
- const host=intro?.parentNode||editor;
- if(intro)intro.insertAdjacentElement('afterend',count);else editor.prepend(count);
- count.insertAdjacentElement('afterend',progress);progress.insertAdjacentElement('afterend',stageRoot);
- stages.forEach((stage,index)=>{
-  const panel=document.createElement('section');panel.className='wizard-stage';panel.hidden=index!==0;
-  const heading=document.createElement('h3');heading.className='wizard-stage-title';heading.textContent=stage.title;
-  const hint=document.createElement('p');hint.className='wizard-stage-hint';hint.textContent=stage.hint;
-  panel.append(heading,hint);
-  stage.nodes.forEach(node=>panel.appendChild(node));
-  stageRoot.appendChild(panel);
-  const segment=document.createElement('span');if(index===0)segment.classList.add('active');progress.appendChild(segment);
-  stage.panel=panel;
- });
- const final=stages[4].panel;
- const generate=document.createElement('button');generate.type='button';generate.className='btn btn-gold';generate.style.width='100%';generate.textContent='✦ Generate Card & Preview';
- const goShare=document.createElement('button');goShare.type='button';goShare.className='btn btn-green';goShare.style.width='100%';goShare.style.marginTop='9px';goShare.textContent='Continue to Share ↗';
- final.append(generate,goShare);
- const photoStepHint=document.createElement('p');photoStepHint.className='help';photoStepHint.textContent='ഫോട്ടോ അപ്‌ലോഡ് ചെയ്താൽ Crop Editor തുറക്കും. Apply ചെയ്ത ശേഷം Drive upload സ്ഥിരീകരിക്കും.';photoField.appendChild(photoStepHint);
- editor.appendChild(nav);
- let active=0;
- const panels=stages.map(x=>x.panel),segments=[...progress.children];
- function update(){
-  panels.forEach((p,i)=>p.hidden=i!==active);
-  segments.forEach((p,i)=>{p.classList.toggle('active',i===active);p.classList.toggle('done',i<active)});
-  count.textContent='STEP '+(active+1)+' OF '+stages.length;
-  previous.disabled=active===0;previous.style.opacity=active===0?'.45':'1';
-  next.style.display=active===stages.length-1?'none':'block';
-  preview.textContent=active===stages.length-1?'▣ Final Preview':'▣ Preview Card';
-  if(active===stages.length-1){generate.focus({preventScroll:true});}
- }
- function showPreview(){
-  if(typeof drawCard==='function')drawCard();
-  const modal=document.getElementById('previewModal'),image=document.getElementById('bigCard'),card=document.getElementById('card');
-  if(!modal||!image||!card)return;
-  image.src=card.toDataURL('image/png');
-  modal.classList.add('open');
-  document.body.style.overflow='hidden';
-  document.getElementById('closePreview')?.focus({preventScroll:true});
- }
- function closePreview(){
-  document.getElementById('previewModal')?.classList.remove('open');
-  document.body.style.overflow='';
-  panels[active]?.scrollIntoView({behavior:'smooth',block:'start'});
- }
- previous.addEventListener('click',()=>{if(active>0){active--;update();panels[active].scrollIntoView({behavior:'smooth',block:'start'});}});
- next.addEventListener('click',()=>{
-  if(active===2&&!window.loadedPhotoForWizard && !document.getElementById('photoInput')?.files?.length){
-   // Photo is optional; the user may continue without one.
-  }
-  if(active<stages.length-1){active++;update();panels[active].scrollIntoView({behavior:'smooth',block:'start'});}
- });
- preview.addEventListener('click',showPreview);
- generate.addEventListener('click',()=>{showPreview();});
- goShare.addEventListener('click',()=>{document.querySelector('.preview-section #share')?.scrollIntoView({behavior:'smooth',block:'center'});});
- document.getElementById('closePreview')?.addEventListener('click',closePreview);
- document.getElementById('previewModal')?.addEventListener('click',e=>{if(e.target.id==='previewModal')closePreview();});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('previewModal')?.classList.contains('open'))closePreview();});
- // Update the card live while the user edits. Do not interrupt typing with forced scrolling.
- ['recipientName','senderName','message','messageChoice'].forEach(id=>{
-  const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{if(typeof drawCard==='function')drawCard()});
- });
- update();
-})();
-</script>
-<style id="preview-only-nav-fix">
-/* Keep only the Preview Card control in the guided wizard footer. */
-.wizard-nav{grid-template-columns:1fr!important}
-.wizard-nav>button:not(.wizard-preview){display:none!important}
-.wizard-nav .wizard-preview{display:block!important;grid-column:1/-1;width:100%;min-height:58px}
-</style>
+
+
 </body></html>
