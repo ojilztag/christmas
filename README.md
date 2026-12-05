@@ -1,116 +1,114 @@
-# OJILZTAG Greetings — Project README & Recovery Guide
+# OJILZTAG Greetings — Project README, Backup & Recovery Guide
 
 **Live website:** https://greetings.ojilztag.com/  
 **GitHub repository:** https://github.com/ojilztag/greetings.ojilztag.com  
-**Primary branch:** `main`
+**Production branch:** `main`
 
-## 0. Latest pre-audit backup — 4 December 2026
+## Current stable backup — 5 December 2026
 
-- **Backup branch:** `backup/pre-audit-2026-12-04`
-- **Snapshot commit:** `5799022b714195c8cb5ecb751ed9b96646fd124a`
-- **Branch archive:** [Download the latest pre-audit source ZIP](https://github.com/ojilztag/greetings.ojilztag.com/archive/refs/heads/backup/pre-audit-2026-12-04.zip)
-- This branch preserves the complete GitHub repository tree before the audit. Do not delete or overwrite it.
+- **Backup branch:** `backup/stable-2026-12-05`
+- **Backup commit:** `fd057172a646f653f867a414dc8ab7302f5dd40d`
+- **Backup ZIP:** [Download the complete stable source backup](https://github.com/ojilztag/greetings.ojilztag.com/archive/refs/heads/backup/stable-2026-12-05.zip)
+- This backup was created from the production `main` branch after the first-interaction music retry fix.
+- The backup branch is a protected recovery reference. Do not edit, delete, or force-push it unless the owner explicitly requests it.
 
-## Audit notes — 4 December 2026
+## Current application baseline
 
-- Repository source reviewed: `index.html`, `Code.gs`, `Admin.html`, `CNAME`, `README.md`, and the logo asset.
-- The active frontend dependencies are the Google Apps Script web-app endpoint (photo upload and analytics), CropperJS (photo cropping), and Google Fonts (typography). These are referenced by the live frontend; they were not treated as unused connections and were not removed.
-- The Admin page uses `google.script.run` and is coupled to the Apps Script backend.
-- No unreferenced third-party integration was established by this static source review. No dependencies or files were deleted.
-- `setupGreetingsSystem()` in `Code.gs` is explicitly destructive: it trashes the app-owned Drive store and deletes Script Properties. **Do not run it as part of routine maintenance or this audit.**
-- The audit was source-level only. It did not execute the live website, Apps Script deployment, admin login, upload flow, analytics, or inspect live Drive/Sheets data, Script Properties, deployment settings, or credentials.
-- `Code.gs` and the live Apps Script deployment were not changed. GitHub source backup does not back up Google Drive photos, spreadsheet records, Apps Script properties, deployments, or secrets.
+The current `main` branch retains the user-approved pre-later-photo-frame-update design baseline and includes the following source-level features:
 
-## 1. Protected working version
+- Christmas and New Year greeting-card generator.
+- 100+ greeting templates and template selection.
+- Photo selection, crop/position handling, and greeting preview.
+- Recipient name, sender name, and greeting message fields.
+- Greeting generation and share flow, including the browser fallback when native file sharing is unavailable.
+- Christmas background audio from `christmas-background.mp3`.
+- Music control button and volume slider.
+- Automatic music-start attempt on the first user interaction (touch, pointer, click, or keyboard).
+- First-interaction retry handling: listeners remain active until playback is confirmed; if a browser rejects playback, a later user gesture can retry.
+- Clean, closed photo shapes; the later collage/split-frame experiments are not part of this baseline.
+- Responsive mobile layout.
 
-The user-selected known-good source snapshot is:
+**Important browser limitation:** browsers and mobile operating systems control autoplay permissions. The site can request playback from a user gesture, but no website can guarantee sound if the browser blocks audio, the device is muted, or the media file cannot load. If automatic playback does not begin, use the visible **Play Christmas Bells** control.
 
-- **Recovery commit:** `e79eab8ce9ce9b0e230936b6bcaee215a59e44d8`
-- **Short SHA:** `e79eab8`
-- **Snapshot date:** 4 December 2026, 04:26:17 UTC (09:56:17 India Standard Time)
-- **Snapshot contents:** the complete repository tree at that commit.
-- **Recovery archive:** [Download the exact source snapshot (ZIP)](https://github.com/ojilztag/greetings.ojilztag.com/archive/e79eab8ce9ce9b0e230936b6bcaee215a59e44d8.zip)
-- **Commit page:** https://github.com/ojilztag/greetings.ojilztag.com/commit/e79eab8ce9ce9b0e230936b6bcaee215a59e44d8
-
-This commit is the authoritative recovery point. If later frontend edits break the site, restore from this exact commit rather than rebuilding or selecting a newer version by guesswork.
-
-The `main` branch was moved back to this commit on 4 December 2026. This README is documentation added afterwards; it does not change the protected application source snapshot.
-
-## 2. Repository contents at the protected snapshot
+## Repository files
 
 | File | Purpose |
 |---|---|
-| `index.html` | Public greeting-card website and frontend |
-| `Code.gs` | Google Apps Script backend |
-| `Admin.html` | Admin interface HTML used by the Apps Script project |
+| `index.html` | Public greeting-card website, UI, templates, photo handling, share flow, and music logic |
+| `christmas-background.mp3` | Christmas background music asset used by the frontend |
+| `ojilztag-christmas-logo.png` | Website logo |
+| `Code.gs` | Google Apps Script backend for connected server-side features |
+| `Admin.html` | Admin interface used by the Apps Script project |
 | `CNAME` | Custom domain configuration for GitHub Pages |
-| `ojilztag-christmas-logo.png` | Website logo asset |
-| `README.md` | Project and recovery documentation |
+| `README.md` | Project notes, backup references, and recovery instructions |
 
-The exact file versions in the recovery snapshot are available from the recovery commit page and ZIP archive above.
+## Deployment and testing status
 
-## 3. Recovery procedure — restore the protected version
+The latest source changes have been committed to GitHub and the relevant music code has been re-fetched from `main` to verify that the changes are present.
 
-### Option A: Download the exact backup
+This is **source-level verification only**. It does not prove that every function has been tested in a live browser. In particular, audio playback must be checked on real mobile browsers because autoplay policies differ by browser/device. Also test photo upload, crop, preview, generation, sharing, templates, and the Apps Script-connected features before treating the whole production system as fully browser-tested.
 
-1. Download the [protected ZIP archive](https://github.com/ojilztag/greetings.ojilztag.com/archive/e79eab8ce9ce9b0e230936b6bcaee215a59e44d8.zip).
-2. Keep the ZIP in a safe location outside the repository.
-3. Extract it when you need the complete source tree from the protected snapshot.
+## Safe recovery procedure
 
-### Option B: Restore the GitHub main branch
+If a future change breaks the website:
 
-If the live repository's `main` branch is changed by a later edit:
+1. Keep the current `main` branch untouched until the issue and intended recovery point are confirmed.
+2. Open the [stable backup branch](https://github.com/ojilztag/greetings.ojilztag.com/tree/backup/stable-2026-12-05) and confirm its latest commit is `fd057172a646f653f867a414dc8ab7302f5dd40d`.
+3. Download the [stable backup ZIP](https://github.com/ojilztag/greetings.ojilztag.com/archive/refs/heads/backup/stable-2026-12-05.zip) if a local copy is needed.
+4. Restore only after confirming that this is the intended recovery point. Do not overwrite newer approved work without authorization.
+5. After restoring, wait for GitHub Pages to deploy, then test the public website on mobile and desktop.
 
-1. Open the [protected commit](https://github.com/ojilztag/greetings.ojilztag.com/commit/e79eab8ce9ce9b0e230936b6bcaee215a59e44d8).
-2. Confirm the commit SHA matches exactly.
-3. Restore the `main` branch to that commit using GitHub's branch/ref controls or Git:
-   ```bash
-   git fetch origin
-   git checkout main
-   git reset --hard e79eab8ce9ce9b0e230936b6bcaee215a59e44d8
-   git push --force-with-lease origin main
-   ```
-4. Wait for the GitHub Pages deployment to complete successfully.
-5. Test the public site on mobile and desktop.
+### Restore with Git (advanced)
 
-**Warning:** `git reset --hard` and force-pushing replace the current branch state. Confirm the target SHA before running these commands. Do not use this procedure to overwrite unrelated work.
+Run these commands only after confirming the exact backup commit and understanding that the final push replaces the current remote `main` history:
 
-## 4. Protected-snapshot change policy
+```bash
+git fetch origin
+git checkout main
+git reset --hard fd057172a646f653f867a414dc8ab7302f5dd40d
+git push --force-with-lease origin main
+```
 
-- Treat commit `e79eab8ce9ce9b0e230936b6bcaee215a59e44d8` as the approved fallback.
-- Do not edit `Code.gs`, `Admin.html`, Drive data, Apps Script deployments, or Script Properties unless the owner explicitly asks.
-- Do not run `setupGreetingsSystem()` or any reset/installer function as part of a frontend recovery.
-- GitHub edits to `Admin.html` do not automatically update the HTML file in the Apps Script editor; a separately authorized Apps Script update and deployment would be required.
-- A GitHub Pages deployment publishes the repository's website files; it does not restore Google Drive files, spreadsheet records, Apps Script properties, or deployed Apps Script versions.
+Do not run a force push as a routine fix. Prefer a reviewed revert or a new corrective commit whenever possible.
 
-## 5. Important backup boundary
+## Deployment verification checklist
 
-The ZIP archive and Git commit back up the **GitHub repository source files only**. They do not contain private Google Drive photos, spreadsheet records, Apps Script project settings, Script Properties, deployment versions, credentials, or customer data.
+- [ ] GitHub Pages deployment for the intended commit completes successfully.
+- [ ] `https://greetings.ojilztag.com/` opens on mobile and desktop.
+- [ ] Templates load, shuffle/selection works as intended, and the preview renders.
+- [ ] Photo selection, cropping, positioning, and preview work.
+- [ ] Recipient, sender, and greeting text appear correctly on the generated card.
+- [ ] The first screen touch/click attempts to start Christmas music.
+- [ ] If the first audio attempt is blocked, another touch/click retries; the music button also starts/stops or unmutes playback.
+- [ ] Volume control changes the music level.
+- [ ] Sharing works, with the supported fallback on browsers that cannot share image files.
+- [ ] Apps Script-connected upload/admin/analytics functions are tested separately.
 
-Those Google-side resources require a separate owner-controlled backup from Google Drive, Sheets, and Apps Script. No destructive setup, reset, or cleanup operation should be run to create this source backup.
+## Backup scope and Google-side data
 
-## 6. Deployment verification checklist
+The GitHub branch and ZIP archive back up repository files only. They do **not** back up:
 
-After restoring or publishing a version:
+- Google Drive photos or uploaded user files.
+- Google Sheets records.
+- Apps Script project properties, secrets, credentials, or deployment versions.
+- Live Apps Script deployment configuration.
 
-- [ ] GitHub Pages workflow for the intended commit completes with `success`.
-- [ ] `https://greetings.ojilztag.com/` opens on mobile.
-- [ ] Greeting templates load and can be selected.
-- [ ] The greeting preview renders.
-- [ ] Photo selection, crop/position controls, and preview work.
-- [ ] Recipient name, sender name, occasion, and message fields update the card.
-- [ ] Share Greeting works, including the supported fallback on browsers without file sharing.
-- [ ] No changes have been made to the Apps Script backend unless separately authorized.
+Those resources need a separate owner-controlled backup from Google Drive, Sheets, and Apps Script. Do not run reset or installer functions just to create a backup.
 
-A successful GitHub Pages build confirms deployment, not complete browser-level functional testing. Perform the checklist in a real browser before declaring the site fully tested.
+**Destructive-function warning:** the existing `setupGreetingsSystem()` function in `Code.gs` has previously been identified as destructive because it can trash app-owned Drive storage and delete Script Properties. Do not run it for routine maintenance or source backup.
 
-## 7. Recovery reference
+Changes to `Admin.html` in GitHub do not automatically update the HTML file inside the Apps Script editor. Any Apps Script source update or redeployment must be handled separately and only when authorized.
 
-When asking for a rollback, use this exact instruction:
+## Historical recovery references
 
-> Restore OJILZTAG Greetings to the protected 4 December 2026 snapshot, commit `e79eab8ce9ce9b0e230936b6bcaee215a59e44d8`. Do not modify the Apps Script backend or Google Drive data.
+Older snapshots remain useful for historical comparison, but they are **not** the current stable backup:
+
+- [4 December pre-audit backup branch](https://github.com/ojilztag/greetings.ojilztag.com/tree/backup/pre-audit-2026-12-04) — older repository snapshot.
+- [Older protected snapshot commit e79eab8](https://github.com/ojilztag/greetings.ojilztag.com/commit/e79eab8ce9ce9b0e230936b6bcaee215a59e44d8) — historical version, not the current music-enabled baseline.
+
+For recovery of the current approved application baseline, use **`backup/stable-2026-12-05`**.
 
 ---
 
-**Owner/project:** OJILZTAG.COM  
-**Protected source recovery point:** `e79eab8ce9ce9b0e230936b6bcaee215a59e44d8`
+**Project owner:** OJILZTAG.COM  
+**Current stable backup:** `fd057172a646f653f867a414dc8ab7302f5dd40d`
