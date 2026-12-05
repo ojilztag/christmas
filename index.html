@@ -55,9 +55,6 @@ button,input,select,textarea{font:inherit}button{touch-action:manipulation}
 .music{margin-top:17px;border:1px solid #d8bd7a99;border-radius:30px;padding:10px 17px;background:#ffffff0a;color:var(--gold2);font-weight:700;font-size:12px;cursor:pointer}
 .music-panel{display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:14px}
 .music-panel .music{margin-top:0}
-.volume-control{display:flex;align-items:center;justify-content:center;gap:10px;width:min(280px,82vw);color:#f3dfad;font-size:11px;font-weight:700}
-.volume-control input{flex:1;min-width:70px;accent-color:#e4c477;cursor:pointer}
-.volume-control output{width:38px;text-align:right;font-variant-numeric:tabular-nums}
 /* Shared responsive rhythm: one scale and spacing system for every frame. */
 :root{--layout-max:1120px;--layout-gutter:clamp(12px,2.2vw,24px);--panel-pad:clamp(15px,2vw,22px);--panel-radius:20px;--frame-ratio:3/4;--frame-max:560px;--frame-border:clamp(6px,1vw,12px);--frame-inset:2.25%}
 .shell{width:min(var(--layout-max),calc(100% - 2*var(--layout-gutter)));margin:8px auto 36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.4vw,28px);align-items:start}
@@ -242,7 +239,6 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
  <p class="intro" id="heroIntro">Create a beautiful, personalised Christmas &amp; New Year greeting card for free. Choose from 100+ free templates, add your favourite photo, write a heartfelt message and personalise it with your signature. Preview instantly, then download or share your finished card.</p>
  <div class="music-panel">
  <button class="music" id="musicBtn" type="button"><span id="musicIcon" aria-hidden="true">♪</span> <span id="musicLabel">Play Christmas Bells</span></button>
- <label class="volume-control" for="musicVolume"><span>🔊 Volume</span><input id="musicVolume" type="range" min="10" max="100" value="10" step="1" aria-label="Background music volume"><output id="volumeValue" for="musicVolume">10%</output></label>
 </div>
 </header>
 <main class="shell">
@@ -570,7 +566,7 @@ function renderTemplateChoices(){
   // After selecting a template, collapse the catalogue back to its first 10 cards.
   grid.innerHTML='';renderedTemplateCount=0;renderTemplateBatch();
   // Also reset the other chooser, so returning to Photo Shapes never leaves a long list expanded.
-  const shapeRoot=$('photoShapeCollections');if(shapeRoot){shapeRoot.innerHTML='';renderedPhotoShapeCount=0;renderPhotoShapeBatch();}
+  const shapeRoot=$('photoShapeCollections');if(shapeRoot){shapeRoot.innerHTML='';renderedPhotoShapeCount=0;frameVariationChoicesRendered=false;renderPhotoShapeBatch();}
   const previewFrame=$('card');if(previewFrame)previewFrame.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'});
   greetingCreatedTracked=false;
  });
@@ -776,7 +772,7 @@ let selectedPhotoFrameIndex = null;
 let selectedFrameVariation = "template";
 const FRAME_VARIATION_CHOICES=[
  {id:"circle",label:"Circle",shape:"circle"},
- {id:"square",label:"Square",shape:"rounded"},
+ {id:"square",label:"Square",shape:"square"},
  {id:"tall-oval",label:"Tall Oval",shape:"oval"},
  {id:"double-circle",label:"Double Circle",shape:"double-circle"},
  {id:"template",label:"Template Default",shape:"arch"}
@@ -793,7 +789,7 @@ function updatePhotoShapeSelection(){
 }
 function frameVariationChoiceMarkup(choice){
  const button=document.createElement("button");button.type="button";button.className="photo-shape-choice";button.dataset.frameVariation=choice.id;
- const glyph=document.createElement("span");glyph.className="photo-shape-glyph";glyph.setAttribute("aria-hidden","true");glyph.dataset.shape=choice.shape;
+ const glyph=document.createElement("span");glyph.className="photo-shape-glyph";glyph.setAttribute("aria-hidden","true");glyph.dataset.shape=choice.id==="template"?(PHOTO_FRAME_SHAPES[activeTemplate.photoFrameIndex]||"arch"):choice.shape;
  const label=document.createElement("span");label.textContent=choice.label;
  button.append(glyph,label);return button;
 }
@@ -880,14 +876,17 @@ if(!validatePhotoShapeCatalogue())console.error('Please review the 100-frame cat
 function photoFrameName(t){const i=Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:Math.max(0,templates.findIndex(item=>item.id===t.id));return PHOTO_FRAME_NAMES[i]||'Portrait';}
 function photoSpec(t){
  const templateIndex=Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:Math.max(0,templates.findIndex(item=>item.id===t.id));
- const index=Number.isInteger(selectedPhotoFrameIndex)?selectedPhotoFrameIndex:templateIndex;
+ const hasExplicitPhotoShape=Number.isInteger(selectedPhotoFrameIndex);
+ const index=hasExplicitPhotoShape?selectedPhotoFrameIndex:templateIndex;
  // The portrait row is a fixed, isolated zone: y=390..1015.
  // Every silhouette, including its frame and shadow, stays inside this row.
  if(selectedFrameVariation==="circle")return {shape:"circle",r:30,x:330,y:420,w:540,h:540,dual:false,index,variation:"circle"};
  if(selectedFrameVariation==="square")return {shape:"square",r:24,x:330,y:420,w:540,h:540,dual:false,index,variation:"square"};
  if(selectedFrameVariation==="tall-oval")return {shape:"oval",r:30,x:380,y:420,w:440,h:540,dual:false,index,variation:"tall-oval"};
  if(selectedFrameVariation==="double-circle")return {shape:"circle",r:30,x:185,y:500,w:370,h:370,dual:false,doubleCircle:true,secondary:{shape:"circle",r:24,x:645,y:500,w:370,h:370},index,variation:"double-circle"};
- const dual=templateIndex%4===0;
+ // An explicitly selected shape must occupy the whole photo frame. Keep a
+ // template's dual-photo composition only when the visitor uses its default frame.
+ const dual=!hasExplicitPhotoShape&&templateIndex%4===0;
  const shape=PHOTO_FRAME_SHAPES[index]||"rounded";
  if(dual)return {shape,r:30,x:260,y:420,w:470,h:540,dual:true,index};
  return {shape,r:30,x:300,y:420,w:600,h:540,dual:false,index};
@@ -1242,6 +1241,12 @@ function prepareBackgroundMusic(){
 // A previous No choice never blocks music on the next visit or manual replay.
 let musicStopPromptShown=false;
 backgroundMusic.addEventListener('timeupdate',()=>{
+ if(backgroundMusic.currentTime>=MUSIC_MAX_SECONDS){
+  backgroundMusic.pause();
+  backgroundMusic.currentTime=0;
+  updateMusicLabel();
+  return;
+ }
  if(musicStopPromptShown||backgroundMusic.currentTime<7.5)return;
  musicStopPromptShown=true;
  const prompt=document.getElementById('musicStopPrompt');
@@ -1249,19 +1254,11 @@ backgroundMusic.addEventListener('timeupdate',()=>{
 });
 // Button handlers are attached after the popup markup is parsed (see below).
 
-backgroundMusic.loop = true;
+const MUSIC_VOLUME = 0.05;
+const MUSIC_MAX_SECONDS = 16;
+backgroundMusic.loop = false;
 backgroundMusic.preload = 'none';
-backgroundMusic.volume = 0.10;
-const musicVolume = $('musicVolume');
-const volumeValue = $('volumeValue');
-musicVolume.addEventListener('input',()=>{
- const level = Number(musicVolume.value);
- backgroundMusic.volume = level / 100;
- volumeValue.textContent = level + '%';
- if(level > 0 && backgroundMusic.paused) startBackgroundMusic();
- if(level === 0){backgroundMusic.muted = false;}
- updateMusicLabel();
-});
+backgroundMusic.volume = MUSIC_VOLUME;
 window.__backgroundMusic = backgroundMusic;
 function updateMusicLabel(){
  $('musicLabel').textContent = backgroundMusic.muted ? 'Unmute Music' : (backgroundMusic.paused ? 'Play Music' : 'Mute Music');
@@ -1271,6 +1268,7 @@ function updateMusicLabel(){
 async function startBackgroundMusic(){
  try{
   prepareBackgroundMusic();
+  backgroundMusic.volume = MUSIC_VOLUME;
   backgroundMusic.muted = false;
   await backgroundMusic.play();
   updateMusicLabel();
@@ -1299,6 +1297,7 @@ function startMusicAfterFirstInteraction(event){
  firstMusicGestureHandled = true;
  if(event && event.target && event.target.closest && event.target.closest('#musicBtn')) skipMusicButtonClickOnce = true;
  prepareBackgroundMusic();
+ backgroundMusic.volume = MUSIC_VOLUME;
  backgroundMusic.muted = false;
  const playRequest = backgroundMusic.play();
  if(playRequest && typeof playRequest.then === 'function'){
