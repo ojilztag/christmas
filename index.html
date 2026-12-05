@@ -1274,9 +1274,8 @@ let musicSourceAssigned = false;
 function prepareBackgroundMusic(){
  if(!musicSourceAssigned){backgroundMusic.src='christmas-background.mp3';musicSourceAssigned=true;}
 }
-// Respect a visitor's permanent Stop Music choice across refreshes and visits.
-// Ask once per page load after about half of the 15-second music segment.
-// A previous No choice never blocks music on the next visit or manual replay.
+// Ask once per page load after about half of the 16-second music segment.
+// Yes mutes the current playback; No leaves it playing. Neither choice changes future visits.
 let musicStopPromptShown=false;
 backgroundMusic.addEventListener('timeupdate',()=>{
  if(backgroundMusic.currentTime>=MUSIC_MAX_SECONDS){
