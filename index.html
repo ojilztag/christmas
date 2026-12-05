@@ -120,18 +120,21 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 .photo-shape-load-more{margin-top:12px}
 @media(max-width:420px){.photo-shape-collections{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.photo-shape-choice{min-height:96px;padding:8px}.photo-shape-glyph{width:54px;height:64px}}
 /* Compact getting-started roadmap for first-time visitors. */
-.creation-roadmap{margin:0 0 20px;padding:16px;border:1px solid #d9bd7977;border-radius:16px;background:linear-gradient(145deg,#102f25,#091d17);box-shadow:0 9px 24px #0003;color:#fff6df}
-.roadmap-heading{display:flex;align-items:center;gap:11px;padding-bottom:12px;border-bottom:1px solid #d9bd7938}
-.roadmap-spark{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:linear-gradient(145deg,#f5e6bb,#d9b66e);color:#183323;font-size:20px}
-.roadmap-heading strong{display:block;color:#ffe8ad;font-size:14px;line-height:1.4}
-.roadmap-heading span:not(.roadmap-spark){display:block;margin-top:3px;color:#d8c9a8;font-size:11px;line-height:1.5}
-.roadmap-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0 0;padding:0;list-style:none}
-.roadmap-steps li{display:flex;align-items:flex-start;gap:9px;min-width:0;padding:9px;border:1px solid #d9bd7930;border-radius:10px;background:#ffffff08}
-.roadmap-number{display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:8px;background:#e8d39a;color:#173323;font-size:10px;font-weight:900}
-.roadmap-steps b{display:block;color:#fff1cf;font-size:11px;line-height:1.4}
-.roadmap-steps small{display:block;margin-top:3px;color:#c9c8b8;font-size:10px;line-height:1.45}
-.roadmap-footer{margin:12px 0 0;padding-top:10px;border-top:1px solid #d9bd7938;color:#e8d9b9;font-size:10px;line-height:1.65}
-@media(max-width:420px){.creation-roadmap{padding:13px}.roadmap-steps{grid-template-columns:1fr;gap:7px}.roadmap-steps li{padding:8px}.roadmap-heading strong{font-size:13px}}
+.creation-roadmap{margin:0 0 14px;padding:12px;border:1px solid #d9bd7977;border-radius:14px;background:linear-gradient(145deg,#102f25,#091d17);box-shadow:0 6px 16px #0002;color:#fff6df}
+.roadmap-heading{display:flex;align-items:center;gap:9px;padding-bottom:8px;border-bottom:1px solid #d9bd7938}
+.roadmap-spark{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:linear-gradient(145deg,#f5e6bb,#d9b66e);color:#183323;font-size:17px}
+.roadmap-heading strong{display:block;color:#ffe8ad;font-size:12px;line-height:1.35}
+.roadmap-heading span:not(.roadmap-spark){display:block;margin-top:2px;color:#d8c9a8;font-size:10px;line-height:1.35}
+.roadmap-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:9px 0 0;padding:0;list-style:none}
+.roadmap-steps li{display:block;min-width:0;margin:0;padding:0}
+.roadmap-step{display:flex;align-items:center;gap:7px;width:100%;height:100%;min-height:49px;padding:7px;border:1px solid #d9bd7938;border-radius:9px;background:#ffffff08;color:inherit;text-align:left;cursor:pointer;transition:background .16s,border-color .16s}
+.roadmap-step:active,.roadmap-step:focus-visible{outline:none;border-color:#e8d39a;background:#e8d39a18}
+.roadmap-number{display:grid;place-items:center;flex:none;width:25px;height:25px;border-radius:7px;background:#e8d39a;color:#173323;font-size:9px;font-weight:900}
+.roadmap-step>span:nth-child(2){flex:1;min-width:0}
+.roadmap-steps b{display:block;color:#fff1cf;font-size:10px;line-height:1.3}
+.roadmap-steps small{display:block;margin-top:2px;color:#c9c8b8;font-size:9px;line-height:1.3}
+.roadmap-arrow{flex:none;color:#e8d39a;font-size:17px;line-height:1}
+@media(max-width:420px){.creation-roadmap{padding:10px;margin-bottom:12px}.roadmap-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.roadmap-step{min-height:48px;padding:6px;gap:5px}.roadmap-number{width:23px;height:23px}.roadmap-steps b{font-size:9px}.roadmap-steps small{font-size:8px}.roadmap-arrow{font-size:14px}}
 /* Photo-first editor hierarchy: the visitor's image is the primary creative asset. */
 .photo-first-field{padding:18px;border:2px solid #d9bd79;background:linear-gradient(145deg,#123d2b,#082319);border-radius:18px;box-shadow:0 12px 30px #0003}
 .photo-first-field>label{display:block;font-size:16px!important;font-weight:900!important;color:#ffe8ad!important;margin-bottom:10px}
@@ -257,19 +260,18 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
  <section class="section">
   <h2 class="section-title"><span class="step">01</span> Create Your Greeting <span class="ml" lang="ml">· നിങ്ങളുടെ ആശംസാകാർഡ് തയ്യാറാക്കാം</span></h2>
   <p class="sub">Bring your festive wishes to life. Choose a design, add your photo, write your message and make the card yours.<span class="ml" lang="ml">ഒരു ഡിസൈൻ തിരഞ്ഞെടുക്കൂ, ഫോട്ടോയും സന്ദേശവും ചേർക്കൂ, നിങ്ങളുടെ സ്വന്തം ആശംസാകാർഡ് തയ്യാറാക്കൂ.</span></p>
-  <div class="creation-roadmap" aria-label="Seven simple steps to create and share your greeting">
-   <div class="roadmap-heading"><span class="roadmap-spark">✦</span><div><strong>Create Your Greeting in 7 Easy Steps</strong><span lang="ml">മനോഹരമായ ആശംസാകാർഡ് തയ്യാറാക്കാൻ ഈ ഘട്ടങ്ങൾ പിന്തുടരൂ</span></div></div>
+  <nav class="creation-roadmap" aria-label="Seven simple steps to create and share your greeting">
+   <div class="roadmap-heading"><span class="roadmap-spark">✦</span><div><strong>Create Your Greeting in 7 Easy Steps</strong><span lang="ml">ഓരോ ഘട്ടത്തിലും ടച്ച് ചെയ്താൽ അതത് ഭാഗത്തേക്ക് പോകാം</span></div></div>
    <ol class="roadmap-steps">
-    <li><span class="roadmap-number">01</span><span><b>Add a Photo</b><small>ഫോട്ടോ ചേർക്കുക</small></span></li>
-    <li><span class="roadmap-number">02</span><span><b>Choose a Photo Shape</b><small>ഫോട്ടോയുടെ ആകൃതി തിരഞ്ഞെടുക്കുക</small></span></li>
-    <li><span class="roadmap-number">03</span><span><b>Choose a Colour &amp; Design</b><small>നിറവും കാർഡ് ടെംപ്ലേറ്റും തിരഞ്ഞെടുക്കുക</small></span></li>
-    <li><span class="roadmap-number">04</span><span><b>Enter Recipient’s Name</b><small>ആശംസ ലഭിക്കുന്നയാളുടെ പേര് നൽകുക</small></span></li>
-    <li><span class="roadmap-number">05</span><span><b>Add Your Name</b><small>അയക്കുന്നയാളുടെ പേര് ചേർക്കുക</small></span></li>
-    <li><span class="roadmap-number">06</span><span><b>Choose or Edit Your Greeting</b><small>ആശംസ തിരഞ്ഞെടുക്കുകയോ സ്വന്തം സന്ദേശം എഴുതുകയോ ചെയ്യുക</small></span></li>
-    <li><span class="roadmap-number">07</span><span><b>Review &amp; Share</b><small>കാർഡ് പരിശോധിച്ച് ഷെയർ ചെയ്യുക</small></span></li>
+    <li><button type="button" class="roadmap-step" data-roadmap-target="photoInput"><span class="roadmap-number">01</span><span><b>Add a Photo</b><small>ഫോട്ടോ ചേർക്കുക</small></span><span class="roadmap-arrow">›</span></button></li>
+    <li><button type="button" class="roadmap-step" data-roadmap-target="photoShapeField"><span class="roadmap-number">02</span><span><b>Choose a Photo Shape</b><small>ഫോട്ടോയുടെ ആകൃതി തിരഞ്ഞെടുക്കുക</small></span><span class="roadmap-arrow">›</span></button></li>
+    <li><button type="button" class="roadmap-step" data-roadmap-target="templateField"><span class="roadmap-number">03</span><span><b>Choose Colour &amp; Design</b><small>നിറവും കാർഡ് ഡിസൈനും</small></span><span class="roadmap-arrow">›</span></button></li>
+    <li><button type="button" class="roadmap-step" data-roadmap-target="recipientName"><span class="roadmap-number">04</span><span><b>Recipient’s Name</b><small>ലഭിക്കുന്നയാളുടെ പേര്</small></span><span class="roadmap-arrow">›</span></button></li>
+    <li><button type="button" class="roadmap-step" data-roadmap-target="senderName"><span class="roadmap-number">05</span><span><b>Your Name</b><small>അയക്കുന്നയാളുടെ പേര്</small></span><span class="roadmap-arrow">›</span></button></li>
+    <li><button type="button" class="roadmap-step" data-roadmap-target="messageChoice"><span class="roadmap-number">06</span><span><b>Choose or Edit Greeting</b><small>ആശംസ തിരഞ്ഞെടുക്കുക / തിരുത്തുക</small></span><span class="roadmap-arrow">›</span></button></li>
+    <li><button type="button" class="roadmap-step" data-roadmap-target="share"><span class="roadmap-number">07</span><span><b>Review &amp; Share</b><small>പരിശോധിച്ച് ഷെയർ ചെയ്യുക</small></span><span class="roadmap-arrow">›</span></button></li>
    </ol>
-   <p class="roadmap-footer">That’s it! Follow the steps and your greeting card is ready to share. <span lang="ml">ഇത്രയും ചെയ്താൽ നിങ്ങളുടെ ആശംസാകാർഡ് പങ്കുവെക്കാൻ തയ്യാറാകും!</span></p>
-  </div>
+  </nav>
   <div class="field photo-first-field">
    <label for="photoInput">Add Your Photo <span class="ml" lang="ml">· നിങ്ങളുടെ ഫോട്ടോ ചേർക്കുക</span></label>
    <p class="photo-priority-note">✦ Your photo comes first — choose a clear, high-quality image.</p>
@@ -791,6 +793,13 @@ function renderPhotoShapeBatch(){
  const more=$('photoShapeLoadMore');
  if(more){more.hidden=renderedPhotoShapeCount>=PHOTO_FRAME_NAMES.length;more.textContent=renderedPhotoShapeCount>=PHOTO_FRAME_NAMES.length?'All '+PHOTO_FRAME_NAMES.length+' shapes loaded':'Load More Shapes · '+renderedPhotoShapeCount+' / '+PHOTO_FRAME_NAMES.length;}
 }
+// Roadmap shortcuts: each compact step scrolls to its matching editor control.
+document.querySelector('.creation-roadmap')?.addEventListener('click',event=>{
+ const shortcut=event.target.closest('[data-roadmap-target]');if(!shortcut)return;
+ const target=document.getElementById(shortcut.dataset.roadmapTarget);if(!target)return;
+ target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+ if(target.matches('input:not([type=file]),textarea,select'))target.focus({preventScroll:true});
+});
 function renderPhotoShapeCollections(){
  const root=$('photoShapeCollections');if(!root||root.dataset.bound)return;
  root.dataset.bound='true';
