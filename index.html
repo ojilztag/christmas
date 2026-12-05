@@ -286,6 +286,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
   <div class="field photo-shape-field" id="photoShapeField">
    <label>Choose Your Photo Shape <span class="ml" lang="ml">· ഫോട്ടോ ഫ്രെയിം തിരഞ്ഞെടുക്കുക</span></label>
    <div class="photo-shape-collections" id="photoShapeCollections" aria-label="Photo frame variations and 100 photo shapes"></div>
+   <div class="status" id="photoShapeStatus" aria-live="polite">Template Default · Selected</div>
    <button class="template-load-more photo-shape-load-more" id="photoShapeLoadMore" type="button">Load More Shapes · 10 / 100</button>
   </div>
   <div class="template-field" id="templateField">
@@ -783,14 +784,21 @@ const FRAME_VARIATION_CHOICES=[
  {id:"template",label:"Template Default",shape:"arch"}
 ];
 function updatePhotoShapeSelection(){
- const root=$("photoShapeCollections");if(!root)return;
- root.querySelectorAll("[data-frame-variation]").forEach(button=>{
-  const isDefault=button.dataset.frameVariation==="template";
-  button.setAttribute("aria-pressed",String(button.dataset.frameVariation===selectedFrameVariation&&(isDefault?selectedPhotoFrameIndex===null:true)));
- });
- root.querySelectorAll("[data-photo-shape-index]").forEach(button=>{
-  button.setAttribute("aria-pressed",String(selectedFrameVariation==="template"&&selectedPhotoFrameIndex===Number(button.dataset.photoShapeIndex)));
- });
+ const root=$("photoShapeCollections");
+ if(root){
+  root.querySelectorAll("[data-frame-variation]").forEach(button=>{
+   const isDefault=button.dataset.frameVariation==="template";
+   button.setAttribute("aria-pressed",String(button.dataset.frameVariation===selectedFrameVariation&&(isDefault?selectedPhotoFrameIndex===null:true)));
+  });
+  root.querySelectorAll("[data-photo-shape-index]").forEach(button=>{
+   button.setAttribute("aria-pressed",String(selectedFrameVariation==="template"&&selectedPhotoFrameIndex===Number(button.dataset.photoShapeIndex)));
+  });
+ }
+ const status=$("photoShapeStatus");
+ if(status){
+  const selectedName=Number.isInteger(selectedPhotoFrameIndex)?PHOTO_FRAME_NAMES[selectedPhotoFrameIndex]||("Shape "+(selectedPhotoFrameIndex+1)):FRAME_VARIATION_CHOICES.find(choice=>choice.id===selectedFrameVariation)?.label||"Template Default";
+  status.textContent="Selected Photo Shape · "+selectedName;
+ }
 }
 function frameVariationChoiceMarkup(choice){
  const button=document.createElement("button");button.type="button";button.className="photo-shape-choice";button.dataset.frameVariation=choice.id;
@@ -866,6 +874,8 @@ function renderPhotoShapeCollections(){
    selectedFrameVariation=variation.dataset.frameVariation;
    if(selectedFrameVariation==="template")selectedPhotoFrameIndex=null;
    updatePhotoShapeSelection();drawCard();greetingCreatedTracked=false;
+   // Apply the same collapse-and-preview rule to quick presets and catalogue shapes.
+   resetChooserListsToFirstBatch();
    returnToGreetingCardPreview();
    return;
   }
