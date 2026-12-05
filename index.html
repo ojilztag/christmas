@@ -1257,23 +1257,23 @@ $('share').onclick=async()=>{
    await navigator.share({files:[file],title:'Merry Christmas 2026 · Happy New Year 2027',text});
    trackEvent('share_completed',{channel:'native-image-share'});
    setStatus('mainStatus','✓ Greeting card image shared.');
-  }else if(navigator.share){
-   setStatus('mainStatus','Image sharing is not supported here. Sharing the greeting link…');
-   await navigator.share({title:'Create Your Own Greeting Card',text});
-   trackEvent('share_completed',{channel:'text-link-fallback'});
-   setStatus('mainStatus','✓ Greeting link shared. This device/browser did not support image sharing.');
-  }else if(navigator.clipboard?.writeText){
-   await navigator.clipboard.writeText(text);
-   trackEvent('share_completed',{channel:'text-link-fallback'});
-   setStatus('mainStatus','Image sharing is unavailable in this browser. Greeting link copied.');
   }else{
-   window.prompt('Copy and share this greeting message:',text);
-   trackEvent('share_completed',{channel:'text-link-fallback'});
-   setStatus('mainStatus','Image sharing is unavailable in this browser. Copy the greeting link.');
+   await downloadCard();
+   trackEvent('download',{channel:'image-share-fallback'});
+   setStatus('mainStatus','Image sharing is unavailable on this device/browser. Your greeting card image has been downloaded. Please attach the downloaded image in WhatsApp and share this link: '+shareUrl);
   }
  }catch(e){
-  if(e.name==='AbortError')trackEvent('share_cancelled',{channel:'native-image-share'});
-  else setStatus('mainStatus','Share failed: '+e.message);
+  if(e.name==='AbortError'){
+   trackEvent('share_cancelled',{channel:'native-image-share'});
+  }else{
+   try{
+    await downloadCard();
+    trackEvent('download',{channel:'image-share-error-fallback'});
+    setStatus('mainStatus','Direct sharing did not work. Your greeting card image has been downloaded. Please attach it in WhatsApp and share this link: https://greetings.ojilztag.com/');
+   }catch(downloadError){
+    setStatus('mainStatus','Sharing and image download both failed. Please try again. '+downloadError.message);
+   }
+  }
  }
 }
 function syncFullCardPreview(){
