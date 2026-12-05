@@ -293,7 +293,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
     <li><button type="button" class="roadmap-step" data-roadmap-target="recipientName"><span class="roadmap-number">04</span><span><b>Recipient’s Name</b><small>ലഭിക്കുന്നയാളുടെ പേര്</small></span><span class="roadmap-arrow">›</span></button></li>
     <li><button type="button" class="roadmap-step" data-roadmap-target="senderName"><span class="roadmap-number">05</span><span><b>Your Name</b><small>അയക്കുന്നയാളുടെ പേര്</small></span><span class="roadmap-arrow">›</span></button></li>
     <li><button type="button" class="roadmap-step" data-roadmap-target="messageChoice"><span class="roadmap-number">06</span><span><b>Choose or Edit Greeting</b><small>ആശംസ തിരഞ്ഞെടുക്കുക / തിരുത്തുക</small></span><span class="roadmap-arrow">›</span></button></li>
-    <li><button type="button" class="roadmap-step" data-roadmap-target="share"><span class="roadmap-number">07</span><span><b>Review &amp; Share</b><small>പരിശോധിച്ച് ഷെയർ ചെയ്യുക</small></span><span class="roadmap-arrow">›</span></button></li>
+    <li><button type="button" class="roadmap-step" data-roadmap-target="previewHeading"><span class="roadmap-number">07</span><span><b>Review &amp; Share</b><small>പരിശോധിച്ച് ഷെയർ ചെയ്യുക</small></span><span class="roadmap-arrow">›</span></button></li>
     <li><button type="button" class="roadmap-step" data-roadmap-share><span class="roadmap-number">08</span><span><b>Share This Link</b><small>നിങ്ങളുടെ പ്രിയപ്പെട്ടവർക്കായി ഷെയർ ചെയ്യുക</small></span><span class="roadmap-arrow">↗</span></button></li>
    </ol>
   </nav>
@@ -316,7 +316,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
    <div class="photo-shape-collections" id="photoShapeCollections" aria-label="Photo frame variations and 100 photo shapes"></div>
    <div class="status" id="photoShapeStatus" aria-live="polite">Template Default · Selected</div>
    <button class="template-load-more photo-shape-load-more" id="photoShapeLoadMore" type="button">Load More Shapes · 10 / 100</button>
-   <details class="photo-shape-group quick-shape-accordion" id="quickShapeCard">
+   <details class="photo-shape-group quick-shape-accordion" id="quickShapeCard" open>
     <summary><span id="quickShapeTitle">Quick Shape Presets · 8 Special Frames</span><span class="quick-shape-count">Independent selection</span></summary>
     <div class="quick-shape-grid" id="quickShapeGrid" aria-label="Quick photo frame presets"></div>
     <p class="help">These 8 presets are independent of the 100 Photo Shapes and Card Designs. Selecting one changes only the photo frame.</p>
@@ -634,15 +634,11 @@ function ensureCropperLoaded(){
  });
  return cropperLoadPromise;
 }
-let activeCropAspectRatio=FRAME_SYSTEM.ratio;
-function getActivePhotoCropAspectRatio(){
- if(typeof photoSpec!=="function"||!activeTemplate)return FRAME_SYSTEM.ratio;
- const spec=photoSpec(activeTemplate);
- return spec&&spec.w>0&&spec.h>0?spec.w/spec.h:FRAME_SYSTEM.ratio;
-}
+// The photo editor always uses a true square crop, as requested.
+const activeCropAspectRatio=1;
 async function openPhotoCrop(file){
  await ensureCropperLoaded();
- destroyCropper();cropObjectUrl=URL.createObjectURL(file);const stage=$('cropStage'),modal=$('cropModal');modal.classList.add('open');const ratio=activeCropAspectRatio=getActivePhotoCropAspectRatio();
+ destroyCropper();cropObjectUrl=URL.createObjectURL(file);const stage=$('cropStage'),modal=$('cropModal');modal.classList.add('open');const ratio=activeCropAspectRatio;
  const fitStage=()=>{const box=modal.querySelector('.modal-box'),available=Math.max(180,Math.min(480,box.clientWidth-30)),maxHeight=Math.max(180,Math.min(window.innerHeight*.48,520));const width=Math.min(available,maxHeight*ratio);stage.style.width=Math.round(width)+'px';stage.style.height=Math.round(width/ratio)};
  fitStage();
  return new Promise((resolve,reject)=>{
@@ -746,7 +742,7 @@ $('photoInput').addEventListener('change',e=>{const file=e.target.files&&e.targe
 $('retryPhotoUpload').addEventListener('click',async()=>{if(!originalFile)return;try{$('retryPhotoUpload').style.display='none';setStatus('photoStatus','Generating…');await uploadOriginalPhotoToDrive();setStatus('photoStatus','✓ Photo Added');}catch(error){$('retryPhotoUpload').style.display='inline-block';setStatus('photoStatus','Photo could not be added. Please try again.');}});
 $('applyCrop').onclick=()=>{
  if(!cropper)return;
- const outputWidth=1200,outputHeight=Math.max(1,Math.round(outputWidth/activeCropAspectRatio));
+ const outputWidth=1200,outputHeight=1200;
  const out=cropper.getCroppedCanvas({width:outputWidth,height:outputHeight,fillColor:'#fff',imageSmoothingEnabled:true,imageSmoothingQuality:'high'});
  if(!out){setStatus('photoStatus','Could not prepare this photo.');return}
  const cropped=out.toDataURL('image/jpeg',.94);photo=new Image();
@@ -765,7 +761,7 @@ $('zoomIn').onclick=()=>{if(cropper){cropper.zoom(.1);trackEvent('crop_adjusted'
 $('zoomOut').onclick=()=>{if(cropper){cropper.zoom(-.1);trackEvent('crop_adjusted',{channel:'minus'})}};
 $('resetCrop').onclick=()=>{if(cropper){cropper.reset();trackEvent('crop_reset')}};
 window.addEventListener('resize',()=>{if(cropper){const box=$('cropModal').querySelector('.modal-box'),stage=$('cropStage'),ratio=activeCropAspectRatio,available=Math.max(180,Math.min(480,box.clientWidth-30)),maxHeight=Math.max(180,Math.min(window.innerHeight*.48,520)),width=Math.min(available,maxHeight*ratio);stage.style.width=Math.round(width)+'px';stage.style.height=Math.round(width/ratio)+'px';cropper.resize()}});
-function getPhotoCanvas(width=1200,height=1200){const out=document.createElement('canvas');out.width=Math.max(1,Math.round(width));out.height=Math.max(1,Math.round(height));const c=out.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.fillStyle=activeTemplate?.panel||'#f7f1e5';c.fillRect(0,0,out.width,out.height);if(loaded&&photo.complete&&photo.naturalWidth){/* Cover the complete target area for every photo silhouette: preserve aspect ratio, crop overflow from the centre, and never leave empty bars inside the shape. */const scale=Math.max(out.width/photo.naturalWidth,out.height/photo.naturalHeight),sw=out.width/scale,sh=out.height/scale,sx=(photo.naturalWidth-sw)/2,sy=(photo.naturalHeight-sh)/2;c.drawImage(photo,sx,sy,sw,sh,0,0,out.width,out.height)}return out}
+function getPhotoCanvas(width=1200,height=1200){const out=document.createElement('canvas');out.width=Math.max(1,Math.round(width));out.height=Math.max(1,Math.round(height));const c=out.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.fillStyle=activeTemplate?.panel||'#f7f1e5';c.fillRect(0,0,out.width,out.height);if(loaded&&photo.complete&&photo.naturalWidth){/* Preserve the exact square crop chosen by the visitor. Fit the complete crop inside the selected template photo area without a second zoom/crop or distortion. */const scale=Math.min(out.width/photo.naturalWidth,out.height/photo.naturalHeight),dw=photo.naturalWidth*scale,dh=photo.naturalHeight*scale,dx=(out.width-dw)/2,dy=(out.height-dh)/2;c.drawImage(photo,dx,dy,dw,dh)}return out}
 function getSquareCanvas(size=1000){return getPhotoCanvas(size,size)}
 function rounded(c,x,y,w,h,r,fill,stroke,line=1){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=line;c.strokeStyle=stroke;c.stroke()}}
 function star(c,x,y,r,color,points=4){c.save();c.translate(x,y);c.beginPath();for(let i=0;i<points*2;i++){const a=-Math.PI/2+i*Math.PI/points,rr=i%2?r:r*.18;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.closePath();c.fillStyle=color;c.fill();c.restore()}
