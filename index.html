@@ -1077,6 +1077,28 @@ async function downloadCard(){drawCard();const blob=await blobOf(canvas);const u
 $('share').onclick=async()=>{if(!greetingRenderReady||greetingGenerationBusy)return;try{markGreetingCreated();drawCard();const blob=await blobOf(canvas);const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});const recipient=$('recipientName').value.trim(),sender=$('senderName').value.trim(),greeting=$('message').value.trim();const shareUrl='https://greetings.ojilztag.com/';const personal=[recipient?'🎄✨ DEAR '+recipient.toLocaleUpperCase()+' ✨🎄':'',greeting.toLocaleUpperCase(),sender?'💝 WITH LOVE, '+sender.toLocaleUpperCase():'','🎅🎄 MERRY CHRISTMAS & HAPPY NEW YEAR! 🎉✨'].filter(Boolean).join('\n\n');const promo=['🎄✨ *CHRISTMAS & NEW YEAR SPECIAL GREETINGS CARD* 📸','','💌 നിങ്ങളുടെ സ്വന്തം Greeting Card തികച്ചും സൗജന്യമായി തയ്യാറാക്കാം!','','സ്വന്തം ഫോട്ടോയും പേരും ചേർത്ത് നിങ്ങൾക്ക് ഇഷ്ടമുള്ള 🎨 *FREE 100+ TEMPLATES*-ൽ നിന്ന് ഇഷ്ടമുള്ള ഡിസൈൻ തിരഞ്ഞെടുത്ത് നിങ്ങളുടെ സുഹൃത്തുക്കൾക്കും ബന്ധുക്കൾക്കും അയച്ചുകൊടുക്കൂ!','','🎁 Create • Personalise • Share','👇 ഇപ്പോൾ തന്നെ പരീക്ഷിച്ചുനോക്കൂ!','🔗 greetings.ojilztag.com/','','❤️ Share the Love. Spread the Joy! 🎉'].join('\n');const text=[personal,promo].filter(Boolean).join('\n\n　　　────────────　　　\n\n');const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your greeting…');await navigator.share({files:[file],title:'Merry Christmas 2026',text});trackEvent('share_completed',{channel:'native-share'});setStatus('mainStatus','✓ Share action completed.')}else{await downloadCard();trackEvent('download',{channel:'share-fallback'});setStatus('mainStatus','The image is downloaded. Attach it in WhatsApp or your preferred app.')}}catch(e){if(e.name==='AbortError')trackEvent('share_cancelled',{channel:'native-share'});else setStatus('mainStatus','Share failed: '+e.message)}};$('closePreview').onclick=()=>$('previewModal').classList.remove('open');
 // Background music file: upload it to /christmas-background.mp3 in this repository.
 const backgroundMusic = new Audio('christmas-background.mp3');
+// Respect a visitor's permanent Stop Music choice across refreshes and visits.
+const MUSIC_STOP_KEY='ojilztag_music_stopped';
+let musicStopPromptShown=false;
+let musicPermanentlyStopped=localStorage.getItem(MUSIC_STOP_KEY)==='yes';
+if(musicPermanentlyStopped){backgroundMusic.pause();backgroundMusic.currentTime=0;}
+backgroundMusic.addEventListener('timeupdate',()=>{
+ if(musicPermanentlyStopped||musicStopPromptShown||backgroundMusic.currentTime<15)return;
+ musicStopPromptShown=true;
+ const prompt=document.getElementById('musicStopPrompt');
+ if(prompt)prompt.classList.add('open');
+});
+const stopMusicPrompt=document.getElementById('stopMusicPromptButton');
+if(stopMusicPrompt)stopMusicPrompt.addEventListener('click',()=>{
+ musicPermanentlyStopped=true;
+ localStorage.setItem(MUSIC_STOP_KEY,'yes');
+ backgroundMusic.pause();backgroundMusic.currentTime=0;
+ const prompt=document.getElementById('musicStopPrompt');
+ if(prompt)prompt.classList.remove('open');
+ removeFirstMusicGestureListeners();
+ updateMusicLabel();
+});
+
 backgroundMusic.loop = true;
 backgroundMusic.preload = 'auto';
 backgroundMusic.volume = 0.55;
@@ -1095,6 +1117,7 @@ function updateMusicLabel(){
  $('musicLabel').textContent = backgroundMusic.muted ? 'Unmute Music' : (backgroundMusic.paused ? 'Play Music' : 'Mute Music');
 }
 async function startBackgroundMusic(){
+ if(musicPermanentlyStopped)return;
  try{
   backgroundMusic.muted = false;
   await backgroundMusic.play();
@@ -1120,6 +1143,7 @@ function removeFirstMusicGestureListeners(){
  document.removeEventListener('keydown',startMusicAfterFirstInteraction,true);
 }
 function startMusicAfterFirstInteraction(event){
+ if(musicPermanentlyStopped){removeFirstMusicGestureListeners();return;}
  if(firstMusicGestureHandled)return;
  firstMusicGestureHandled = true;
  if(event && event.target && event.target.closest && event.target.closest('#musicBtn')) skipMusicButtonClickOnce = true;
@@ -1221,4 +1245,19 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
 .template-thumb .template-frame-preview[data-shape^="custom-"]{border-radius:3px}
 .template-thumb .frame-shape-name{z-index:4}
 </style>
+<style id="music-stop-prompt-style">
+#musicStopPrompt{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:20px;background:#0009;backdrop-filter:blur(5px)}
+#musicStopPrompt.open{display:flex}
+#musicStopPrompt .music-stop-card{width:min(360px,100%);padding:25px 22px;border:1px solid #d9bd79;border-radius:20px;background:linear-gradient(145deg,#103c2a,#071d16);color:#fff9ed;text-align:center;box-shadow:0 20px 70px #0008}
+#musicStopPrompt h2{margin:0 0 10px;color:#f5e5bd;font:700 23px Georgia,serif}
+#musicStopPrompt p{margin:0 0 20px;color:#d9e4dc;font-size:13px;line-height:1.6}
+#stopMusicPromptButton{width:100%;min-height:50px;border:0;border-radius:12px;background:linear-gradient(135deg,#f7e7b7,#d9b45f);color:#172519;font-weight:800;font-size:15px;cursor:pointer}
+</style>
+<div id="musicStopPrompt" role="dialog" aria-modal="true" aria-labelledby="musicStopPromptTitle">
+ <div class="music-stop-card">
+  <h2 id="musicStopPromptTitle">Enjoying the Music?</h2>
+  <p>Tap below if you wish to stop the background music.</p>
+  <button id="stopMusicPromptButton" type="button">Stop Music</button>
+ </div>
+</div>
 </body></html>
