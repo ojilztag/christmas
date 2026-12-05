@@ -1215,7 +1215,7 @@ $('senderName').addEventListener('input',drawCard);
 function normalisePhone(v){let n=String(v||'').replace(/[^0-9]/g,'');if(n.length===10)n='91'+n;if(n.length<10||n.length>15)return '';return n}
 async function downloadCard(){drawCard();const blob=await blobOf(canvas);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=currentId+'_CHRISTMAS_GREETING.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return blob}
 
-$('share').onclick=async()=>{if(!greetingRenderReady||greetingGenerationBusy)return;try{markGreetingCreated();drawCard();const blob=await blobOf(canvas);const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});const shareUrl='https://greetings.ojilztag.com/';const text='🎄Create A Personalized Greeting Card And Share Your Heartfelt Wishes With The People Who Matter Most. ❤️\n\n💌 നിങ്ങളുടെ  Greeting Card 🎨 Free 100+ Premium Designs-ൽ നിന്ന് ഇഷ്ടമുള്ള ഡിസൈൻ നിർമ്മിച്ച് മനോഹരമായ കാർഡ് സൗജന്യമായി തയ്യാറാക്കാം!\n\n👉 '+shareUrl+'\n\nഇത് നിങ്ങളുടെ പ്രിയപ്പെട്ടവർക്കു കൂടെ Share ചെയ്യൂ! 👍\n\nThank You ❤️';const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your greeting…');await navigator.share({files:[file],title:'Merry Christmas 2026',text});trackEvent('share_completed',{channel:'native-share'});setStatus('mainStatus','✓ Share action completed.')}else{await downloadCard();trackEvent('download',{channel:'share-fallback'});setStatus('mainStatus','The image is downloaded. Attach it in WhatsApp or your preferred app.')}}catch(e){if(e.name==='AbortError')trackEvent('share_cancelled',{channel:'native-share'});else setStatus('mainStatus','Share failed: '+e.message)}};$('closePreview').onclick=()=>$('previewModal').classList.remove('open');
+$('share').onclick=async()=>{if(!greetingRenderReady||greetingGenerationBusy)return;try{markGreetingCreated();drawCard();const blob=await blobOf(canvas);const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});const shareUrl='https://greetings.ojilztag.com/';const text='🎄Create A Personalized Greeting Card And Share Your Heartfelt Wishes With The People Who Matter Most. ❤️\n\n💌 നിങ്ങളുടെ  Greeting Card 🎨 Free 100+ Premium Designs-ൽ നിന്ന് ഇഷ്ടമുള്ള ഡിസൈൻ നിർമ്മിച്ച് മനോഹരമായ കാർഡ് സൗജന്യമായി തയ്യാറാക്കാം!\n\n👉 '+shareUrl+'\n\nഇത് നിങ്ങളുടെ പ്രിയപ്പെട്ടവർക്കു കൂടെ Share ചെയ്യൂ! 👍\n\nThank You ❤️';const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your greeting…');await navigator.share({files:[file],title:'Merry Christmas 2026',text});trackEvent('share_completed',{channel:'native-share'});setStatus('mainStatus','✓ Share action completed.')}else if(navigator.share){setStatus('mainStatus','Share the greeting-card link with your loved ones…');await navigator.share({title:'Create Your Own Greeting Card',text,url:shareUrl});trackEvent('share_completed',{channel:'share-link'});setStatus('mainStatus','✓ Greeting link shared.')}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);trackEvent('share_completed',{channel:'share-link'});setStatus('mainStatus','✓ Greeting message and link copied. Paste them into WhatsApp or another app.')}else{window.prompt('Copy and share this greeting message:',text);trackEvent('share_completed',{channel:'share-link'});setStatus('mainStatus','Copy the greeting message and share it with your loved ones.');}}catch(e){if(e.name==='AbortError')trackEvent('share_cancelled',{channel:'native-share'});else setStatus('mainStatus','Share failed: '+e.message)}};$('closePreview').onclick=()=>$('previewModal').classList.remove('open');
 // Background music file: upload it to /christmas-background.mp3 in this repository.
 const backgroundMusic = new Audio();
 backgroundMusic.preload = 'none';
@@ -1224,11 +1224,11 @@ function prepareBackgroundMusic(){
  if(!musicSourceAssigned){backgroundMusic.src='christmas-background.mp3';musicSourceAssigned=true;}
 }
 // Respect a visitor's permanent Stop Music choice across refreshes and visits.
-// Ask once per page load after 15 seconds of actual playback.
+// Ask once per page load after about half of the 15-second music segment.
 // A previous No choice never blocks music on the next visit or manual replay.
 let musicStopPromptShown=false;
 backgroundMusic.addEventListener('timeupdate',()=>{
- if(musicStopPromptShown||backgroundMusic.currentTime<15)return;
+ if(musicStopPromptShown||backgroundMusic.currentTime<7.5)return;
  musicStopPromptShown=true;
  const prompt=document.getElementById('musicStopPrompt');
  if(prompt)prompt.classList.add('open');
@@ -1396,7 +1396,7 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
 </style>
 <div id="musicStopPrompt" role="dialog" aria-modal="true" aria-labelledby="musicStopPromptTitle">
  <div class="music-stop-card">
-  <h2 id="musicStopPromptTitle">Would You Like the Music to Continue?</h2>
+  <h2 id="musicStopPromptTitle">Would You Like to Mute the Music?</h2>
   <div class="music-stop-actions">
    <button id="stopMusicPromptYes" type="button">Yes</button>
    <button id="stopMusicPromptNo" type="button">No</button>
@@ -1412,15 +1412,13 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
  yes.textContent='Yes';
  no.textContent='No';
  yes.addEventListener('click',function(){
-  // Yes: leave the music playing and return to the page.
+  // Yes: mute the music and return to the greeting-card page.
+  backgroundMusic.muted=true;
   prompt.classList.remove('open');
   updateMusicLabel();
  });
  no.addEventListener('click',function(){
-  // No: stop music now, but keep the visible manual Play Music control available.
-  backgroundMusic.pause();
-  backgroundMusic.currentTime=0;
-  backgroundMusic.muted=false;
+  // No: leave the music playing and return to the greeting-card page.
   prompt.classList.remove('open');
   updateMusicLabel();
  });
