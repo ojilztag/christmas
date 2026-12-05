@@ -48,6 +48,23 @@ The latest source changes have been committed to GitHub and the relevant music c
 
 This is **source-level verification only**. It does not prove that every function has been tested in a live browser. In particular, audio playback must be checked on real mobile browsers because autoplay policies differ by browser/device. Also test photo upload, crop, preview, generation, sharing, templates, and the Apps Script-connected features before treating the whole production system as fully browser-tested.
 
+## Final source audit — 5 December 2026
+
+Latest reviewed production commit: `9b3611a2da695d1c7d6980635650b5a70c36a747`
+
+The final source-level audit confirmed:
+
+- Public page, Apps Script source, Admin page, logo, background music asset and custom-domain file are present in the repository.
+- `index.html`, `Code.gs` and `Admin.html` pass JavaScript syntax parsing.
+- The template and photo-shape catalogues retain their 100-item integrity guards.
+- The two user-approved share-message placements remain present.
+- When native image sharing is unavailable, the share action now shares/copies the greeting message and website link instead of silently switching to an image download.
+- The music prompt now appears at approximately 7.5 seconds; **Yes** mutes the music and **No** lets it continue.
+- The Apps Script source and Admin page were not modified in this update. No Drive files, spreadsheet rows, Script Properties, credentials or Apps Script deployments were changed.
+- The protected stable backup branch remains unchanged.
+
+**Not live-tested:** this environment could not open the production website or Apps Script web-app endpoint. Therefore photo upload, Drive writes, live analytics, Admin sign-in, actual mobile rendering, real WhatsApp/native sharing, audio playback and GitHub Pages deployment completion still require a real browser/device check. No workflow run was returned for the latest commit, so deployment success is not claimed.
+
 ## Safe recovery procedure
 
 If a future change breaks the website:
