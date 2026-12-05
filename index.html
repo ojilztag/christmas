@@ -1289,4 +1289,10 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
  update();
 })();
 </script>
+<style id="preview-only-nav-fix">
+/* Keep only the Preview Card control in the guided wizard footer. */
+.wizard-nav{grid-template-columns:1fr!important}
+.wizard-nav>button:not(.wizard-preview){display:none!important}
+.wizard-nav .wizard-preview{display:block!important;grid-column:1/-1;width:100%;min-height:58px}
+</style>
 </body></html>
