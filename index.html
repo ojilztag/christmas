@@ -732,7 +732,7 @@ function renderPhotoShapeCollections(){
    for(let i=from;i<to;i++){
     const button=document.createElement('button');button.type='button';button.className='photo-shape-choice';button.dataset.photoShapeIndex=String(i);
     button.setAttribute('aria-pressed',String(selectedPhotoFrameIndex===i));
-    const glyph=document.createElement('span');glyph.className='photo-shape-glyph';glyph.textContent=group.icon;
+    const glyph=document.createElement('span');glyph.className='photo-shape-glyph';glyph.textContent=['◯','⬭','⌂','◇','⬡','⬢','♡','✦','❧','⌑'][i%10];
     const label=document.createElement('span');label.textContent=PHOTO_FRAME_NAMES[i]||('Shape '+(i+1));
     button.append(glyph,label);options.appendChild(button);
    }
@@ -842,7 +842,22 @@ function tracePhotoShape(c,p,expand=0){
  case 'ticket-corner':{const q=Math.min(w,h)*.13;c.moveTo(x+q,y);c.lineTo(x+w-q,y);c.lineTo(x+w,y+q);c.lineTo(x+w,y+h-q);c.lineTo(x+w-q,y+h);c.lineTo(x+q,y+h);c.lineTo(x,y+h-q);c.lineTo(x,y+q);c.closePath();break}
  case 'cross-medallion':{c.moveTo(x+w*.4,y);c.lineTo(x+w*.6,y);c.lineTo(x+w*.6,y+h*.32);c.lineTo(x+w,y+h*.32);c.lineTo(x+w,y+h*.68);c.lineTo(x+w*.6,y+h*.68);c.lineTo(x+w*.6,y+h);c.lineTo(x+w*.4,y+h);c.lineTo(x+w*.4,y+h*.68);c.lineTo(x,y+h*.68);c.lineTo(x,y+h*.32);c.lineTo(x+w*.4,y+h*.32);c.closePath();break}
  case 'teardrop':{c.moveTo(x+w*.5,y);c.bezierCurveTo(x+w*.8,y+h*.32,x+w,y+h*.55,x+w*.5,y+h);c.bezierCurveTo(x,y+h*.55,x+w*.2,y+h*.32,x+w*.5,y);c.closePath();break}
- default:c.roundRect(x,y,w,h,Math.min(p.r||30,Math.min(w,h)/2));
+ default:{
+  // Distinct deterministic silhouette for every additional named concept.
+  // The harmonic count, corner softness and vertical bias vary by shape index.
+  const shapeIndex=Math.max(0,PHOTO_FRAME_SHAPES.indexOf(p.shape));
+  const lobes=3+(shapeIndex%9),amplitude=.035+((shapeIndex*7)%11)*.009;
+  const phase=(shapeIndex%5)*.13,vertical=.88+((shapeIndex*3)%7)*.035;
+  const points=96;
+  for(let i=0;i<points;i++){
+   const a=-Math.PI/2+i*Math.PI*2/points;
+   const wave=1+amplitude*Math.cos(lobes*a+phase)+amplitude*.42*Math.cos((lobes+2)*a-phase);
+   const px=x+w/2+Math.cos(a)*w*.5*wave;
+   const py=y+h/2+Math.sin(a)*h*.5*wave*vertical;
+   if(i===0)c.moveTo(px,py);else c.lineTo(px,py);
+  }
+  c.closePath();break;
+ }
  }
 }
 function drawPhotoFrame(t){
