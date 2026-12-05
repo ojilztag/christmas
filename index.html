@@ -871,14 +871,16 @@ function photoFrameName(t){const i=Number.isInteger(t.photoFrameIndex)?t.photoFr
 function photoSpec(t){
  const templateIndex=Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:Math.max(0,templates.findIndex(item=>item.id===t.id));
  const index=Number.isInteger(selectedPhotoFrameIndex)?selectedPhotoFrameIndex:templateIndex;
- if(selectedFrameVariation==="circle")return {shape:"circle",r:30,x:320,y:420,w:560,h:560,dual:false,index,variation:"circle"};
- if(selectedFrameVariation==="square")return {shape:"square",r:24,x:300,y:400,w:600,h:600,dual:false,index,variation:"square"};
- if(selectedFrameVariation==="tall-oval")return {shape:"oval",r:30,x:380,y:350,w:440,h:700,dual:false,index,variation:"tall-oval"};
+ // The portrait row is a fixed, isolated zone: y=390..1015.
+ // Every silhouette, including its frame and shadow, stays inside this row.
+ if(selectedFrameVariation==="circle")return {shape:"circle",r:30,x:330,y:420,w:540,h:540,dual:false,index,variation:"circle"};
+ if(selectedFrameVariation==="square")return {shape:"square",r:24,x:330,y:420,w:540,h:540,dual:false,index,variation:"square"};
+ if(selectedFrameVariation==="tall-oval")return {shape:"oval",r:30,x:380,y:420,w:440,h:540,dual:false,index,variation:"tall-oval"};
  if(selectedFrameVariation==="double-circle")return {shape:"circle",r:30,x:185,y:500,w:370,h:370,dual:false,doubleCircle:true,secondary:{shape:"circle",r:24,x:645,y:500,w:370,h:370},index,variation:"double-circle"};
  const dual=templateIndex%4===0;
  const shape=PHOTO_FRAME_SHAPES[index]||"rounded";
- if(dual)return {shape,r:30,x:260,y:420,w:470,h:560,dual:true,index};
- return {shape,r:30,x:300,y:390,w:600,h:620,dual:false,index};
+ if(dual)return {shape,r:30,x:260,y:420,w:470,h:540,dual:true,index};
+ return {shape,r:30,x:300,y:420,w:600,h:540,dual:false,index};
 }
 function clipToSideRails(c){
  const r=FRAME_SYSTEM.rows.rails;c.beginPath();
@@ -985,8 +987,9 @@ function tracePhotoShape(c,p,expand=0){
 }
 function drawPhotoFrame(t){
  const c=ctx,p=photoSpec(t),has=loaded&&photo.complete&&photo.naturalWidth;
- // Each photo opening is independently clipped and framed. One upload can therefore
- // appear as two differently cropped portraits without asking the visitor to upload twice.
+ // Hard isolation: the complete photo/frame/shadow rendering is clipped to its
+ // dedicated row. Nothing drawn here can enter the title or message/footer zones.
+ c.save();c.beginPath();c.rect(72,390,1056,625);c.clip();
  function drawOne(spec,accentScale=1){
   c.save();c.beginPath();c.rect(spec.x-30,spec.y-30,spec.w+60,spec.h+60);c.clip();
   const frame={...spec,x:spec.x-22,y:spec.y-22,w:spec.w+44,h:spec.h+44};
@@ -1004,6 +1007,7 @@ function drawPhotoFrame(t){
   const inset={shape:'circle',r:24,x:650,y:590,w:285,h:285};
   drawOne(inset,.82);
  }else drawOne(p,1);
+ c.restore();
  return p;
 }
 function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,weight='500'){
