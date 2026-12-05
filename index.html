@@ -796,6 +796,11 @@ const FRAME_VARIATION_CHOICES=[
  {id:"double-circle",label:"Double Circle",shape:"double-circle"},
  {id:"template",label:"Template Default",shape:"arch"}
 ];
+// Keep Template Default first; shuffle the other quick presets on every page load.
+for(let i=FRAME_VARIATION_CHOICES.length-1;i>1;i--){
+ const j=1+Math.floor(Math.random()*i);
+ [FRAME_VARIATION_CHOICES[i],FRAME_VARIATION_CHOICES[j]]=[FRAME_VARIATION_CHOICES[j],FRAME_VARIATION_CHOICES[i]];
+}
 function updatePhotoShapeSelection(){
  const root=$("photoShapeCollections");
  if(root){
