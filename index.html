@@ -296,7 +296,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
    <button class="template-load-more" id="templateLoadMore" type="button">Load More Designs · 10 / 100</button>
    <div class="status" id="templateStatus" aria-live="polite">Template 01 · Selected</div>
   </div>
-  <div class="field"><label for="recipientName">Recipient Name <span class="ml" lang="ml">· ലഭിക്കുന്നയാളുടെ പേര്</span> <span class="help-inline">(Optional · ഐച്ഛികം)</span></label><input class="input" id="recipientName" type="text" maxlength="36" autocomplete="name" placeholder="Enter recipient name"><p class="help">The name appears as “Dear [Name],” inside the greeting card. <span class="ml" lang="ml">പേര് നൽകിയാൽ കാർഡിൽ “DEAR [NAME],” ആയി വരും. ഒഴിവാക്കിയാൽ പേര് വരില്ല.</span></p></div>
+  <div class="field"><label for="recipientName">Recipient Name <span class="ml" lang="ml">· ലഭിക്കുന്നയാളുടെ പേര്</span> <span class="help-inline">(Optional · ഐച്ഛികം)</span></label><input class="input" id="recipientName" type="text" maxlength="36" autocomplete="name" placeholder="Enter recipient name"><p class="help">The name appears as “DEAR [NAME]” inside the greeting card. <span class="ml" lang="ml">പേര് നൽകിയാൽ കാർഡിൽ “DEAR [NAME]” ആയി വരും. കോമ ഉണ്ടായിരിക്കില്ല.</span></p></div>
   <div class="field"><label for="senderName">Your Name <span class="ml" lang="ml">· നിങ്ങളുടെ പേര്</span> <span class="help-inline">(Optional · ഐച്ഛികം)</span></label><input class="input" id="senderName" type="text" maxlength="36" autocomplete="name" placeholder="Enter your name"><p class="help"><span class="ml" lang="ml">കാർഡിന്റെ താഴെ “WITH LOVE” എന്നതിന് ശേഷം നിങ്ങളുടെ പേര് വരും.</span></p></div>
   <div class="field"><label for="occasion">Greeting Occasion <span class="ml" lang="ml">· ആശംസയുടെ അവസരം</span></label><div class="occasion-fixed">Merry Christmas &amp; Happy New Year</div><input type="hidden" id="occasion" value="both">
   </div>
@@ -1047,7 +1047,7 @@ function drawMessageBlock(c,t,message,recipient=''){
  c.fillStyle='#00000030';c.beginPath();c.roundRect(x,y,w,h,28);c.fill();
  c.strokeStyle=t.accent2;c.globalAlpha=.95;c.lineWidth=3;c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,22);c.stroke();c.globalAlpha=1;
  const innerW=w-104,hasRecipient=!!(recipient&&recipient.trim());
- const label=hasRecipient?'DEAR '+recipient.trim().toLocaleUpperCase()+',':'';
+ const label=hasRecipient?'DEAR '+recipient.trim().toLocaleUpperCase():'';
  const badgeH=hasRecipient?58:0,gap=hasRecipient?18:0;
  const contentTop=y+28,contentBottom=y+h-28,contentHeight=contentBottom-contentTop;
  const messageSpace=Math.max(40,contentHeight-badgeH-gap);
