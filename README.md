@@ -166,3 +166,16 @@ These are shared product requirements and must be preserved in future edits. Do 
 The active public UI has one sharing action: **Share Greeting**. The public flow must share the greeting-card website link and its existing promotional message only. It must not expose or invoke a card-image download, and it must not switch to native image-file sharing. The unused frontend download helper has been removed. Older audit notes and historical checklist entries mentioning download/image-file sharing describe earlier states and are superseded by this rule.
 
 The visible message limit remains 160 grapheme clusters, matching the current input counter and enforcement code. Do not change it without a specific owner instruction.
+
+
+## Current interaction and music corrections — 5 December 2026
+
+This section records the latest owner-requested behavior and supersedes older chooser/music notes above where they conflict:
+
+- Quick Shape Presets remain in their own expandable card, visually separate from the 100-shape catalogue. Opening that card scrolls it into view; choosing a preset redraws the card and returns the visitor to the greeting-card preview.
+- The selected card template remains the primary design. Changing a photo shape changes the photo-frame silhouette only; it must not replace the template artwork, palette, typography, message area, or original photo composition. Changing templates retains the explicitly selected photo shape and fits it to the newly selected template's photo area.
+- The template and photo-shape catalogues keep the latest interaction behavior: loading more appends choices; returning from preview preserves the loaded count; switching between the Template and Photo Shape sections resets only the inactive catalogue to its first batch.
+- Background audio uses the repository asset `christmas-background.mp3` (present in the repository), is explicitly loaded on the first user gesture, plays at a fixed 5% volume, and stops after 16 seconds. A one-time-per-page Yes/No prompt appears at approximately 7.5 seconds; Yes mutes the current playback and No allows it to continue.
+- Mobile autoplay is browser-controlled. The visible Play Christmas Bells button remains the manual fallback. Source inspection cannot confirm audible playback on a specific handset; that still needs real-device testing.
+
+The source updates for this correction are committed to `main`. This is a source-level record, not a claim that all mobile/browser flows have been live-tested.
