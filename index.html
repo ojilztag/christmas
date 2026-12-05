@@ -799,6 +799,9 @@ function frameVariationChoiceMarkup(choice){
  button.append(glyph,label);return button;
 }
 // The 5 existing quick choices live inside the same grid as all 100 shapes.
+// Five quick presets + five catalogue shapes = ten visible choices on first load.
+// Every subsequent click appends ten catalogue shapes (up to the full 100).
+const PHOTO_SHAPE_INITIAL_BATCH_SIZE=5;
 const PHOTO_SHAPE_BATCH_SIZE=10;
 let renderedPhotoShapeCount=0;
 let frameVariationChoicesRendered=false;
@@ -812,7 +815,8 @@ function renderPhotoShapeBatch(){
  const root=$('photoShapeCollections');if(!root)return;
  const fragment=document.createDocumentFragment();
  if(!frameVariationChoicesRendered){FRAME_VARIATION_CHOICES.forEach(choice=>fragment.appendChild(frameVariationChoiceMarkup(choice)));frameVariationChoicesRendered=true;}
- const end=Math.min(renderedPhotoShapeCount+PHOTO_SHAPE_BATCH_SIZE,PHOTO_FRAME_NAMES.length);
+ const batchSize=renderedPhotoShapeCount===0?PHOTO_SHAPE_INITIAL_BATCH_SIZE:PHOTO_SHAPE_BATCH_SIZE;
+ const end=Math.min(renderedPhotoShapeCount+batchSize,PHOTO_FRAME_NAMES.length);
  for(let i=renderedPhotoShapeCount;i<end;i++)fragment.appendChild(photoShapeChoiceMarkup(i));
  root.appendChild(fragment);renderedPhotoShapeCount=end;applyPhotoShapeGlyphs(root);updatePhotoShapeSelection();
  const more=$('photoShapeLoadMore');
