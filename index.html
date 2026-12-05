@@ -789,48 +789,15 @@ $('previewTemplateName').textContent='01 · '+templates[selectedTemplateIndex].n
 // Template choices are initialized after the shape catalogue is shuffled.
 let selectedPhotoFrameIndex = null;
 let selectedFrameVariation = "template";
-const FRAME_VARIATION_CHOICES=[
- {id:"circle",label:"Circle",shape:"circle"},
- {id:"square",label:"Square",shape:"square"},
- {id:"tall-oval",label:"Tall Oval",shape:"oval"},
- {id:"double-circle",label:"Double Circle",shape:"double-circle"},
- {id:"template",label:"Template Default",shape:"arch"}
-];
-// Keep Template Default first; shuffle the other quick presets on every page load.
-for(let i=FRAME_VARIATION_CHOICES.length-1;i>1;i--){
- const j=1+Math.floor(Math.random()*i);
- [FRAME_VARIATION_CHOICES[i],FRAME_VARIATION_CHOICES[j]]=[FRAME_VARIATION_CHOICES[j],FRAME_VARIATION_CHOICES[i]];
-}
 function updatePhotoShapeSelection(){
  const root=$("photoShapeCollections");
- if(root){
-  root.querySelectorAll("[data-frame-variation]").forEach(button=>{
-   const isDefault=button.dataset.frameVariation==="template";
-   button.setAttribute("aria-pressed",String(button.dataset.frameVariation===selectedFrameVariation&&(isDefault?selectedPhotoFrameIndex===null:true)));
-  });
-  root.querySelectorAll("[data-photo-shape-index]").forEach(button=>{
-   button.setAttribute("aria-pressed",String(selectedFrameVariation==="template"&&selectedPhotoFrameIndex===Number(button.dataset.photoShapeIndex)));
-  });
- }
+ if(root)root.querySelectorAll("[data-photo-shape-index]").forEach(button=>button.setAttribute("aria-pressed",String(selectedPhotoFrameIndex===Number(button.dataset.photoShapeIndex))));
  const status=$("photoShapeStatus");
- if(status){
-  const selectedName=Number.isInteger(selectedPhotoFrameIndex)?PHOTO_FRAME_NAMES[selectedPhotoFrameIndex]||("Shape "+(selectedPhotoFrameIndex+1)):FRAME_VARIATION_CHOICES.find(choice=>choice.id===selectedFrameVariation)?.label||"Template Default";
-  status.textContent="Selected Photo Shape · "+selectedName;
- }
+ if(status){const selectedName=Number.isInteger(selectedPhotoFrameIndex)?PHOTO_FRAME_NAMES[selectedPhotoFrameIndex]||("Shape "+(selectedPhotoFrameIndex+1)):"Template Default";status.textContent="Selected Photo Shape · "+selectedName;}
 }
-function frameVariationChoiceMarkup(choice){
- const button=document.createElement("button");button.type="button";button.className="photo-shape-choice";button.dataset.frameVariation=choice.id;
- const glyph=document.createElement("span");glyph.className="photo-shape-glyph";glyph.setAttribute("aria-hidden","true");glyph.dataset.shape=choice.id==="template"?(PHOTO_FRAME_SHAPES[activeTemplate.photoFrameIndex]||"arch"):choice.shape;
- const label=document.createElement("span");label.textContent=choice.label;
- button.append(glyph,label);return button;
-}
-// The 5 existing quick choices live inside the same grid as all 100 shapes.
-// Five quick presets + five catalogue shapes = ten visible choices on first load.
-// Every subsequent click appends ten catalogue shapes (up to the full 100).
-const PHOTO_SHAPE_INITIAL_BATCH_SIZE=5;
+const PHOTO_SHAPE_INITIAL_BATCH_SIZE=10;
 const PHOTO_SHAPE_BATCH_SIZE=10;
 let renderedPhotoShapeCount=0;
-let frameVariationChoicesRendered=false;
 function photoShapeChoiceMarkup(i){
  const button=document.createElement('button');button.type='button';button.className='photo-shape-choice';button.dataset.photoShapeIndex=String(i);
  const glyph=document.createElement('span');glyph.className='photo-shape-glyph';glyph.setAttribute('aria-hidden','true');glyph.dataset.shape=PHOTO_FRAME_SHAPES[i]||'rounded';
@@ -840,7 +807,6 @@ function photoShapeChoiceMarkup(i){
 function renderPhotoShapeBatch(){
  const root=$('photoShapeCollections');if(!root)return;
  const fragment=document.createDocumentFragment();
- if(!frameVariationChoicesRendered){FRAME_VARIATION_CHOICES.forEach(choice=>fragment.appendChild(frameVariationChoiceMarkup(choice)));frameVariationChoicesRendered=true;}
  const batchSize=renderedPhotoShapeCount===0?PHOTO_SHAPE_INITIAL_BATCH_SIZE:PHOTO_SHAPE_BATCH_SIZE;
  const end=Math.min(renderedPhotoShapeCount+batchSize,PHOTO_FRAME_NAMES.length);
  for(let i=renderedPhotoShapeCount;i<end;i++)fragment.appendChild(photoShapeChoiceMarkup(i));
@@ -881,22 +847,12 @@ function resetChooserListsToFirstBatch(){
  const templateGrid=$('templateGrid');
  if(templateGrid){templateGrid.innerHTML='';renderedTemplateCount=0;renderTemplateBatch();}
  const shapeRoot=$('photoShapeCollections');
- if(shapeRoot){shapeRoot.innerHTML='';renderedPhotoShapeCount=0;frameVariationChoicesRendered=false;renderPhotoShapeBatch();}
+ if(shapeRoot){shapeRoot.innerHTML='';renderedPhotoShapeCount=0;renderPhotoShapeBatch();}
 }
 function renderPhotoShapeCollections(){
  const root=$('photoShapeCollections');if(!root||root.dataset.bound)return;
  root.dataset.bound='true';
  root.addEventListener('click',event=>{
-  const variation=event.target.closest('[data-frame-variation]');
-  if(variation){
-   selectedFrameVariation=variation.dataset.frameVariation;
-   if(selectedFrameVariation==="template")selectedPhotoFrameIndex=null;
-   updatePhotoShapeSelection();drawCard();greetingCreatedTracked=false;
-   // Apply the same collapse-and-preview rule to quick presets and catalogue shapes.
-   resetChooserListsToFirstBatch();
-   returnToGreetingCardPreview();
-   return;
-  }
   const button=event.target.closest('[data-photo-shape-index]');if(!button)return;
   const index=Number(button.dataset.photoShapeIndex);if(!Number.isInteger(index)||index<0||index>=PHOTO_FRAME_NAMES.length)return;
   selectedPhotoFrameIndex=index;selectedFrameVariation="template";
