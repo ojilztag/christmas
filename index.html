@@ -595,6 +595,8 @@ function renderTemplateChoices(){
   if(!button)return;
   const index=Number(button.dataset.templateIndex);
   if(!Number.isInteger(index)||!templates[index])return;
+  const templateChanged=selectedTemplateIndex!==index;
+  if(templateChanged)resetPhotoShapeForTemplate();
   activeTemplate=templates[index];
   selectedTemplateIndex=index;
   Object.assign(design,{name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,gold:activeTemplate.accent});
@@ -838,7 +840,16 @@ function updatePhotoShapeSelection(){
  const root=$("photoShapeCollections");
  if(root)root.querySelectorAll("[data-photo-shape-index]").forEach(button=>button.setAttribute("aria-pressed",String(selectedPhotoFrameIndex===Number(button.dataset.photoShapeIndex))));
  const status=$("photoShapeStatus");
- if(status){const selectedName=selectedQuickPresetId?(QUICK_SHAPE_PRESETS.find(item=>item.id===selectedQuickPresetId)?.name||"Quick Preset"):Number.isInteger(selectedPhotoFrameIndex)?PHOTO_FRAME_NAMES[selectedPhotoFrameIndex]||("Shape "+(selectedPhotoFrameIndex+1)):"Rounded · Default";status.textContent="Selected Photo Shape · "+selectedName;}
+ if(status){const selectedName=selectedQuickPresetId?(QUICK_SHAPE_PRESETS.find(item=>item.id===selectedQuickPresetId)?.name||"Quick Preset"):Number.isInteger(selectedPhotoFrameIndex)?PHOTO_FRAME_NAMES[selectedPhotoFrameIndex]||("Shape "+(selectedPhotoFrameIndex+1)):PHOTO_FRAME_NAMES[activeTemplate?.photoFrameIndex]||"Template Default";status.textContent="Selected Photo Shape · "+selectedName;}
+}
+function resetPhotoShapeForTemplate(){
+ // A new template owns its original photo concept and default frame.
+ // A manually selected shape is scoped to the current template only.
+ selectedPhotoFrameIndex=null;
+ selectedFrameVariation="template";
+ selectedQuickPresetId=null;
+ document.querySelectorAll("[data-quick-shape]").forEach(button=>button.setAttribute("aria-pressed","false"));
+ updatePhotoShapeSelection();
 }
 const PHOTO_SHAPE_INITIAL_BATCH_SIZE=10;
 const PHOTO_SHAPE_BATCH_SIZE=10;
@@ -1364,6 +1375,7 @@ function syncFullCardPreview(){
 function movePreviewTemplate(direction){
  const next=(selectedTemplateIndex+direction+templates.length)%templates.length;
  const item=templates[next];
+ if(selectedTemplateIndex!==next)resetPhotoShapeForTemplate();
  activeTemplate=item;selectedTemplateIndex=next;
  Object.assign(design,{name:item.name,a:item.bg,b:item.bg2,gold:item.accent});
  $('previewTemplateName').textContent=String(next+1).padStart(2,'0')+' · '+item.name;
