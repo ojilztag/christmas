@@ -1080,8 +1080,8 @@ const backgroundMusic = new Audio('christmas-background.mp3');
 // Respect a visitor's permanent Stop Music choice across refreshes and visits.
 const MUSIC_STOP_KEY='ojilztag_music_stopped';
 let musicStopPromptShown=false;
-let musicPermanentlyStopped=localStorage.getItem(MUSIC_STOP_KEY)==='yes';
-if(musicPermanentlyStopped){backgroundMusic.pause();backgroundMusic.currentTime=0;}
+let musicPermanentlyStopped=localStorage.getItem(MUSIC_STOP_KEY)==='muted'||localStorage.getItem(MUSIC_STOP_KEY)==='yes';
+if(musicPermanentlyStopped){backgroundMusic.muted=true;}
 backgroundMusic.addEventListener('timeupdate',()=>{
  if(musicPermanentlyStopped||musicStopPromptShown||backgroundMusic.currentTime<15)return;
  musicStopPromptShown=true;
@@ -1249,7 +1249,7 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
 </style>
 <div id="musicStopPrompt" role="dialog" aria-modal="true" aria-labelledby="musicStopPromptTitle">
  <div class="music-stop-card">
-  <h2 id="musicStopPromptTitle">Would You Like to Stop the Music?</h2>
+  <h2 id="musicStopPromptTitle">Would You Like the Music to Continue?</h2>
   <div class="music-stop-actions">
    <button id="stopMusicPromptYes" type="button">Yes</button>
    <button id="stopMusicPromptNo" type="button">No</button>
@@ -1262,16 +1262,22 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
  const yes=document.getElementById('stopMusicPromptYes');
  const no=document.getElementById('stopMusicPromptNo');
  if(!prompt||!yes||!no)return;
+ yes.textContent='Yes';
+ no.textContent='No';
  yes.addEventListener('click',function(){
-  musicPermanentlyStopped=true;
-  localStorage.setItem(MUSIC_STOP_KEY,'yes');
-  backgroundMusic.pause();
-  backgroundMusic.currentTime=0;
+  // Yes: keep the music playing and return to the page.
+  musicPermanentlyStopped=false;
+  localStorage.removeItem(MUSIC_STOP_KEY);
+  backgroundMusic.muted=false;
   prompt.classList.remove('open');
-  removeFirstMusicGestureListeners();
+  if(backgroundMusic.paused)startBackgroundMusic();
   updateMusicLabel();
  });
  no.addEventListener('click',function(){
+  // No: mute the music, remember the choice, and return to the page.
+  musicPermanentlyStopped=true;
+  localStorage.setItem(MUSIC_STOP_KEY,'muted');
+  backgroundMusic.muted=true;
   prompt.classList.remove('open');
   updateMusicLabel();
  });
