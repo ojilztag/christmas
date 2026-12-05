@@ -1116,7 +1116,8 @@ musicVolume.addEventListener('input',()=>{
 });
 window.__backgroundMusic = backgroundMusic;
 function updateMusicLabel(){
- $('musicLabel').textContent = backgroundMusic.muted ? 'Unmute Music' : (backgroundMusic.paused ? 'Play Music' : 'Mute Music');
+ $('musicLabel').textContent = musicPermanentlyStopped ? 'Music Muted' : (backgroundMusic.muted ? 'Unmute Music' : (backgroundMusic.paused ? 'Play Music' : 'Mute Music'));
+ lockMusicControls(musicPermanentlyStopped);
 }
 async function startBackgroundMusic(){
  if(musicPermanentlyStopped)return;
@@ -1291,7 +1292,6 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
   musicPermanentlyStopped=true;
   localStorage.setItem(MUSIC_STOP_KEY,'muted');
   backgroundMusic.muted=true;
-  lockMusicControls(true);
   prompt.classList.remove('open');
   updateMusicLabel();
  });
