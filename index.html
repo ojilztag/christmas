@@ -472,7 +472,9 @@ let renderedTemplateCount=0;
 function templateChoiceMarkup(t,index){return `
   <button class="template-choice" type="button" data-template-index="${index}" aria-pressed="${index===0?'true':'false'}" aria-label="Choose ${String(index+1).padStart(2,'0')} ${t.name}">
    <span class="template-thumb" style="background:linear-gradient(145deg,${t.bg},${t.bg2});--thumb-accent:${t.accent}">
-    <span>${t.symbol||'✦'}</span><small class="frame-shape-name">${PHOTO_FRAME_NAMES[Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:index]||'Portrait'}</small>
+    <span class="template-symbol">${t.symbol||'✦'}</span>
+    <span class="photo-shape-glyph template-frame-preview" data-shape="${PHOTO_FRAME_SHAPES[Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:index]||'rounded'}" aria-hidden="true"></span>
+    <small class="frame-shape-name">${PHOTO_FRAME_NAMES[Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:index]||'Portrait'}</small>
    </span>
    <span class="template-copy">
     <span class="template-name">${String(index+1).padStart(2,'0')} · ${t.name}</span>
@@ -1215,4 +1217,13 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
 </style>
 
 
+<style id="template-photo-shape-preview">
+/* Show each template's actual photo-frame silhouette in its thumbnail. */
+.template-thumb .template-symbol{position:absolute;z-index:1;inset:0;width:100%;height:100%;display:grid;place-items:center;font-size:17px;opacity:.9}
+.template-thumb .template-frame-preview{position:absolute;z-index:2;left:50%;top:45%;transform:translate(-50%,-50%);width:43%;height:62%;min-width:0;min-height:0;max-width:none;border:2px solid #f8e8bd;background:linear-gradient(145deg,#f8e8bd55,#d7b56a22);box-shadow:0 2px 8px #0008,inset 0 0 0 1px #fff6;border-radius:3px;clip-path:none}
+.template-thumb .template-frame-preview[data-shape="circle"]{width:46%;height:auto;aspect-ratio:1;border-radius:50%}
+.template-thumb .template-frame-preview[data-shape="oval"],.template-thumb .template-frame-preview[data-shape="capsule"]{width:38%;height:65%;border-radius:50%}
+.template-thumb .template-frame-preview[data-shape^="custom-"]{border-radius:3px}
+.template-thumb .frame-shape-name{z-index:4}
+</style>
 </body></html>
