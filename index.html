@@ -532,7 +532,8 @@ function renderTemplateChoices(){
   $('previewTemplateName').textContent=String(index+1).padStart(2,'0')+' · '+activeTemplate.name;
   $('previewConcept').textContent=activeTemplate.conceptEn;
   drawCard();
-  // Bring the selected design's photo frame into view so the change is immediately visible.
+  // After selecting a template, collapse the catalogue back to its first 10 cards.
+  grid.innerHTML='';renderedTemplateCount=0;renderTemplateBatch();
   const previewFrame=$('card');if(previewFrame)previewFrame.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'});
   greetingCreatedTracked=false;
  });
@@ -764,6 +765,8 @@ function renderPhotoShapeCollections(){
   root.querySelectorAll('[data-photo-shape-index]').forEach(item=>item.setAttribute('aria-pressed',String(Number(item.dataset.photoShapeIndex)===index)));
   $('photoShapeStatus').textContent='Selected photo shape: '+PHOTO_FRAME_NAMES[index];
   drawCard();greetingCreatedTracked=false;
+  // Even if the visitor selected shape 75, collapse the picker back to its first 10.
+  root.innerHTML='';renderedPhotoShapeCount=0;renderPhotoShapeBatch();
   const previewFrame=$('card');
   if(previewFrame)previewFrame.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
  });
