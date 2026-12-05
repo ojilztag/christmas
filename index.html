@@ -122,6 +122,17 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 .photo-shape-choice[aria-pressed="true"]{border:2px solid var(--gold);padding:9px;background:linear-gradient(145deg,#17442f,#102d21);box-shadow:0 0 0 2px #d9bb7040,0 5px 16px #0003}
 .photo-shape-choice span:last-child{font-size:11px;line-height:1.35}
 .photo-shape-load-more{margin-top:10px}
+.quick-shape-card{margin:14px 0 18px;padding:15px;border:1.5px solid #d9bd7980;border-radius:16px;background:linear-gradient(145deg,#102f25,#091d17);box-shadow:0 8px 22px #0002}
+.quick-shape-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:11px}.quick-shape-heading strong{color:#f5e5bd;font-size:14px}.quick-shape-heading span{color:#bdcec2;font-size:10px;line-height:1.5}
+.quick-shape-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.quick-shape-choice{min-width:0;min-height:94px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:9px 5px;border:1px solid #8a9c8755;border-radius:12px;background:#071d16;color:#fff9ed;font-size:10px;font-weight:700;cursor:pointer}
+.quick-shape-choice[aria-pressed="true"]{border:2px solid var(--gold);padding:8px 4px;background:linear-gradient(145deg,#17442f,#102d21);box-shadow:0 0 0 2px #d9bb7040}
+.quick-shape-glyph{width:42px;height:48px;display:block;border:2px solid #f5e6bb;background:linear-gradient(145deg,#f5e6bb55,#d9b66e22);box-shadow:0 2px 8px #0005}
+.quick-shape-glyph[data-shape="circle"]{width:42px;height:42px;border-radius:50%}.quick-shape-glyph[data-shape="oval"]{width:34px;height:48px;border-radius:50%}.quick-shape-glyph[data-shape="arch"]{border-radius:50% 50% 3px 3px}
+.quick-shape-glyph[data-shape="heart"]{clip-path:polygon(50% 100%,8% 52%,2% 30%,12% 10%,32% 4%,50% 24%,68% 4%,88% 10%,98% 30%,92% 52%)}
+.quick-shape-glyph[data-shape="diamond"]{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.quick-shape-glyph[data-shape="hex"]{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.quick-shape-glyph[data-shape="scallop"]{border-radius:35%}.quick-shape-glyph[data-shape="rounded"]{border-radius:9px}
+@media(max-width:420px){.quick-shape-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.quick-shape-choice{min-height:82px;padding:7px 2px;font-size:9px}.quick-shape-glyph{width:34px;height:40px}.quick-shape-glyph[data-shape="circle"]{width:36px;height:36px}.quick-shape-glyph[data-shape="oval"]{width:29px;height:40px}}
 @media(max-width:420px){.photo-shape-collections{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.photo-shape-choice{min-height:96px;padding:8px}.photo-shape-glyph{width:54px;height:64px}}
 /* Compact getting-started roadmap for first-time visitors. */
 .creation-roadmap{margin:0 0 14px;padding:12px;border:1px solid #d9bd7977;border-radius:14px;background:linear-gradient(145deg,#102f25,#091d17);box-shadow:0 6px 16px #0002;color:#fff6df}
@@ -289,6 +300,11 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
    <div class="status" id="photoShapeStatus" aria-live="polite">Template Default · Selected</div>
    <button class="template-load-more photo-shape-load-more" id="photoShapeLoadMore" type="button">Load More Shapes · 10 / 100</button>
   </div>
+  <section class="quick-shape-card" id="quickShapeCard" aria-labelledby="quickShapeTitle">
+   <div class="quick-shape-heading"><strong id="quickShapeTitle">Quick Shape Presets</strong><span>8 carefully fitted frame styles · independent selection</span></div>
+   <div class="quick-shape-grid" id="quickShapeGrid" aria-label="Quick photo frame presets"></div>
+   <p class="help">Quick presets are separate from the 100-shape catalogue and card designs. Choose one without changing your selected template.</p>
+  </section>
   <div class="template-field" id="templateField">
    <label style="display:block;margin-bottom:9px;color:#f5e5bd;font-weight:700;font-size:13px">Choose Your Card Design <span class="ml" lang="ml">· കാർഡ് ഡിസൈൻ തിരഞ്ഞെടുക്കുക</span></label>
    <p class="help" style="margin:0 0 12px">After adding your photo and choosing its frame, select from 100+ festive templates. Your photo remains the main focus of every design.<span class="ml" lang="ml">100+ സൗജന്യ ടെംപ്ലേറ്റുകൾ — ഓരോന്നിനും തനതായ നിറക്കൂട്ട്, ആഘോഷ അലങ്കാരം, ഫോട്ടോ ഫ്രെയിം ശൈലി. എല്ലാം ഒരേ മനോഹരമായ കാർഡ് വലുപ്പത്തിൽ.</span></p>
@@ -571,8 +587,7 @@ function renderTemplateChoices(){
   $('previewTemplateName').textContent=String(index+1).padStart(2,'0')+' · '+activeTemplate.name;
   $('previewConcept').textContent=activeTemplate.conceptEn;
   drawCard();
-  // Keep both catalogues compact after every selection, while preserving selected indices.
-  resetChooserListsToFirstBatch();
+  // Keep the expanded catalogue intact so preview/return never hides the selected design.
   returnToGreetingCardPreview();
   greetingCreatedTracked=false;
  });
@@ -789,6 +804,20 @@ $('previewTemplateName').textContent='01 · '+templates[selectedTemplateIndex].n
 // Template choices are initialized after the shape catalogue is shuffled.
 let selectedPhotoFrameIndex = null;
 let selectedFrameVariation = "template";
+let selectedQuickPresetId = null;
+const QUICK_SHAPE_PRESETS=[{id:"circle",name:"Circle",shape:"circle"},{id:"oval",name:"Oval",shape:"oval"},{id:"arch",name:"Arch",shape:"arch"},{id:"heart",name:"Heart",shape:"heart"},{id:"diamond",name:"Diamond",shape:"diamond"},{id:"hex",name:"Hexagon",shape:"hex"},{id:"scallop",name:"Scallop",shape:"scallop"},{id:"rounded",name:"Soft Frame",shape:"rounded"}];
+function renderQuickShapePresets(){
+ const grid=$("quickShapeGrid");if(!grid||grid.dataset.bound)return;
+ grid.innerHTML=QUICK_SHAPE_PRESETS.map(item=>'<button type="button" class="quick-shape-choice" data-quick-shape="'+item.id+'" aria-pressed="'+(selectedQuickPresetId===item.id?'true':'false')+'"><span class="quick-shape-glyph" data-shape="'+item.shape+'" aria-hidden="true"></span><span>'+item.name+'</span></button>').join('');
+ grid.addEventListener("click",event=>{
+  const button=event.target.closest("[data-quick-shape]");if(!button)return;
+  selectedQuickPresetId=button.dataset.quickShape;selectedPhotoFrameIndex=null;selectedFrameVariation="template";
+  grid.querySelectorAll("[data-quick-shape]").forEach(item=>item.setAttribute("aria-pressed",String(item.dataset.quickShape===selectedQuickPresetId)));
+  updatePhotoShapeSelection();drawCard();greetingCreatedTracked=false;
+ });
+ grid.dataset.bound="true";
+}
+renderQuickShapePresets();
 function updatePhotoShapeSelection(){
  const root=$("photoShapeCollections");
  if(root)root.querySelectorAll("[data-photo-shape-index]").forEach(button=>button.setAttribute("aria-pressed",String(selectedPhotoFrameIndex===Number(button.dataset.photoShapeIndex))));
@@ -855,10 +884,9 @@ function renderPhotoShapeCollections(){
  root.addEventListener('click',event=>{
   const button=event.target.closest('[data-photo-shape-index]');if(!button)return;
   const index=Number(button.dataset.photoShapeIndex);if(!Number.isInteger(index)||index<0||index>=PHOTO_FRAME_NAMES.length)return;
-  selectedPhotoFrameIndex=index;selectedFrameVariation="template";
+  selectedPhotoFrameIndex=index;selectedFrameVariation="template";selectedQuickPresetId=null;
+  $("quickShapeGrid")?.querySelectorAll("[data-quick-shape]").forEach(item=>item.setAttribute("aria-pressed","false"));
   updatePhotoShapeSelection();drawCard();greetingCreatedTracked=false;
-  // A later-loaded shape stays selected, but both chooser lists collapse to their first 10.
-  resetChooserListsToFirstBatch();
   returnToGreetingCardPreview();
  });
  const more=$('photoShapeLoadMore');
@@ -902,6 +930,11 @@ function photoSpec(t){
  // clear of the title, message, footer and safe border.
  // Keep template dual-photo compositions only for their default frame.
  const dual=!hasExplicitPhotoShape&&templateIndex%4===0;
+ if(selectedQuickPresetId){
+  const preset=QUICK_SHAPE_PRESETS.find(item=>item.id===selectedQuickPresetId),quickShape=preset?preset.shape:"rounded";
+  const dimensions=quickShape==="circle"?{x:370,y:405,w:460,h:460}:quickShape==="oval"?{x:405,y:405,w:390,h:545}:{x:275,y:420,w:650,h:545};
+  return {shape:quickShape,r:30,...dimensions,dual:false,index,quickPreset:selectedQuickPresetId};
+ }
  const shape=PHOTO_FRAME_SHAPES[index]||"rounded";
  if(dual)return {shape,r:30,x:260,y:420,w:470,h:540,dual:true,index};
  return {shape,r:30,x:190,y:420,w:820,h:545,dual:false,index};
