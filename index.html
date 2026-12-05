@@ -111,6 +111,22 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 .template-check{right:10px;top:9px;font-size:15px}
 @media(max-width:560px){.template-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.template-choice{min-height:98px;padding:8px;gap:7px;border-radius:12px}.template-choice[aria-pressed="true"]{padding:7px}.template-thumb{width:48px;min-width:48px;border-radius:7px}.template-name{font-size:11px;line-height:1.3}.template-meta{font-size:9px;line-height:1.3}.template-concept{display:none}.template-copy{padding-right:7px;gap:3px}.template-check{right:6px;top:5px;font-size:12px}.template-load-more{width:100%;margin-top:12px}}
 .frame-shape-name{position:absolute;z-index:2;left:3px;right:3px;bottom:4px;padding:2px 3px;border-radius:4px;background:#06150fd9;color:#fff2cf;font:700 7px/1.15 "DM Sans",Arial,sans-serif;text-align:center;letter-spacing:.2px;text-transform:uppercase;overflow-wrap:anywhere}.template-thumb{isolation:isolate}.upload-spinner{display:inline-block;width:13px;height:13px;margin-right:8px;border:2px solid rgba(232,211,156,.35);border-top-color:#e8d39c;border-radius:50%;vertical-align:-2px;animation:uploadspin .7s linear infinite}@keyframes uploadspin{to{transform:rotate(360deg)}}
+/* Independent photo-shape collections: grouped, compact and progressively revealed. */
+.photo-shape-field{padding:15px;border:1px solid #d9bd7955;border-radius:15px;background:linear-gradient(145deg,#ffffff0a,#ffffff03)}
+.photo-shape-collections{display:grid;gap:9px}
+.photo-shape-group{border:1px solid #718b7555;border-radius:12px;background:#071d16;overflow:hidden}
+.photo-shape-group summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;color:#f5e5bd;font-size:12px;font-weight:800;cursor:pointer;list-style:none}
+.photo-shape-group summary::-webkit-details-marker{display:none}
+.photo-shape-group summary:after{content:"＋";color:var(--gold);font-size:16px}
+.photo-shape-group[open] summary:after{content:"−"}
+.photo-shape-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 9px 10px}
+.photo-shape-choice{display:flex;align-items:center;gap:8px;min-width:0;min-height:47px;padding:7px 9px;border:1px solid #66816e77;border-radius:9px;background:#0b2a1e;color:#fff9ed;text-align:left;font-size:10px;font-weight:700;cursor:pointer}
+.photo-shape-choice[aria-pressed="true"]{border:2px solid var(--gold);padding:6px 8px;background:#17442f;box-shadow:0 0 0 2px #d9bb7022}
+.photo-shape-glyph{width:25px;height:29px;flex:none;display:grid;place-items:center;color:#f0d9a0;font-size:20px;line-height:1}
+.photo-shape-choice span:last-child{overflow-wrap:anywhere}
+.photo-shape-more{grid-column:1/-1;width:100%;min-height:36px;margin:2px 0 0;padding:8px 12px;font-size:10px}
+@media(max-width:420px){.photo-shape-field{padding:11px}.photo-shape-options{gap:6px;padding-inline:7px}.photo-shape-choice{min-height:44px;padding:6px;font-size:9px;gap:6px}.photo-shape-glyph{width:22px;font-size:18px}}
+
 
 
 /* Desktop / laptop layout: expand to the available Chrome viewport.
@@ -204,6 +220,12 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
    <div class="template-grid" id="templateGrid" aria-label="Choose from 100+ Free Christmas card templates"></div>
    <button class="template-load-more" id="templateLoadMore" type="button">Load More Designs · 10 / 100</button>
    <div class="status" id="templateStatus" aria-live="polite">Template 01 · Selected</div>
+  </div>
+  <div class="field photo-shape-field" id="photoShapeField">
+   <label>Choose Your Photo Shape <span class="ml" lang="ml">· ഫോട്ടോ ഫ്രെയിം തിരഞ്ഞെടുക്കുക</span></label>
+   <p class="help">Choose a frame independently of your card template. Open a collection and select the shape you like.</p>
+   <div class="photo-shape-collections" id="photoShapeCollections" aria-label="100 photo frame shapes"></div>
+   <div class="status" id="photoShapeStatus" aria-live="polite">Photo shape follows your selected card design until you choose a frame here.</div>
   </div>
   <div class="field">
    <label for="photoInput">Add Your Photo <span class="ml" lang="ml">· നിങ്ങളുടെ ഫോട്ടോ ചേർക്കുക</span></label>
@@ -686,15 +708,71 @@ const FRAME_SYSTEM=Object.freeze({
 const PHOTO_FRAME_SHAPES=["arch","circle","oval","diamond","hex","shield","heart","star","scallop","ticket","capsule","octagon","leaf","notched","cross","pentagon","heptagon","decagon","parallelogram","trapezoid","cloud","burst","quatrefoil","tombstone","wave","bookmark","kite","shield2","round-arch","rounded","rounded-scallop","arch-window","double-arch","pointed-arch","shield-pointed","bracket","concave","wave-top","wave-bottom","ribbon","crest","hex-rounded","leaf-tall","diamond-cut","notched-arch","crown","scallop-oval","ticket-corner","cross-medallion","teardrop","custom-01","custom-02","custom-03","custom-04","custom-05","custom-06","custom-07","custom-08","custom-09","custom-10","custom-11","custom-12","custom-13","custom-14","custom-15","custom-16","custom-17","custom-18","custom-19","custom-20","custom-21","custom-22","custom-23","custom-24","custom-25","custom-26","custom-27","custom-28","custom-29","custom-30","custom-31","custom-32","custom-33","custom-34","custom-35","custom-36","custom-37","custom-38","custom-39","custom-40","custom-41","custom-42","custom-43","custom-44","custom-45","custom-46","custom-47","custom-48","custom-49","custom-50"];
 const PHOTO_FRAME_NAMES=["Arch","Circle","Oval","Diamond","Hexagon","Shield","Heart","Star","Scalloped","Ticket","Capsule","Octagon","Leaf","Notched","Cross","Pentagon","Heptagon","Decagon","Parallelogram","Trapezoid","Cloud","Starburst","Quatrefoil","Tombstone","Wave","Bookmark","Kite","Shield Crest","Round Arch","Soft Rectangle","Rounded Scallop","Cathedral Arch","Double Arch","Pointed Arch","Pointed Shield","Bracket","Concave","Wave Top","Wave Bottom","Ribbon","Crest","Rounded Hexagon","Tall Leaf","Cut Diamond","Notched Arch","Crown","Scalloped Oval","Ticket Corner","Cross Medallion","Teardrop","Baroque Fan","Gothic Rose","Sunray Cameo","Lattice Arch","Petal Frame","Chevron Crest","Crown Jewel","Ripple Oval","Compass Star","Fluted Arch","Scallop Shield","Prism Window","Flame Medallion","Art Deco Step","Ribbon Portal","Lotus Window","Mosaic Halo","Fan Shell","Radiant Cameo","Pearl Gateway","Regal Point","Trellis Arch","Orbit Frame","Bloom Shield","Aurora Portal","Gilded Arch","Dahlia Cameo","Celestial Window","Sculpted Oval","Heritage Crest","Deco Sun","Petal Cathedral","Halo Shield","Wave Cameo","Royal Portal","Marquise Frame","Prism Crest","Fan Arch","Luxe Medallion","Ornate Gateway","Floral Portal","Crescent Cameo","Diamond Lattice","Radiant Shield","Vintage Arch","Lotus Cameo","Imperial Window","Jewel Crest","Grand Portal","Signature Frame"];
 renderTemplateChoices();
+let selectedPhotoFrameIndex = null;
+const PHOTO_SHAPE_GROUPS = [
+ {title:"Classic & Elegant",icon:"◯",start:0,end:10},
+ {title:"Geometric Shapes",icon:"◇",start:10,end:20},
+ {title:"Artistic & Creative",icon:"♡",start:20,end:30},
+ {title:"Premium Decorative",icon:"✧",start:30,end:40},
+ {title:"Christmas Special",icon:"❄",start:40,end:50},
+ {title:"Modern Photography",icon:"▣",start:50,end:60},
+ {title:"Nature Inspired",icon:"❧",start:60,end:70},
+ {title:"Luxury & Royal",icon:"♛",start:70,end:80},
+ {title:"Contemporary Shapes",icon:"⬡",start:80,end:90},
+ {title:"Special Premium",icon:"✦",start:90,end:100}
+];
+function renderPhotoShapeCollections(){
+ const root=$('photoShapeCollections');if(!root||root.dataset.bound)return;
+ root.dataset.bound='true';
+ PHOTO_SHAPE_GROUPS.forEach((group,groupIndex)=>{
+  const details=document.createElement('details');details.className='photo-shape-group';if(groupIndex===0)details.open=true;
+  const summary=document.createElement('summary');summary.textContent=group.title+' · '+(group.end-group.start)+' designs';details.appendChild(summary);
+  const options=document.createElement('div');options.className='photo-shape-options';options.dataset.group=String(groupIndex);
+  const renderOptions=(from,to)=>{
+   for(let i=from;i<to;i++){
+    const button=document.createElement('button');button.type='button';button.className='photo-shape-choice';button.dataset.photoShapeIndex=String(i);
+    button.setAttribute('aria-pressed',String(selectedPhotoFrameIndex===i));
+    const glyph=document.createElement('span');glyph.className='photo-shape-glyph';glyph.textContent=group.icon;
+    const label=document.createElement('span');label.textContent=PHOTO_FRAME_NAMES[i]||('Shape '+(i+1));
+    button.append(glyph,label);options.appendChild(button);
+   }
+  };
+  const initial=Math.min(group.start+5,group.end);renderOptions(group.start,initial);
+  if(initial<group.end){
+   const more=document.createElement('button');more.type='button';more.className='template-load-more photo-shape-more';more.textContent='Load More Shapes · 5 / 10';
+   more.addEventListener('click',()=>{
+    if(more.disabled)return;more.disabled=true;more.classList.add('is-loading');more.textContent='Loading shapes…';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     renderOptions(initial,group.end);more.remove();
+    }));
+   });
+   options.appendChild(more);
+  }
+  details.appendChild(options);root.appendChild(details);
+ });
+ root.addEventListener('click',event=>{
+  const button=event.target.closest('[data-photo-shape-index]');if(!button)return;
+  const index=Number(button.dataset.photoShapeIndex);if(!Number.isInteger(index)||index<0||index>=PHOTO_FRAME_NAMES.length)return;
+  selectedPhotoFrameIndex=index;
+  root.querySelectorAll('[data-photo-shape-index]').forEach(item=>item.setAttribute('aria-pressed',String(Number(item.dataset.photoShapeIndex)===index)));
+  $('photoShapeStatus').textContent='Selected photo shape: '+PHOTO_FRAME_NAMES[index];
+  drawCard();greetingCreatedTracked=false;
+ });
+}
+renderPhotoShapeCollections();
 function photoFrameName(t){const i=Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:Math.max(0,templates.findIndex(item=>item.id===t.id));return PHOTO_FRAME_NAMES[i]||'Portrait';}
 function photoSpec(t){
- const index=Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:Math.max(0,templates.findIndex(item=>item.id===t.id));
- // Give the uploaded portrait a larger, consistent display area. Selected designs
- // use a second, differently cropped frame to create a two-scene composition.
- const dual=index%4===0;
- const shape=PHOTO_FRAME_SHAPES[index]||'rounded';
- if(dual)return {shape,r:30,x:260,y:420,w:470,h:560,dual:true,index};
- return {shape,r:30,x:300,y:390,w:600,h:620,dual:false,index};
+ const templateIndex=Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:Math.max(0,templates.findIndex(item=>item.id===t.id));
+ const index=Number.isInteger(selectedPhotoFrameIndex)?selectedPhotoFrameIndex:templateIndex;
+ // A visitor-selected photo shape is independent of the card template and uses
+ // one generous portrait opening. The template's original layout remains the default.
+ if(Number.isInteger(selectedPhotoFrameIndex)){
+  return {shape:PHOTO_FRAME_SHAPES[index]||'rounded',r:30,x:300,y:390,w:600,h:620,dual:false,index};
+ }
+ const dual=templateIndex%4===0;
+ const shape=PHOTO_FRAME_SHAPES[templateIndex]||'rounded';
+ if(dual)return {shape,r:30,x:260,y:420,w:470,h:560,dual:true,index:templateIndex};
+ return {shape,r:30,x:300,y:390,w:600,h:620,dual:false,index:templateIndex};
 }
 function clipToSideRails(c){
  const r=FRAME_SYSTEM.rows.rails;c.beginPath();
