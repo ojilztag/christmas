@@ -807,13 +807,13 @@ function customPhotoShapePoints(index,count=64){
  return points;
 }
 function traceCustomPhotoShape(c,x,y,w,h,shape){
- const match=String(shape||'').match(/^custom-(\\d{2})$/),index=match?Number(match[1])-1:0;
+ const match=String(shape||'').match(/^custom-(\d{2})$/),index=match?Number(match[1])-1:0;
  customPhotoShapePoints(index,96).forEach((point,i)=>{const px=x+point.x*w,py=y+point.y*h;if(i===0)c.moveTo(px,py);else c.lineTo(px,py)});
  c.closePath();
 }
 function applyPhotoShapeGlyphs(root=document){
  root.querySelectorAll('.photo-shape-glyph[data-shape^="custom-"]').forEach(glyph=>{
-  const match=glyph.dataset.shape.match(/^custom-(\\d{2})$/);if(!match)return;
+  const match=glyph.dataset.shape.match(/^custom-(\d{2})$/);if(!match)return;
   const points=customPhotoShapePoints(Number(match[1])-1,48);
   glyph.style.clipPath='polygon('+points.map(p=>(p.x*100).toFixed(2)+'% '+(p.y*100).toFixed(2)+'%').join(',')+')';
   glyph.style.borderRadius='0';
