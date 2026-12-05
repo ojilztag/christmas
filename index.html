@@ -1088,7 +1088,7 @@ backgroundMusic.addEventListener('timeupdate',()=>{
  const prompt=document.getElementById('musicStopPrompt');
  if(prompt)prompt.classList.add('open');
 });
-const stopMusicPrompt=document.getElementById('stopMusicPromptButton');
+const stopMusicPrompt=document.getElementById('stopMusicPromptYes');
 if(stopMusicPrompt)stopMusicPrompt.addEventListener('click',()=>{
  musicPermanentlyStopped=true;
  localStorage.setItem(MUSIC_STOP_KEY,'yes');
@@ -1097,6 +1097,12 @@ if(stopMusicPrompt)stopMusicPrompt.addEventListener('click',()=>{
  if(prompt)prompt.classList.remove('open');
  removeFirstMusicGestureListeners();
  updateMusicLabel();
+});
+const continueMusicPrompt=document.getElementById('stopMusicPromptNo');
+if(continueMusicPrompt)continueMusicPrompt.addEventListener('click',()=>{
+ const prompt=document.getElementById('musicStopPrompt');
+ if(prompt)prompt.classList.remove('open');
+ // No means keep the current music playing and return to the page.
 });
 
 backgroundMusic.loop = true;
@@ -1251,13 +1257,18 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
 #musicStopPrompt .music-stop-card{width:min(360px,100%);padding:25px 22px;border:1px solid #d9bd79;border-radius:20px;background:linear-gradient(145deg,#103c2a,#071d16);color:#fff9ed;text-align:center;box-shadow:0 20px 70px #0008}
 #musicStopPrompt h2{margin:0 0 10px;color:#f5e5bd;font:700 23px Georgia,serif}
 #musicStopPrompt p{margin:0 0 20px;color:#d9e4dc;font-size:13px;line-height:1.6}
-#stopMusicPromptButton{width:100%;min-height:50px;border:0;border-radius:12px;background:linear-gradient(135deg,#f7e7b7,#d9b45f);color:#172519;font-weight:800;font-size:15px;cursor:pointer}
+#musicStopPrompt .music-stop-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#musicStopPrompt .music-stop-actions button{width:100%;min-height:50px;border:1px solid #d9bd79;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}
+#stopMusicPromptYes{background:linear-gradient(135deg,#f7e7b7,#d9b45f);color:#172519}
+#stopMusicPromptNo{background:#071d16;color:#f5e5bd}
 </style>
 <div id="musicStopPrompt" role="dialog" aria-modal="true" aria-labelledby="musicStopPromptTitle">
  <div class="music-stop-card">
-  <h2 id="musicStopPromptTitle">Enjoying the Music?</h2>
-  <p>Tap below if you wish to stop the background music.</p>
-  <button id="stopMusicPromptButton" type="button">Stop Music</button>
+  <h2 id="musicStopPromptTitle">Would You Like to Stop the Music?</h2>
+  <div class="music-stop-actions">
+   <button id="stopMusicPromptYes" type="button">Yes</button>
+   <button id="stopMusicPromptNo" type="button">No</button>
+  </div>
  </div>
 </div>
 </body></html>
