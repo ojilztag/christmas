@@ -323,7 +323,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
   <div class="modal-actions"><button class="btn btn-outline" id="cancelCrop" type="button">Cancel</button><button class="btn btn-gold" id="applyCrop" type="button">Set This Photo</button></div>
  </div>
 </div>
-<div class="modal" id="previewModal" role="dialog" aria-modal="true"><div class="modal-box"><button class="btn btn-outline" id="closePreview" type="button">Close ✕</button><img class="full-image" id="bigCard" alt="Full-size Christmas greeting card"></div></div>
+<div class="modal" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle"><div class="modal-box"><h2 id="previewModalTitle">Greeting Card Preview</h2><img class="full-image" id="bigCard" alt="Full-size Christmas greeting card"><div class="modal-actions"><button class="btn btn-outline" id="previewPrevious" type="button">← Previous</button><button class="btn btn-outline" id="previewNext" type="button">Next →</button></div><button class="btn btn-outline" id="closePreview" type="button">Close ✕</button></div></div>
 <script>
 const $=id=>document.getElementById(id),canvas=$('card'),ctx=canvas.getContext('2d');
 let greetingRenderReady=false,greetingGenerationBusy=false;function updateGreetingActions(){const b=$('share');if(b){const disabled=!greetingRenderReady||greetingGenerationBusy;b.disabled=disabled;b.setAttribute('aria-disabled',String(disabled));b.classList.toggle('is-generating',greetingGenerationBusy);b.textContent=greetingGenerationBusy?'Generating…':'↗ Share Greeting'}}function finishInitialLoad(){greetingRenderReady=true;updateGreetingActions();if(!$('mainStatus').textContent)$('mainStatus').textContent='✓ Greeting card is ready. You can now share the link.'}
@@ -1284,7 +1284,31 @@ $('message').addEventListener('input',()=>{enforceMessageLimit();drawCard()});
 $('recipientName').addEventListener('input',drawCard);
 $('senderName').addEventListener('input',drawCard);
 function normalisePhone(v){let n=String(v||'').replace(/[^0-9]/g,'');if(n.length===10)n='91'+n;if(n.length<10||n.length>15)return '';return n}
-$('share').onclick=async()=>{if(!greetingRenderReady||greetingGenerationBusy)return;try{markGreetingCreated();const shareUrl='https://greetings.ojilztag.com/';const text='🎄Create A Personalized Greeting Card And Share Your Heartfelt Wishes With The People Who Matter Most. ❤️\n\n💌 നിങ്ങളുടെ Greeting Card 🎨 Free 100+ Premium Designs-ൽ നിന്ന് മനോഹരമായ കാർഡ് തയ്യാറാക്കാം!\n\n👉 '+shareUrl+'\n\nഇത് നിങ്ങളുടെ പ്രിയപ്പെട്ടവർക്കു Share ചെയ്യൂ! 👍\n\nThank You ❤️';trackEvent('share_started',{channel:'share-link'});if(navigator.share){setStatus('mainStatus','Share the greeting-card link with your loved ones…');await navigator.share({title:'Create Your Own Greeting Card',text});trackEvent('share_completed',{channel:'share-link'});setStatus('mainStatus','✓ Greeting link shared.')}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);trackEvent('share_completed',{channel:'share-link'});setStatus('mainStatus','✓ Greeting message and link copied. Paste them into WhatsApp or another app.')}else{window.prompt('Copy and share this greeting message:',text);trackEvent('share_completed',{channel:'share-link'});setStatus('mainStatus','Copy the greeting message and share it with your loved ones.');}}catch(e){if(e.name==='AbortError')trackEvent('share_cancelled',{channel:'share-link'});else setStatus('mainStatus','Share failed: '+e.message)}};$('closePreview').onclick=()=>$('previewModal').classList.remove('open');
+$('share').onclick=async()=>{if(!greetingRenderReady||greetingGenerationBusy)return;try{markGreetingCreated();const shareUrl='https://greetings.ojilztag.com/';const text='🎄Create A Personalized Greeting Card And Share Your Heartfelt Wishes With The People Who Matter Most. ❤️\n\n💌 നിങ്ങളുടെ Greeting Card 🎨 Free 100+ Premium Designs-ൽ നിന്ന് മനോഹരമായ കാർഡ് തയ്യാറാക്കാം!\n\n👉 '+shareUrl+'\n\nഇത് നിങ്ങളുടെ പ്രിയപ്പെട്ടവർക്കു Share ചെയ്യൂ! 👍\n\nThank You ❤️';trackEvent('share_started',{channel:'share-link'});if(navigator.share){setStatus('mainStatus','Share the greeting-card link with your loved ones…');await navigator.share({title:'Create Your Own Greeting Card',text});trackEvent('share_completed',{channel:'share-link'});setStatus('mainStatus','✓ Greeting link shared.')}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);trackEvent('share_completed',{channel:'share-link'});setStatus('mainStatus','✓ Greeting message and link copied. Paste them into WhatsApp or another app.')}else{window.prompt('Copy and share this greeting message:',text);trackEvent('share_completed',{channel:'share-link'});setStatus('mainStatus','Copy the greeting message and share it with your loved ones.');}}catch(e){if(e.name==='AbortError')trackEvent('share_cancelled',{channel:'share-link'});else setStatus('mainStatus','Share failed: '+e.message)}};
+function syncFullCardPreview(){
+ const modal=$('previewModal'),image=$('bigCard');
+ if(!modal||!image)return;
+ try{image.src=canvas.toDataURL('image/png');}catch(error){setStatus('mainStatus','Preview could not be opened. Please try again.');return;}
+ modal.classList.add('open');
+}
+function movePreviewTemplate(direction){
+ const next=(selectedTemplateIndex+direction+templates.length)%templates.length;
+ const item=templates[next];
+ activeTemplate=item;selectedTemplateIndex=next;
+ Object.assign(design,{name:item.name,a:item.bg,b:item.bg2,gold:item.accent});
+ $('previewTemplateName').textContent=String(next+1).padStart(2,'0')+' · '+item.name;
+ $('previewConcept').textContent=item.conceptEn;
+ $('templateStatus').textContent='Template '+String(next+1).padStart(2,'0')+' · '+item.name+' selected';
+ $('templateGrid')?.querySelectorAll('[data-template-index]').forEach(button=>button.setAttribute('aria-pressed',Number(button.dataset.templateIndex)===next?'true':'false'));
+ drawCard();greetingCreatedTracked=false;syncFullCardPreview();
+}
+$('card').addEventListener('click',syncFullCardPreview);
+$('closePreview').onclick=()=>$('previewModal').classList.remove('open');
+$('previewPrevious').onclick=()=>movePreviewTemplate(-1);
+$('previewNext').onclick=()=>movePreviewTemplate(1);
+$('previewModal').addEventListener('click',event=>{if(event.target===$('previewModal'))$('previewModal').classList.remove('open');});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')$('previewModal').classList.remove('open');});
+
 // Background music file: upload it to /christmas-background.mp3 in this repository.
 const backgroundMusic = new Audio();
 backgroundMusic.preload = 'none';
