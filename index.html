@@ -1082,6 +1082,17 @@ const MUSIC_STOP_KEY='ojilztag_music_stopped';
 let musicStopPromptShown=false;
 let musicPermanentlyStopped=localStorage.getItem(MUSIC_STOP_KEY)==='muted'||localStorage.getItem(MUSIC_STOP_KEY)==='yes';
 if(musicPermanentlyStopped){backgroundMusic.muted=true;}
+function lockMusicControls(locked){
+ const button=document.getElementById('musicBtn');
+ const slider=document.getElementById('musicVolume');
+ if(button){button.disabled=locked;button.setAttribute('aria-disabled',String(locked));}
+ if(slider){slider.disabled=locked;slider.setAttribute('aria-disabled',String(locked));}
+ if(locked){
+  const label=document.getElementById('musicLabel');
+  if(label)label.textContent='Music Muted';
+ }
+}
+if(musicPermanentlyStopped)lockMusicControls(true);
 backgroundMusic.addEventListener('timeupdate',()=>{
  if(musicPermanentlyStopped||musicStopPromptShown||backgroundMusic.currentTime<15)return;
  musicStopPromptShown=true;
@@ -1119,6 +1130,7 @@ async function startBackgroundMusic(){
  }
 }
 function toggleMusic(){
+ if(musicPermanentlyStopped)return;
  if(backgroundMusic.paused){startBackgroundMusic();return}
  backgroundMusic.muted = !backgroundMusic.muted;
  updateMusicLabel();
@@ -1268,6 +1280,7 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
   // Yes: keep the music playing and return to the page.
   musicPermanentlyStopped=false;
   localStorage.removeItem(MUSIC_STOP_KEY);
+  lockMusicControls(false);
   backgroundMusic.muted=false;
   prompt.classList.remove('open');
   if(backgroundMusic.paused)startBackgroundMusic();
@@ -1278,9 +1291,13 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
   musicPermanentlyStopped=true;
   localStorage.setItem(MUSIC_STOP_KEY,'muted');
   backgroundMusic.muted=true;
+  lockMusicControls(true);
   prompt.classList.remove('open');
   updateMusicLabel();
  });
 })();
 </script>
+<style id="music-muted-control-lock">
+#musicBtn:disabled,#musicVolume:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.45)}
+</style>
 </body></html>
