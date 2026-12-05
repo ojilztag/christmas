@@ -1385,7 +1385,14 @@ $('musicBtn').onclick=()=>{
  toggleMusic();
 };
 $('musicLabel').textContent='Tap to Play Music';
-function stopBackgroundMusic(){\n if(!backgroundMusic.paused){backgroundMusic.pause();}\n updateMusicLabel();\n}\n// Never keep audio playing when the visitor leaves or backgrounds the browser.\n// Playback does not resume automatically on return; a fresh user gesture is required.\ndocument.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stopBackgroundMusic();});\nwindow.addEventListener('pagehide',stopBackgroundMusic);
+function stopBackgroundMusic(){
+ if(!backgroundMusic.paused){backgroundMusic.pause();}
+ updateMusicLabel();
+}
+// Never keep audio playing when the visitor leaves or backgrounds the browser.
+// Playback does not resume automatically on return; a fresh user gesture is required.
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stopBackgroundMusic();});
+window.addEventListener('pagehide',stopBackgroundMusic);
 const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!reduceMotion){for(let i=0;i<18;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%5?'❄':'✦';f.style.left=Math.random()*100+'%';f.style.animationDuration=(14+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.fontSize=(8+Math.random()*12)+'px';$('snow').append(f)}}
 trackEvent('page_view');
