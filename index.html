@@ -112,13 +112,13 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 @media(max-width:560px){.template-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.template-choice{min-height:98px;padding:8px;gap:7px;border-radius:12px}.template-choice[aria-pressed="true"]{padding:7px}.template-thumb{width:48px;min-width:48px;border-radius:7px}.template-name{font-size:11px;line-height:1.3}.template-meta{font-size:9px;line-height:1.3}.template-concept{display:none}.template-copy{padding-right:7px;gap:3px}.template-check{right:6px;top:5px;font-size:12px}.template-load-more{width:100%;margin-top:12px}}
 .frame-shape-name{position:absolute;z-index:2;left:3px;right:3px;bottom:4px;padding:2px 3px;border-radius:4px;background:#06150fd9;color:#fff2cf;font:700 7px/1.15 "DM Sans",Arial,sans-serif;text-align:center;letter-spacing:.2px;text-transform:uppercase;overflow-wrap:anywhere}.template-thumb{isolation:isolate}.upload-spinner{display:inline-block;width:13px;height:13px;margin-right:8px;border:2px solid rgba(232,211,156,.35);border-top-color:#e8d39c;border-radius:50%;vertical-align:-2px;animation:uploadspin .7s linear infinite}@keyframes uploadspin{to{transform:rotate(360deg)}}
 /* Photo-shape catalogue mirrors the template chooser: 10 visible, then Load More. */
-.photo-shape-collections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.photo-frame-variations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px}.photo-frame-variation{min-height:44px;border:1px solid #8a9c8755;border-radius:11px;background:linear-gradient(145deg,#0b261d,#071a14);color:#fff6df;font-size:11px;font-weight:800;cursor:pointer;padding:9px 8px}.photo-frame-variation[aria-pressed="true"]{border:2px solid var(--gold);padding:8px;background:linear-gradient(145deg,#17442f,#102d21);box-shadow:0 0 0 2px #d9bb7040}.photo-shape-collections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .photo-shape-choice{min-height:104px;flex-direction:column;justify-content:center;gap:7px;padding:10px;text-align:center;font-size:11px}
 .photo-shape-glyph{width:62px;height:72px;flex:none;border:1px solid #d9bd7977;background:linear-gradient(145deg,#173d30,#081c15);box-shadow:inset 0 0 0 4px #ffffff0b;border-radius:9px}
 .photo-shape-choice[aria-pressed="true"]{border:2px solid var(--gold);padding:9px;background:linear-gradient(145deg,#17442f,#102d21);box-shadow:0 0 0 2px #d9bb7040,0 5px 16px #0003}
 .photo-shape-choice span:last-child{font-size:11px;line-height:1.35}
 .photo-shape-load-more{margin-top:12px}
-@media(max-width:420px){.photo-shape-collections{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.photo-shape-choice{min-height:96px;padding:8px}.photo-shape-glyph{width:54px;height:64px}}
+@media(max-width:420px){.photo-frame-variations{gap:7px}.photo-frame-variation{min-height:42px;font-size:10px;padding:8px 6px}.photo-shape-collections{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.photo-shape-choice{min-height:96px;padding:8px}.photo-shape-glyph{width:54px;height:64px}}
 /* Compact getting-started roadmap for first-time visitors. */
 .creation-roadmap{margin:0 0 14px;padding:12px;border:1px solid #d9bd7977;border-radius:14px;background:linear-gradient(145deg,#102f25,#091d17);box-shadow:0 6px 16px #0002;color:#fff6df}
 .roadmap-heading{display:flex;align-items:center;gap:9px;padding-bottom:8px;border-bottom:1px solid #d9bd7938}
@@ -282,7 +282,14 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
   </div>
   <div class="field photo-shape-field" id="photoShapeField">
    <label>Choose Your Photo Shape <span class="ml" lang="ml">· ഫോട്ടോ ഫ്രെയിം തിരഞ്ഞെടുക്കുക</span></label>
-   <p class="help">Browse 100 unique photo frames. The first 10 appear below; select Load More to reveal the next 10 designs.</p>
+   <p class="help">Choose a quick frame variation, or browse all 100 unique photo shapes below.</p>
+   <div class="photo-frame-variations" id="photoFrameVariations" aria-label="Quick photo frame variations">
+    <button class="photo-frame-variation" type="button" data-frame-variation="circle" aria-pressed="false">Circle</button>
+    <button class="photo-frame-variation" type="button" data-frame-variation="square" aria-pressed="false">Square</button>
+    <button class="photo-frame-variation" type="button" data-frame-variation="tall-oval" aria-pressed="false">Tall Oval</button>
+    <button class="photo-frame-variation" type="button" data-frame-variation="double-circle" aria-pressed="false">Double Circle</button>
+    <button class="photo-frame-variation" type="button" data-frame-variation="template" aria-pressed="true">Template Default</button>
+   </div>
    <div class="photo-shape-collections" id="photoShapeCollections" aria-label="100 photo frame shapes"></div>
    <button class="template-load-more photo-shape-load-more" id="photoShapeLoadMore" type="button">Load More Shapes · 10 / 100</button>
    <div class="status" id="photoShapeStatus" aria-live="polite">Photo shape follows your selected card design until you choose a frame here.</div>
@@ -775,6 +782,8 @@ const PHOTO_FRAME_SHAPES=["arch","circle","oval","diamond","hex","shield","heart
 const PHOTO_FRAME_NAMES=["Arch","Circle","Oval","Diamond","Hexagon","Shield","Heart","Star","Scalloped","Ticket","Capsule","Octagon","Leaf","Notched","Cross","Pentagon","Heptagon","Decagon","Parallelogram","Trapezoid","Cloud","Starburst","Quatrefoil","Tombstone","Wave","Bookmark","Kite","Shield Crest","Round Arch","Soft Rectangle","Rounded Scallop","Cathedral Arch","Double Arch","Pointed Arch","Pointed Shield","Bracket","Concave","Wave Top","Wave Bottom","Ribbon","Crest","Rounded Hexagon","Tall Leaf","Cut Diamond","Notched Arch","Crown","Scalloped Oval","Ticket Corner","Cross Medallion","Teardrop","Baroque Fan","Gothic Rose","Sunray Cameo","Lattice Arch","Petal Frame","Chevron Crest","Crown Jewel","Ripple Oval","Compass Star","Fluted Arch","Scallop Shield","Prism Window","Flame Medallion","Art Deco Step","Ribbon Portal","Lotus Window","Mosaic Halo","Fan Shell","Radiant Cameo","Pearl Gateway","Regal Point","Trellis Arch","Orbit Frame","Bloom Shield","Aurora Portal","Gilded Arch","Dahlia Cameo","Celestial Window","Sculpted Oval","Heritage Crest","Deco Sun","Petal Cathedral","Halo Shield","Wave Cameo","Royal Portal","Marquise Frame","Prism Crest","Fan Arch","Luxe Medallion","Ornate Gateway","Floral Portal","Crescent Cameo","Diamond Lattice","Radiant Shield","Vintage Arch","Lotus Cameo","Imperial Window","Jewel Crest","Grand Portal","Signature Frame"];
 renderTemplateChoices();
 let selectedPhotoFrameIndex = null;
+let selectedFrameVariation = "template";
+function updateFrameVariationButtons(){const root=$("photoFrameVariations");if(!root)return;root.querySelectorAll("[data-frame-variation]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.frameVariation===selectedFrameVariation)));}
 // Photo shapes use the same progressive 10-at-a-time chooser as templates.
 const PHOTO_SHAPE_BATCH_SIZE=10;
 let renderedPhotoShapeCount=0;
@@ -813,12 +822,15 @@ document.querySelector('.creation-roadmap')?.addEventListener('click',async even
  if(target.matches('input:not([type=file]),textarea,select'))target.focus({preventScroll:true});
 });
 function renderPhotoShapeCollections(){
+ const variations=$('photoFrameVariations');if(variations&&!variations.dataset.bound){variations.dataset.bound="true";variations.addEventListener("click",event=>{const button=event.target.closest("[data-frame-variation]");if(!button)return;selectedFrameVariation=button.dataset.frameVariation;updateFrameVariationButtons();$('photoShapeStatus').textContent=selectedFrameVariation==="template"?"Using the selected template's original photo frame.":"Selected frame variation: "+button.textContent;drawCard();greetingCreatedTracked=false;});}
+ updateFrameVariationButtons();
  const root=$('photoShapeCollections');if(!root||root.dataset.bound)return;
  root.dataset.bound='true';
  root.addEventListener('click',event=>{
   const button=event.target.closest('[data-photo-shape-index]');if(!button)return;
   const index=Number(button.dataset.photoShapeIndex);if(!Number.isInteger(index)||index<0||index>=PHOTO_FRAME_NAMES.length)return;
   selectedPhotoFrameIndex=index;
+  selectedFrameVariation="template";updateFrameVariationButtons();
   root.querySelectorAll('[data-photo-shape-index]').forEach(item=>item.setAttribute('aria-pressed',String(Number(item.dataset.photoShapeIndex)===index)));
   $('photoShapeStatus').textContent='Selected photo shape: '+PHOTO_FRAME_NAMES[index];
   drawCard();greetingCreatedTracked=false;
@@ -859,10 +871,12 @@ function photoFrameName(t){const i=Number.isInteger(t.photoFrameIndex)?t.photoFr
 function photoSpec(t){
  const templateIndex=Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:Math.max(0,templates.findIndex(item=>item.id===t.id));
  const index=Number.isInteger(selectedPhotoFrameIndex)?selectedPhotoFrameIndex:templateIndex;
- // Keep a template's dual-photo layout even when the visitor chooses a custom frame.
- // The selected shape is applied to the main frame; the secondary inset remains circular.
+ if(selectedFrameVariation==="circle")return {shape:"circle",r:30,x:320,y:420,w:560,h:560,dual:false,index,variation:"circle"};
+ if(selectedFrameVariation==="square")return {shape:"square",r:24,x:300,y:400,w:600,h:600,dual:false,index,variation:"square"};
+ if(selectedFrameVariation==="tall-oval")return {shape:"oval",r:30,x:380,y:350,w:440,h:700,dual:false,index,variation:"tall-oval"};
+ if(selectedFrameVariation==="double-circle")return {shape:"circle",r:30,x:185,y:500,w:370,h:370,dual:false,doubleCircle:true,secondary:{shape:"circle",r:24,x:645,y:500,w:370,h:370},index,variation:"double-circle"};
  const dual=templateIndex%4===0;
- const shape=PHOTO_FRAME_SHAPES[index]||'rounded';
+ const shape=PHOTO_FRAME_SHAPES[index]||"rounded";
  if(dual)return {shape,r:30,x:260,y:420,w:470,h:560,dual:true,index};
  return {shape,r:30,x:300,y:390,w:600,h:620,dual:false,index};
 }
@@ -904,6 +918,7 @@ function applyPhotoShapeGlyphs(root=document){
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();if(p.shape&&p.shape.startsWith('custom-')){traceCustomPhotoShape(c,x,y,w,h,p.shape);return;}
  switch(p.shape){
+ case 'square':c.rect(x,y,w,h);break;
  case 'circle':case 'oval':c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);break;
  case 'shield':c.moveTo(x+w*.5,y);c.lineTo(x+w,y+h*.12);c.lineTo(x+w*.9,y+h*.68);c.quadraticCurveTo(x+w*.78,y+h*.9,x+w*.5,y+h);c.quadraticCurveTo(x+w*.22,y+h*.9,x+w*.1,y+h*.68);c.lineTo(x,y+h*.12);c.closePath();break;
  case 'ticket':{const r=Math.min(34,h*.09);c.roundRect(x,y,w,h,r);c.moveTo(x,y+h*.32);c.arc(x,y+h*.32,r,Math.PI*1.5,Math.PI*.5,true);c.moveTo(x+w,y+h*.32);c.arc(x+w,y+h*.32,r,Math.PI*.5,Math.PI*1.5,true);break}
@@ -983,7 +998,8 @@ function drawPhotoFrame(t){
   else{c.fillStyle=t.panel;c.fillRect(spec.x,spec.y,spec.w,spec.h);star(c,spec.x+spec.w/2,spec.y+spec.h/2-24,38,t.accent,4);c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';c.font='700 29px "DM Sans",Arial';c.fillText('YOUR PHOTO',spec.x+spec.w/2,spec.y+spec.h/2+42)}
   c.restore();c.restore();
  }
- if(p.dual){
+ if(p.doubleCircle){drawOne(p,1);drawOne(p.secondary,.82);}
+ else if(p.dual){
   drawOne(p,1);
   const inset={shape:'circle',r:24,x:650,y:590,w:285,h:285};
   drawOne(inset,.82);
@@ -1129,6 +1145,18 @@ function drawFestiveBridge(c,t,index){
  star(c,x,y,10,t.accent,8);c.fillStyle=t.ink;c.font='700 18px "DM Sans",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('2027',x,y+54);
  c.restore();
 }
+function drawTemplateSignature(c,t,index){
+ const mode=index%8,L=126,R=1074,top=615,bottom=835;c.save();c.globalAlpha=.62;c.strokeStyle=t.accent2;c.fillStyle=t.accent;c.lineWidth=3;
+ if(mode===0){[L,R].forEach(x=>{c.beginPath();c.arc(x,top,25,0,Math.PI*2);c.stroke();c.beginPath();c.arc(x,bottom,13,0,Math.PI*2);c.fill();});}
+ else if(mode===1){[L,R].forEach(x=>{for(let k=0;k<3;k++){c.beginPath();c.moveTo(x-18+k*18,top-24);c.lineTo(x-18+k*18,top+24);c.stroke();}});}
+ else if(mode===2){[L,R].forEach(x=>{star(c,x,top,23,t.accent,8);star(c,x,bottom,13,t.accent2,6);});}
+ else if(mode===3){[L,R].forEach(x=>{c.beginPath();c.roundRect(x-22,top-34,44,68,22);c.stroke();c.beginPath();c.arc(x,bottom,18,0,Math.PI*2);c.fill();});}
+ else if(mode===4){[L,R].forEach(x=>{c.beginPath();c.moveTo(x-24,top-20);c.quadraticCurveTo(x,top+24,x+24,top-20);c.stroke();c.beginPath();c.moveTo(x-24,bottom+20);c.quadraticCurveTo(x,bottom-24,x+24,bottom+20);c.stroke();});}
+ else if(mode===5){[L,R].forEach(x=>{for(let k=0;k<5;k++){c.beginPath();c.arc(x,top-26+k*13,3,0,Math.PI*2);c.fill();}});}
+ else if(mode===6){[L,R].forEach(x=>{c.beginPath();c.moveTo(x-25,top);c.lineTo(x,top-25);c.lineTo(x+25,top);c.lineTo(x,top+25);c.closePath();c.stroke();});}
+ else{[L,R].forEach(x=>{c.beginPath();c.moveTo(x-25,top-18);c.lineTo(x+25,top+18);c.moveTo(x+25,top-18);c.lineTo(x-25,top+18);c.stroke();});}
+ c.restore();
+}
 function drawCard(){
  const c=ctx,w=FRAME_SYSTEM.width,h=FRAME_SYSTEM.height,t=activeTemplate;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
  const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,t.bg);bg.addColorStop(.48,t.bg2);bg.addColorStop(1,t.bg);c.fillStyle=bg;c.fillRect(0,0,w,h);if(t.style==='multipanel'){const panels=[['#123d38',0,.0,.24,1],['#17334a',.24,0,.26,1],['#3b2c43',.50,0,.22,1],['#5a3d2b',.72,0,.28,1]];panels.forEach(([colour,x,y,pw,ph])=>{const g=c.createLinearGradient(x*w,y*h,(x+pw)*w,(y+ph)*h);g.addColorStop(0,colour);g.addColorStop(1,t.bg2);c.globalAlpha=.34;c.fillStyle=g;c.fillRect(x*w,0,pw*w,h)});c.globalAlpha=1;c.save();c.globalAlpha=.28;c.strokeStyle=t.accent;c.lineWidth=3;for(let x=288;x<w;x+=288){c.beginPath();c.moveTo(x,90);c.lineTo(x,h-90);c.stroke()}c.restore()}drawPremiumPosterFrame(c,t);
@@ -1160,7 +1188,7 @@ function drawCard(){
  const templateIndex=Math.max(0,templates.findIndex(item=>item.id===t.id));
 
  // Artwork is restricted to the side rails; photo has its own reserved row and mask.
- c.save();clipToSideRails(c);drawTemplateArt(c,t);drawFestiveBridge(c,t,templateIndex);c.restore();
+ c.save();clipToSideRails(c);drawTemplateArt(c,t);drawTemplateSignature(c,t,templateIndex);drawFestiveBridge(c,t,templateIndex);c.restore();
  drawPhotoFrame(t);
 
  const message=$('message').value.trim()||(occasion==='newyear'?'May the New Year bring fresh hope, good health and happiness.':'May love, peace and happiness fill your home this Christmas.');
