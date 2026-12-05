@@ -504,9 +504,8 @@ function renderTemplateChoices(){
   $('previewTemplateName').textContent=String(index+1).padStart(2,'0')+' · '+activeTemplate.name;
   $('previewConcept').textContent=activeTemplate.conceptEn;
   drawCard();
-  // After choosing a card design, guide the visitor directly to photo upload.
-  const photoUpload=$('photoFilePicker')||$('photoInput');
-  if(photoUpload)photoUpload.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'});
+  // Bring the selected design's photo frame into view so the change is immediately visible.
+  const previewFrame=$('card');if(previewFrame)previewFrame.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'});
   greetingCreatedTracked=false;
  });
  grid.dataset.bound='true';
@@ -756,9 +755,9 @@ function renderPhotoShapeCollections(){
   root.querySelectorAll('[data-photo-shape-index]').forEach(item=>item.setAttribute('aria-pressed',String(Number(item.dataset.photoShapeIndex)===index)));
   $('photoShapeStatus').textContent='Selected photo shape: '+PHOTO_FRAME_NAMES[index];
   drawCard();greetingCreatedTracked=false;
-  // After choosing a photo shape, take the visitor to the photo upload control.
-  const photoUpload=$('photoFilePicker')||$('photoInput');
-  if(photoUpload)photoUpload.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+  // After choosing a photo shape, return to the greeting card preview frame.
+  const previewFrame=$('card');
+  if(previewFrame)previewFrame.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
  });
 }
 renderPhotoShapeCollections();
