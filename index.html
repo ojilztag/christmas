@@ -242,7 +242,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
  <p class="intro" id="heroIntro">Create a beautiful, personalised Christmas &amp; New Year greeting card for free. Choose from 100+ free templates, add your favourite photo, write a heartfelt message and personalise it with your signature. Preview instantly, then download or share your finished card.</p>
  <div class="music-panel">
  <button class="music" id="musicBtn" type="button">♫ <span id="musicLabel">Play Christmas Bells</span></button>
- <label class="volume-control" for="musicVolume"><span>🔊 Volume</span><input id="musicVolume" type="range" min="30" max="100" value="30" step="1" aria-label="Background music volume"><output id="volumeValue" for="musicVolume">30%</output></label>
+ <label class="volume-control" for="musicVolume"><span>🔊 Volume</span><input id="musicVolume" type="range" min="10" max="100" value="10" step="1" aria-label="Background music volume"><output id="volumeValue" for="musicVolume">10%</output></label>
 </div>
 </header>
 <main class="shell">
@@ -1192,7 +1192,7 @@ backgroundMusic.addEventListener('timeupdate',()=>{
 
 backgroundMusic.loop = true;
 backgroundMusic.preload = 'auto';
-backgroundMusic.volume = 0.30;
+backgroundMusic.volume = 0.10;
 const musicVolume = $('musicVolume');
 const volumeValue = $('volumeValue');
 musicVolume.addEventListener('input',()=>{
