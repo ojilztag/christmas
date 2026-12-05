@@ -146,3 +146,17 @@ For recovery of the current approved application baseline, use **`backup/stable-
 
 **Project owner:** OJILZTAG.COM  
 **Current stable backup:** `fd057172a646f653f867a414dc8ab7302f5dd40d`
+
+## Shared photo-shape and card-template interaction rules (2026-12-05)
+
+The Photo Shape chooser and Card Template chooser follow the same interaction contract:
+
+1. Show only the first 10 visible choices on initial load. For photo shapes, this is five quick presets plus the first five catalogue shapes; the counter reflects the 100 catalogue shapes, not the five presets.
+2. Each “Load More” action appends the next 10 catalogue entries, without changing the current selection or jumping to the preview.
+3. Selecting any quick photo preset, catalogue shape, or card template applies the selection to the greeting card, then collapses both chooser lists to their first 10 visible choices. The selected shape/template remains the active choice even when it is outside the visible first 10; the selected photo shape is also identified in the shape status line.
+4. After a deliberate shape or template selection, smoothly scroll to the Greeting Card Preview so the applied result is visible.
+5. Opening or using photo upload/crop, or navigating between controls, must not silently reset or replace the selected shape/template. A selection changes only when the visitor explicitly chooses another shape or template (including “Template Default”).
+6. Changing a template preserves the explicitly selected photo shape; changing a photo shape preserves the selected template.
+7. The two chooser lists use the same reset, selection-preservation, and preview-navigation rules.
+
+These are shared product requirements and must be preserved in future edits. Do not change one chooser independently of the other.
