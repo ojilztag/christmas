@@ -838,15 +838,7 @@ function renderQuickShapePresets(){
  grid.dataset.bound="true";
 }
 renderQuickShapePresets();
-const quickShapeCard=$("quickShapeCard");
-if(quickShapeCard&&!quickShapeCard.dataset.scrollBound){
- quickShapeCard.addEventListener("toggle",()=>{
-  if(!quickShapeCard.open)return;
-  const behavior=window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-  requestAnimationFrame(()=>quickShapeCard.scrollIntoView({behavior,block:"center"}));
- });
- quickShapeCard.dataset.scrollBound="true";
-}
+// Keep Quick Shape Presets expanded without moving the page on initial load.
 function updatePhotoShapeSelection(){
  const root=$("photoShapeCollections");
  if(root)root.querySelectorAll("[data-photo-shape-index]").forEach(button=>button.setAttribute("aria-pressed",String(selectedPhotoFrameIndex===Number(button.dataset.photoShapeIndex))));
@@ -1413,10 +1405,10 @@ function prepareBackgroundMusic(){
   backgroundMusic.load();
  }
 }
-// Short, fixed-volume music session with the requested mid-playback choice.
-const MUSIC_VOLUME = 0.05;
+// Background music stays at a quiet, fixed 3% volume.
+// Keep the existing short 16-second playback limit; no mute-choice popup is shown.
+const MUSIC_VOLUME = 0.03;
 const MUSIC_MAX_SECONDS = 16;
-let musicStopPromptShown=false;
 backgroundMusic.loop = false;
 backgroundMusic.preload = 'auto';
 backgroundMusic.volume = MUSIC_VOLUME;
@@ -1425,28 +1417,12 @@ backgroundMusic.addEventListener('timeupdate',()=>{
   backgroundMusic.pause();
   try{backgroundMusic.currentTime=0;}catch(_){}
   updateMusicLabel();
-  return;
- }
- if(!musicStopPromptShown&&backgroundMusic.currentTime>=7.5){
-  musicStopPromptShown=true;
-  showMusicStopPrompt();
  }
 });
 backgroundMusic.addEventListener('error',()=>{
  $('musicLabel').textContent='Music unavailable';
  setStatus('mainStatus','Christmas music could not load. Please check your connection and try Play Christmas Bells again.');
 });
-function showMusicStopPrompt(){
- let prompt=$('musicStopPrompt');
- if(!prompt){
-  prompt=document.createElement('div');prompt.id='musicStopPrompt';prompt.className='music-stop-overlay';
-  prompt.innerHTML='<div class="music-stop-card" role="dialog" aria-modal="true" aria-labelledby="musicStopPromptTitle"><h2 id="musicStopPromptTitle">Would You Like to Mute the Music?</h2><p>Would you like the Christmas music to continue?</p><div class="music-stop-actions"><button type="button" id="stopMusicPromptYes">Yes</button><button type="button" id="stopMusicPromptNo">No</button></div></div>';
-  document.body.append(prompt);
-  $('stopMusicPromptYes').addEventListener('click',()=>{backgroundMusic.muted=true;prompt.classList.remove('open');updateMusicLabel();});
-  $('stopMusicPromptNo').addEventListener('click',()=>{prompt.classList.remove('open');updateMusicLabel();});
- }
- prompt.classList.add('open');
-}
 window.__backgroundMusic = backgroundMusic;
 function updateMusicLabel(){
  $('musicLabel').textContent = backgroundMusic.muted ? 'Unmute Music' : (backgroundMusic.paused ? 'Play Music' : 'Mute Music');
@@ -1588,15 +1564,12 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
 .template-thumb .template-frame-preview[data-shape^="custom-"]{border-radius:3px}
 .template-thumb .frame-shape-name{z-index:4}
 </style>
-<style id="music-stop-prompt-style">
-.music-stop-overlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:20px;background:#0009;backdrop-filter:blur(5px)}
-.music-stop-overlay.open{display:flex}
-.music-stop-card{width:min(360px,100%);padding:25px 22px;border:1px solid #d9bd79;border-radius:20px;background:linear-gradient(145deg,#103c2a,#071d16);color:#fff9ed;text-align:center;box-shadow:0 20px 70px #0008}
-.music-stop-card h2{margin:0 0 10px;color:#f5e5bd;font:700 23px Georgia,serif}
-.music-stop-card p{margin:0 0 20px;color:#d9e4dc;font-size:13px;line-height:1.6}
-.music-stop-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.music-stop-actions button{width:100%;min-height:50px;border:1px solid #d9bd79;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}
-#stopMusicPromptYes{background:linear-gradient(135deg,#f7e7b7,#d9b45f);color:#172519}
-#stopMusicPromptNo{background:#071d16;color:#f5e5bd}
-</style>
-</body></html>
+
+<style id="quick-shape-copy-layout-fix">
+#quickShapeCard{width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}
+#quickShapeCard .quick-shape-grid{width:100%;max-width:100%;box-sizing:border-box}
+#quickShapeCard>.help{display:block;width:100%;max-width:100%;box-sizing:border-box;margin:10px 0 0;padding:0 10px 10px;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.55;text-align:left}
+#quickShapeCard summary{min-width:0;gap:8px}
+#quickShapeCard summary>span:first-child{min-width:0;flex:1;white-space:normal;overflow-wrap:anywhere}
+#quickShapeCard .quick-shape-count{flex:0 1 auto;max-width:34%;white-space:normal;text-align:right;line-height:1.25}
+</style></body></html>
