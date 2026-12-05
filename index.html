@@ -236,12 +236,12 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 <div class="snow" id="snow" aria-hidden="true"></div>
 <div class="site">
 <header class="top">
- <img class="site-logo" src="ojilztag-christmas-logo.png" alt="OJILZTAG.COM">
+ <img class="site-logo" src="ojilztag-christmas-logo.png" alt="OJILZTAG.COM" fetchpriority="high" decoding="async">
  <div class="eyebrow">LOVE · PEACE · HOPE</div>
  <h1 class="hero" id="heroHeading">Merry Christmas &amp; Happy New Year</h1>
  <p class="intro" id="heroIntro">Create a beautiful, personalised Christmas &amp; New Year greeting card for free. Choose from 100+ free templates, add your favourite photo, write a heartfelt message and personalise it with your signature. Preview instantly, then download or share your finished card.</p>
  <div class="music-panel">
- <button class="music" id="musicBtn" type="button">♫ <span id="musicLabel">Play Christmas Bells</span></button>
+ <button class="music" id="musicBtn" type="button"><span id="musicIcon" aria-hidden="true">♪</span> <span id="musicLabel">Play Christmas Bells</span></button>
  <label class="volume-control" for="musicVolume"><span>🔊 Volume</span><input id="musicVolume" type="range" min="10" max="100" value="10" step="1" aria-label="Background music volume"><output id="volumeValue" for="musicVolume">10%</output></label>
 </div>
 </header>
@@ -1189,7 +1189,12 @@ async function downloadCard(){drawCard();const blob=await blobOf(canvas);const u
 
 $('share').onclick=async()=>{if(!greetingRenderReady||greetingGenerationBusy)return;try{markGreetingCreated();drawCard();const blob=await blobOf(canvas);const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});const shareUrl='https://greetings.ojilztag.com/';const text='🎄✨ Create Your Own Greeting Card!\n\nനിങ്ങളുടെ ഫോട്ടോയും ഇഷ്ടപ്പെട്ട ഡിസൈനും ചേർത്ത് മനോഹരമായ ആശംസാകാർഡ് തയ്യാറാക്കൂ. ❤️\n\n👉 '+shareUrl+'\n\nനിങ്ങളുടെ പ്രിയപ്പെട്ടവർക്കും Share ചെയ്യൂ!\n\nThank You ❤️';const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your greeting…');await navigator.share({files:[file],title:'Merry Christmas 2026',text});trackEvent('share_completed',{channel:'native-share'});setStatus('mainStatus','✓ Share action completed.')}else{await downloadCard();trackEvent('download',{channel:'share-fallback'});setStatus('mainStatus','The image is downloaded. Attach it in WhatsApp or your preferred app.')}}catch(e){if(e.name==='AbortError')trackEvent('share_cancelled',{channel:'native-share'});else setStatus('mainStatus','Share failed: '+e.message)}};$('closePreview').onclick=()=>$('previewModal').classList.remove('open');
 // Background music file: upload it to /christmas-background.mp3 in this repository.
-const backgroundMusic = new Audio('christmas-background.mp3');
+const backgroundMusic = new Audio();
+backgroundMusic.preload = 'none';
+let musicSourceAssigned = false;
+function prepareBackgroundMusic(){
+ if(!musicSourceAssigned){backgroundMusic.src='christmas-background.mp3';musicSourceAssigned=true;}
+}
 // Respect a visitor's permanent Stop Music choice across refreshes and visits.
 // Ask once per page load after 15 seconds of actual playback.
 // A previous No choice never blocks music on the next visit or manual replay.
@@ -1203,7 +1208,7 @@ backgroundMusic.addEventListener('timeupdate',()=>{
 // Button handlers are attached after the popup markup is parsed (see below).
 
 backgroundMusic.loop = true;
-backgroundMusic.preload = 'auto';
+backgroundMusic.preload = 'none';
 backgroundMusic.volume = 0.10;
 const musicVolume = $('musicVolume');
 const volumeValue = $('volumeValue');
@@ -1218,9 +1223,12 @@ musicVolume.addEventListener('input',()=>{
 window.__backgroundMusic = backgroundMusic;
 function updateMusicLabel(){
  $('musicLabel').textContent = backgroundMusic.muted ? 'Unmute Music' : (backgroundMusic.paused ? 'Play Music' : 'Mute Music');
+ const icon=$('musicIcon');
+ if(icon)icon.textContent=backgroundMusic.paused?'♪':(backgroundMusic.muted?'🔇':'♫');
 }
 async function startBackgroundMusic(){
  try{
+  prepareBackgroundMusic();
   backgroundMusic.muted = false;
   await backgroundMusic.play();
   updateMusicLabel();
@@ -1248,6 +1256,7 @@ function startMusicAfterFirstInteraction(event){
  if(firstMusicGestureHandled)return;
  firstMusicGestureHandled = true;
  if(event && event.target && event.target.closest && event.target.closest('#musicBtn')) skipMusicButtonClickOnce = true;
+ prepareBackgroundMusic();
  backgroundMusic.muted = false;
  const playRequest = backgroundMusic.play();
  if(playRequest && typeof playRequest.then === 'function'){
