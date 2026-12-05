@@ -797,34 +797,25 @@ function drawPhotoTile(c,t,has,x,y,w,h,shape='rounded',radius=26,variant=0){
 }
 function drawPhotoFrame(t){
  const c=ctx,base=photoSpec(t),has=loaded&&photo.complete&&photo.naturalWidth;
- const index=base.index,mode=index%5,gap=16;
- const centerX=FRAME_SYSTEM.width/2,centerY=base.y+base.h/2;
- // Keep multi-photo compositions compact, aligned and visually secondary to the greeting.
- // All tiles use the same restrained border language and comfortable spacing.
- if(mode===0||mode===1){
+ const index=base.index,mode=index%10;
+ // Keep the greeting dominant: mostly one portrait, with occasional small paired portraits.
+ // No three-photo collage and no oversized photo panels.
+ if(mode<7){
   drawPhotoTile(c,t,has,base.x,base.y,base.w,base.h,base.shape,28,index);
-  return base;
+  return {...base,layout:'single-portrait'};
  }
- if(mode===2){
-  const groupW=390,groupH=470,x=centerX-groupW/2,y=centerY-groupH/2;
-  const tileH=(groupH-gap)/2;
-  drawPhotoTile(c,t,has,x,y,groupW,tileH,'rounded',22,index);
-  drawPhotoTile(c,t,has,x,y+tileH+gap,groupW,tileH,'rounded',22,index+1);
-  return {...base,layout:'compact-two-stacked'};
- }
- if(mode===3){
-  const groupW=410,groupH=390,x=centerX-groupW/2,y=centerY-groupH/2;
+ const centerX=FRAME_SYSTEM.width/2,centerY=base.y+base.h/2,gap=14;
+ const groupW=350,groupH=390,x=centerX-groupW/2,y=centerY-groupH/2;
+ if(mode===7||mode===8){
   const tileW=(groupW-gap)/2;
-  drawPhotoTile(c,t,has,x,y,tileW,groupH,'rounded',22,index);
-  drawPhotoTile(c,t,has,x+tileW+gap,y,tileW,groupH,'rounded',22,index+1);
-  return {...base,layout:'compact-two-side-by-side'};
+  drawPhotoTile(c,t,has,x,y,tileW,groupH,'rounded',18,index);
+  drawPhotoTile(c,t,has,x+tileW+gap,y,tileW,groupH,'rounded',18,index+1);
+  return {...base,layout:'small-paired-portraits'};
  }
- const groupW=420,groupH=330,x=centerX-groupW/2,y=centerY-groupH/2;
- const tileW=(groupW-gap*2)/3;
- for(let i=0;i<3;i++){
-  drawPhotoTile(c,t,has,x+i*(tileW+gap),y,tileW,groupH,'rounded',18,index+i);
- }
- return {...base,layout:'compact-three-equal'};
+ const tileH=(groupH-gap)/2;
+ drawPhotoTile(c,t,has,centerX-155,y,310,tileH,'rounded',18,index);
+ drawPhotoTile(c,t,has,centerX-155,y+tileH+gap,310,tileH,'rounded',18,index+1);
+ return {...base,layout:'small-stacked-pair'};
 }
 function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,weight='500'){
  const source=String(text||'').trim(),seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter('ml',{granularity:'grapheme'}):null;
