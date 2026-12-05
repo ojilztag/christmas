@@ -797,34 +797,34 @@ function drawPhotoTile(c,t,has,x,y,w,h,shape='rounded',radius=26,variant=0){
 }
 function drawPhotoFrame(t){
  const c=ctx,base=photoSpec(t),has=loaded&&photo.complete&&photo.naturalWidth;
- const index=base.index,mode=index%5,x=base.x,y=base.y,w=base.w,h=base.h,gap=18;
- // The uploaded image is reused in one, two or three coordinated photo windows.
- // Portrait masks are continuous, face-friendly silhouettes rather than split shapes.
+ const index=base.index,mode=index%5,gap=16;
+ const centerX=FRAME_SYSTEM.width/2,centerY=base.y+base.h/2;
+ // Keep multi-photo compositions compact, aligned and visually secondary to the greeting.
+ // All tiles use the same restrained border language and comfortable spacing.
  if(mode===0||mode===1){
-  drawPhotoTile(c,t,has,x,y,w,h,base.shape,30,index);
+  drawPhotoTile(c,t,has,base.x,base.y,base.w,base.h,base.shape,28,index);
   return base;
  }
  if(mode===2){
-  const tileH=(h-gap)/2;
-  const masks=['arch','rounded','ticket','scallop','oval','hex'];
-  drawPhotoTile(c,t,has,x,y,w,tileH,masks[index%6],25,index);
-  drawPhotoTile(c,t,has,x,y+tileH+gap,w,tileH,masks[(index+3)%6],25,index+1);
-  star(c,x+w/2,y+tileH+gap/2,13,t.accent2,8);
- }else if(mode===3){
-  const tileW=(w-gap)/2;
-  const masks=['rounded','arch','oval','scallop','ticket','shield'];
-  drawPhotoTile(c,t,has,x,y,tileW,h,masks[index%6],25,index);
-  drawPhotoTile(c,t,has,x+tileW+gap,y,tileW,h,masks[(index+2)%6],25,index+1);
-  star(c,x+tileW+gap/2,y+h*.5,12,t.accent2,8);
- }else{
-  const mainW=Math.round(w*.61),smallW=w-mainW-gap,smallH=(h-gap)/2;
-  const masks=['rounded','arch','oval','scallop','ticket','hex','shield','round-arch'];
-  drawPhotoTile(c,t,has,x,y,mainW,h,masks[index%masks.length],28,index);
-  drawPhotoTile(c,t,has,x+mainW+gap,y,smallW,smallH,masks[(index+2)%masks.length],22,index+1);
-  drawPhotoTile(c,t,has,x+mainW+gap,y+smallH+gap,smallW,smallH,masks[(index+5)%masks.length],22,index+2);
-  star(c,x+mainW+gap/2,y+h*.5,12,t.accent2,8);
+  const groupW=390,groupH=470,x=centerX-groupW/2,y=centerY-groupH/2;
+  const tileH=(groupH-gap)/2;
+  drawPhotoTile(c,t,has,x,y,groupW,tileH,'rounded',22,index);
+  drawPhotoTile(c,t,has,x,y+tileH+gap,groupW,tileH,'rounded',22,index+1);
+  return {...base,layout:'compact-two-stacked'};
  }
- return {...base,layout:mode===2?'two-stacked':mode===3?'two-side-by-side':'three-photo-collage'};
+ if(mode===3){
+  const groupW=410,groupH=390,x=centerX-groupW/2,y=centerY-groupH/2;
+  const tileW=(groupW-gap)/2;
+  drawPhotoTile(c,t,has,x,y,tileW,groupH,'rounded',22,index);
+  drawPhotoTile(c,t,has,x+tileW+gap,y,tileW,groupH,'rounded',22,index+1);
+  return {...base,layout:'compact-two-side-by-side'};
+ }
+ const groupW=420,groupH=330,x=centerX-groupW/2,y=centerY-groupH/2;
+ const tileW=(groupW-gap*2)/3;
+ for(let i=0;i<3;i++){
+  drawPhotoTile(c,t,has,x+i*(tileW+gap),y,tileW,groupH,'rounded',18,index+i);
+ }
+ return {...base,layout:'compact-three-equal'};
 }
 function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,weight='500'){
  const source=String(text||'').trim(),seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter('ml',{granularity:'grapheme'}):null;
