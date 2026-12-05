@@ -666,11 +666,10 @@ renderTemplateChoices();
 function photoFrameName(t){const i=Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:Math.max(0,templates.findIndex(item=>item.id===t.id));return PHOTO_FRAME_NAMES[i]||'Portrait';}
 function photoSpec(t){
  const index=Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:Math.max(0,templates.findIndex(item=>item.id===t.id));
- // All 100 frames use a near-maximum portrait opening. The dimensions vary smoothly
- // per index (rather than repeating a 10-size preset) and remain inside the photo row.
- const base=FRAME_SYSTEM.photo;
- const w=520+((index*17)%51),h=590+((index*13)%31);
- const y=base.top+Math.round((base.height-h)/2);
+ // Keep all 100 silhouettes prominent while reserving a clear gap above
+ // the message panel. The lower edge is aligned across designs for consistency.
+ const w=480+((index*13)%41),h=560+((index*7)%27);
+ const y=400+Math.round((586-h)/2);
  return {shape:PHOTO_FRAME_SHAPES[index]||'rounded',r:30,x:Math.round((FRAME_SYSTEM.width-w)/2),y,w,h};
 }
 function clipToSideRails(c){
@@ -783,7 +782,7 @@ function drawPhotoFrame(t){
  const c=ctx,p=photoSpec(t),has=loaded&&photo.complete&&photo.naturalWidth,shapeLabel=photoFrameName(t).toUpperCase();
  // Every frame is clipped to the reserved photo row so unusual silhouettes cannot
  // grow into the title, name, message or footer rows.
- c.save();c.beginPath();c.rect(p.x-28,p.y-28,p.w+56,p.h+56);c.clip();
+ c.save();c.beginPath();c.rect(p.x-28,p.y-28,p.w+56,(FRAME_SYSTEM.message.y-30)-(p.y-28));c.clip();
  const frame={...p,x:p.x-22,y:p.y-22,w:p.w+44,h:p.h+44};
  c.save();c.shadowColor='#00000088';c.shadowBlur=18;c.shadowOffsetY=7;c.fillStyle=t.panel;tracePhotoShape(c,frame,0);c.fill();c.restore();
  c.save();c.lineJoin='round';c.lineWidth=13;c.strokeStyle=t.accent;tracePhotoShape(c,frame,0);c.stroke();c.lineWidth=4;c.strokeStyle=t.accent2;tracePhotoShape(c,{...frame,x:frame.x+9,y:frame.y+9,w:frame.w-18,h:frame.h-18},0);c.stroke();c.restore();
