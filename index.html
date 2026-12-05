@@ -112,6 +112,11 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 .photo-shape-collections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
 .photo-shape-choice{min-height:104px;flex-direction:column;justify-content:center;gap:7px;padding:10px;text-align:center;font-size:11px}
 .photo-shape-glyph{width:62px;height:72px;flex:none;border:1px solid #d9bd7977;background:linear-gradient(145deg,#173d30,#081c15);box-shadow:inset 0 0 0 4px #ffffff0b;border-radius:9px}
+.photo-shape-glyph[data-shape="square"]{border-radius:4px}
+.photo-shape-glyph[data-shape="double-circle"]{position:relative;width:58px;height:32px;border:0;background:transparent;box-shadow:none;border-radius:0}
+.photo-shape-glyph[data-shape="double-circle"]::before,.photo-shape-glyph[data-shape="double-circle"]::after{content:"";position:absolute;top:3px;width:24px;height:24px;border:2px solid #f5e6bb;border-radius:50%;background:linear-gradient(145deg,#f5e6bb,#d9b66e);box-shadow:0 1px 5px #0005}
+.photo-shape-glyph[data-shape="double-circle"]::before{left:1px}
+.photo-shape-glyph[data-shape="double-circle"]::after{right:1px}
 .photo-shape-choice[aria-pressed="true"]{border:2px solid var(--gold);padding:9px;background:linear-gradient(145deg,#17442f,#102d21);box-shadow:0 0 0 2px #d9bb7040,0 5px 16px #0003}
 .photo-shape-choice span:last-child{font-size:11px;line-height:1.35}
 .photo-shape-load-more{margin-top:10px}
