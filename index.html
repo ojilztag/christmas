@@ -728,27 +728,22 @@ function renderPhotoShapeCollections(){
   const details=document.createElement('details');details.className='photo-shape-group';if(groupIndex===0)details.open=true;
   const summary=document.createElement('summary');summary.textContent=group.title+' · '+(group.end-group.start)+' designs';details.appendChild(summary);
   const options=document.createElement('div');options.className='photo-shape-options';options.dataset.group=String(groupIndex);
-  const renderOptions=(from,to)=>{
-   for(let i=from;i<to;i++){
-    const button=document.createElement('button');button.type='button';button.className='photo-shape-choice';button.dataset.photoShapeIndex=String(i);
-    button.setAttribute('aria-pressed',String(selectedPhotoFrameIndex===i));
-    const glyph=document.createElement('span');glyph.className='photo-shape-glyph';glyph.setAttribute('aria-hidden','true');glyph.dataset.shape=PHOTO_FRAME_SHAPES[i]||'rounded';
-    const label=document.createElement('span');label.textContent=PHOTO_FRAME_NAMES[i]||('Shape '+(i+1));
-    button.append(glyph,label);options.appendChild(button);
-   }
-  };
-  const initial=Math.min(group.start+5,group.end);renderOptions(group.start,initial);
-  if(initial<group.end){
-   const more=document.createElement('button');more.type='button';more.className='template-load-more photo-shape-more';more.textContent='Load More Shapes · 5 / 10';
-   more.addEventListener('click',()=>{
-    if(more.disabled)return;more.disabled=true;more.classList.add('is-loading');more.textContent='Loading shapes…';
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-     renderOptions(initial,group.end);more.remove();
-    }));
-   });
-   options.appendChild(more);
+  // Show every available shape in this collection; no hidden per-collection remainder.
+  for(let i=group.start;i<group.end;i++){
+   const button=document.createElement('button');button.type='button';button.className='photo-shape-choice';button.dataset.photoShapeIndex=String(i);
+   button.setAttribute('aria-pressed',String(selectedPhotoFrameIndex===i));
+   const glyph=document.createElement('span');glyph.className='photo-shape-glyph';glyph.setAttribute('aria-hidden','true');glyph.dataset.shape=PHOTO_FRAME_SHAPES[i]||'rounded';
+   const label=document.createElement('span');label.textContent=PHOTO_FRAME_NAMES[i]||('Shape '+(i+1));
+   button.append(glyph,label);options.appendChild(button);
   }
   details.appendChild(options);root.appendChild(details);
+ });
+ // Accordion behavior: only one shape collection can stay open at a time.
+ root.querySelectorAll('details.photo-shape-group').forEach(details=>{
+  details.addEventListener('toggle',()=>{
+   if(!details.open)return;
+   root.querySelectorAll('details.photo-shape-group').forEach(other=>{if(other!==details)other.open=false;});
+  });
  });
  root.addEventListener('click',event=>{
   const button=event.target.closest('[data-photo-shape-index]');if(!button)return;
