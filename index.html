@@ -701,60 +701,31 @@ function clipToSideRails(c){
 }
 function traceCustomPhotoShape(c,x,y,w,h,shape){
  const n=Math.max(0,Number(String(shape).replace('custom-',''))-1),cx=x+w/2,cy=y+h/2;
- const poly=(count,inner=1,phase=-Math.PI/2)=>{for(let i=0;i<count*2;i++){const a=phase+i*Math.PI/count,r=i%2?inner:1,px=cx+Math.cos(a)*w*.5*r,py=cy+Math.sin(a)*h*.5*r;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()};
- const ellipse=(rx,ry)=>c.ellipse(cx,cy,w*rx,h*ry,0,0,Math.PI*2);
- switch(n){
-  case 0: ellipse(.5,.5); break;
-  case 1: ellipse(.5,.38); break;
-  case 2: poly(6); break;
-  case 3: poly(8); break;
-  case 4: poly(5); break;
-  case 5: poly(7); break;
-  case 6: poly(10); break;
-  case 7: poly(12,.82); break;
-  case 8: {const r=w*.5;c.moveTo(x,y+h);c.lineTo(x,y+r);c.arc(cx,y+r,r,Math.PI,0);c.lineTo(x+w,y+h);c.closePath();break}
-  case 9: {c.moveTo(x,y+h);c.lineTo(x,y+h*.34);c.quadraticCurveTo(x,y,cx,y);c.quadraticCurveTo(x+w,y,cx+w/2,y+h*.34);c.lineTo(x+w,y+h);c.closePath();break}
-  case 10: {c.moveTo(cx,y);c.bezierCurveTo(x+w*.95,y+h*.12,x+w*.9,y+h*.85,cx,y+h);c.bezierCurveTo(x+w*.1,y+h*.85,x+w*.05,y+h*.12,cx,y);c.closePath();break}
-  case 11: {c.moveTo(cx,y);c.bezierCurveTo(x+w*.8,y+h*.2,x+w,y+h*.45,cx,y+h);c.bezierCurveTo(x,y+h*.45,x+w*.2,y+h*.2,cx,y);c.closePath();break}
-  case 12: {c.moveTo(x,y+h*.2);c.quadraticCurveTo(cx,y-h*.12,x+w,y+h*.2);c.lineTo(x+w,y+h*.8);c.quadraticCurveTo(cx,y+h*1.12,x,y+h*.8);c.closePath();break}
-  case 13: {const r=Math.min(w,h)*.13;c.roundRect(x,y,w,h,r);c.moveTo(x,y+h*.28);c.arc(x,y+h*.28,r,Math.PI*1.5,Math.PI*.5,true);c.moveTo(x+w,y+h*.28);c.arc(x+w,y+h*.28,r,Math.PI*.5,Math.PI*1.5,true);break}
-  case 14: {c.moveTo(cx,y);c.lineTo(x+w,y+h*.38);c.lineTo(x+w*.78,y+h);c.lineTo(x+w*.22,y+h);c.lineTo(x,y+h*.38);c.closePath();break}
-  case 15: {c.moveTo(x,y+h*.12);c.lineTo(x+w*.5,y);c.lineTo(x+w,y+h*.12);c.lineTo(x+w*.86,y+h*.82);c.lineTo(cx,y+h);c.lineTo(x+w*.14,y+h*.82);c.closePath();break}
-  case 16: {c.moveTo(x,y+h*.25);c.quadraticCurveTo(x+w*.5,y-h*.12,x+w,y+h*.25);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();break}
-  case 17: {c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w,y+h*.72);c.lineTo(cx,y+h);c.lineTo(x,y+h*.72);c.closePath();break}
-  case 18: {c.moveTo(x+w*.12,y);c.lineTo(x+w*.88,y);c.lineTo(x+w,y+h*.5);c.lineTo(x+w*.88,y+h);c.lineTo(x+w*.12,y+h);c.lineTo(x,y+h*.5);c.closePath();break}
-  case 19: {c.moveTo(cx,y);for(let i=1;i<=16;i++){const a=-Math.PI/2+i*Math.PI/8,r=i%2?.86:1;c.lineTo(cx+Math.cos(a)*w*.5*r,cy+Math.sin(a)*h*.5*r)}c.closePath();break}
-  case 20: {const lobes=5+(n%4);for(let i=0;i<=lobes*8;i++){const a=-Math.PI/2+i*Math.PI/(lobes*4),r=.78+.22*Math.cos(lobes*a);const px=cx+Math.cos(a)*w*.5*r,py=cy+Math.sin(a)*h*.5*r;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();break}
-  case 21: {c.moveTo(cx,y);c.bezierCurveTo(x+w*.92,y+h*.18,x+w*.98,y+h*.8,cx,y+h);c.bezierCurveTo(x+w*.02,y+h*.8,x+w*.08,y+h*.18,cx,y);c.closePath();break}
-  case 22: {c.moveTo(x,y+h*.18);c.lineTo(x+w*.5,y+h*.34);c.lineTo(x+w,y+h*.18);c.lineTo(x+w*.82,y+h);c.lineTo(x+w*.18,y+h);c.closePath();break}
-  case 23: {c.moveTo(x,y+h*.5);c.bezierCurveTo(x+w*.2,y-h*.05,x+w*.8,y+h*1.05,x+w,y+h*.5);c.bezierCurveTo(x+w*.8,y-h*.05,x+w*.2,y+h*1.05,x,y+h*.5);c.closePath();break}
-  case 24: {c.moveTo(cx,y);c.bezierCurveTo(x+w*.25,y+h*.2,x+w*.05,y+h*.72,cx,y+h);c.bezierCurveTo(x+w*.95,y+h*.72,x+w*.75,y+h*.2,cx,y);c.closePath();break}
-  case 25: {const r=w*.42;c.moveTo(x,y+h);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,cx,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h);c.closePath();c.moveTo(x+w*.18,y+h);c.lineTo(x+w*.18,y+r*1.12);c.quadraticCurveTo(x+w*.18,y+h*.2,cx,y+h*.2);c.quadraticCurveTo(x+w*.82,y+h*.2,x+w*.82,y+r*1.12);c.lineTo(x+w*.82,y+h);break}
-  case 26: {c.moveTo(x,y+h*.16);c.lineTo(x+w*.5,y);c.lineTo(x+w,y+h*.16);c.lineTo(x+w*.82,y+h*.84);c.lineTo(cx,y+h);c.lineTo(x+w*.18,y+h*.84);c.closePath();break}
-  case 27: {c.moveTo(x,y);c.lineTo(x+w*.72,y);c.lineTo(x+w,y+h*.28);c.lineTo(x+w,y+h);c.lineTo(x+w*.28,y+h);c.lineTo(x,y+h*.72);c.closePath();break}
-  case 28: {const r=Math.min(w,h)*.2;c.roundRect(x,y,w,h,r);c.moveTo(x+w*.2,y);c.lineTo(x+w*.2,y+h);c.moveTo(x+w*.8,y);c.lineTo(x+w*.8,y+h);break}
-  case 29: {c.moveTo(cx,y);c.bezierCurveTo(x+w*.98,y+h*.28,x+w*.82,y+h*.82,cx,y+h);c.bezierCurveTo(x+w*.18,y+h*.82,x+w*.02,y+h*.28,cx,y);c.closePath();break}
-  case 30: {c.moveTo(x,y+h*.25);c.quadraticCurveTo(cx,y-h*.12,x+w,y+h*.25);c.lineTo(x+w*.86,y+h);c.lineTo(x+w*.14,y+h);c.closePath();break}
-  case 31: {c.moveTo(x,y+h*.12);c.lineTo(x+w*.5,y+h*.28);c.lineTo(x+w,y+h*.12);c.lineTo(x+w*.86,y+h);c.lineTo(x+w*.14,y+h);c.closePath();break}
-  case 32: {c.moveTo(cx,y);c.lineTo(x+w,y+h*.5);c.lineTo(cx,y+h);c.lineTo(x,y+h*.5);c.closePath();c.moveTo(cx,y+h*.2);c.lineTo(x+w*.78,y+h*.5);c.lineTo(cx,y+h*.8);c.lineTo(x+w*.22,y+h*.5);c.closePath();break}
-  case 33: {c.moveTo(x,y+h*.3);c.quadraticCurveTo(x+w*.5,y-h*.1,x+w,y+h*.3);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();break}
-  case 34: {const r=Math.min(w,h)*.12;c.roundRect(x,y,w,h,r);c.moveTo(x+w*.14,y+h*.14);c.lineTo(x+w*.86,y+h*.14);c.lineTo(x+w*.86,y+h*.86);c.lineTo(x+w*.14,y+h*.86);c.closePath();break}
-  case 35: {c.moveTo(x,y+h*.18);c.quadraticCurveTo(cx,y+h*.5,x,y+h*.82);c.lineTo(x+w*.2,y+h);c.quadraticCurveTo(cx,y+h*.5,x+w*.2,y);c.closePath();c.moveTo(x+w,y+h*.18);c.quadraticCurveTo(cx,y+h*.5,x+w,y+h*.82);c.lineTo(x+w*.8,y+h);c.quadraticCurveTo(cx,y+h*.5,x+w*.8,y);c.closePath();break}
-  case 36: {c.moveTo(cx,y);c.lineTo(x+w,y+h*.25);c.lineTo(x+w*.75,y+h);c.lineTo(x+w*.25,y+h);c.lineTo(x,y+h*.25);c.closePath();break}
-  case 37: {c.moveTo(x,y+h*.5);c.bezierCurveTo(x+w*.3,y+h*.05,x+w*.7,y+h*.95,x+w,y+h*.5);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();break}
-  case 38: {c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w*.82,y+h*.5);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.lineTo(x+w*.18,y+h*.5);c.closePath();break}
-  case 39: {c.moveTo(cx,y);c.bezierCurveTo(x+w*.8,y+h*.2,x+w,y+h*.7,cx,y+h);c.bezierCurveTo(x,y+h*.7,x+w*.2,y+h*.2,cx,y);c.closePath();break}
-  case 40: {const r=Math.min(w,h)*.18;c.roundRect(x,y,w,h,r);c.moveTo(x+w*.5,y);c.lineTo(x+w*.5,y+h);c.moveTo(x,y+h*.5);c.lineTo(x+w,y+h*.5);break}
-  case 41: {c.moveTo(x,y+h*.1);c.lineTo(x+w*.5,y);c.lineTo(x+w,y+h*.1);c.lineTo(x+w*.9,y+h*.9);c.lineTo(x+w*.5,y+h);c.lineTo(x+w*.1,y+h*.9);c.closePath();break}
-  case 42: {c.moveTo(x,y+h*.22);c.quadraticCurveTo(cx,y-h*.12,x+w,y+h*.22);c.quadraticCurveTo(cx,y+h*.62,x,y+h*.22);c.closePath();break}
-  case 43: {c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w*.75,y+h*.25);c.lineTo(x+w,y+h*.5);c.lineTo(x+w*.75,y+h*.75);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.lineTo(x+w*.25,y+h*.75);c.lineTo(x,y+h*.5);c.lineTo(x+w*.25,y+h*.25);c.closePath();break}
-  case 44: {c.moveTo(cx,y);c.bezierCurveTo(x+w*.98,y+h*.1,x+w*.9,y+h*.9,cx,y+h);c.bezierCurveTo(x+w*.1,y+h*.9,x+w*.02,y+h*.1,cx,y);c.closePath();break}
-  case 45: {const r=Math.min(w,h)*.16;c.roundRect(x,y,w,h,r);c.moveTo(x+w*.08,y+h*.22);c.lineTo(x+w*.92,y+h*.22);c.moveTo(x+w*.08,y+h*.78);c.lineTo(x+w*.92,y+h*.78);break}
-  case 46: {c.moveTo(x,y+h*.3);c.lineTo(x+w*.25,y);c.lineTo(x+w*.75,y);c.lineTo(x+w,y+h*.3);c.lineTo(x+w*.82,y+h);c.lineTo(x+w*.18,y+h);c.closePath();break}
-  case 47: {c.moveTo(cx,y);c.lineTo(x+w,y+h*.38);c.lineTo(x+w*.8,y+h);c.lineTo(x+w*.2,y+h);c.lineTo(x,y+h*.38);c.closePath();break}
-  case 48: {c.moveTo(x,y+h*.12);c.quadraticCurveTo(cx,y+h*.42,x+w,y+h*.12);c.lineTo(x+w,y+h*.88);c.quadraticCurveTo(cx,y+h*.58,x,y+h*.88);c.closePath();break}
-  default: {const lobes=6;for(let i=0;i<=lobes*12;i++){const a=-Math.PI/2+i*Math.PI/(lobes*6),r=.72+.28*Math.cos(lobes*a),px=cx+Math.cos(a)*w*.5*r,py=cy+Math.sin(a)*h*.5*r;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()}
+ // Every custom mask is one continuous, closed silhouette. No split crescents,
+ // disconnected panels, or hollow paths that can hide the uploaded portrait.
+ if(n===0){c.ellipse(cx,cy,w*.5,h*.5,0,0,Math.PI*2);return}
+ if(n===1){c.ellipse(cx,cy,w*.5,h*.39,0,0,Math.PI*2);return}
+ if(n===2){c.moveTo(cx,y);c.bezierCurveTo(x+w*.92,y+h*.12,x+w*.96,y+h*.78,cx,y+h);c.bezierCurveTo(x+w*.04,y+h*.78,x+w*.08,y+h*.12,cx,y);c.closePath();return}
+ if(n===3){c.moveTo(cx,y);c.bezierCurveTo(x+w*.92,y+h*.2,x+w*.88,y+h*.82,cx,y+h);c.bezierCurveTo(x+w*.12,y+h*.82,x+w*.08,y+h*.2,cx,y);c.closePath();return}
+ if(n===4){c.moveTo(cx,y);c.bezierCurveTo(x+w*.9,y+h*.1,x+w,y+h*.35,x+w*.82,y+h*.62);c.bezierCurveTo(x+w*.68,y+h*.86,cx,y+h*.96,cx,y+h);c.bezierCurveTo(cx,y+h*.96,x+w*.32,y+h*.86,x+w*.18,y+h*.62);c.bezierCurveTo(0+x,y+h*.35,x+w*.1,y+h*.1,cx,y);c.closePath();return}
+ const sides=[5,6,7,8,9,10,12,14,16,20][n%10];
+ const mode=Math.floor(n/10);
+ const points= Math.max(72,sides*8);
+ const phase=-Math.PI/2;
+ for(let i=0;i<points;i++){
+  const a=phase+i*Math.PI*2/points;
+  const wave=Math.cos(sides*a);
+  let r=1;
+  if(mode===0)r=.91+.09*wave;
+  else if(mode===1)r=.84+.16*(wave>0?wave:wave*.45);
+  else if(mode===2)r=.94+.06*Math.cos((sides/2)*a);
+  else if(mode===3)r=.88+.12*Math.pow(Math.max(0,wave),2);
+  else r=.93+.07*Math.sin(sides*a+Math.PI/4);
+  const px=cx+Math.cos(a)*w*.5*r;
+  const py=cy+Math.sin(a)*h*.5*r;
+  if(i===0)c.moveTo(px,py);else c.lineTo(px,py);
  }
+ c.closePath();
 }
 function tracePhotoShape(c,p,expand=0){
  const x=p.x-expand,y=p.y-expand,w=p.w+expand*2,h=p.h+expand*2;c.beginPath();if(p.shape&&p.shape.startsWith('custom-')){traceCustomPhotoShape(c,x,y,w,h,p.shape);return;}
