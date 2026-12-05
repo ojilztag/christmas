@@ -66,7 +66,7 @@ button,input,select,textarea{font:inherit}button{touch-action:manipulation}
 .sub{margin:0 0 22px;color:var(--muted);font-size:12px;line-height:1.8}.field{margin:19px 0}
 .template-field{margin:18px 0 22px}.template-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .template-choice{position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:9px;border:1px solid #66816e88;border-radius:12px;background:#071d16;color:#fff9ed;cursor:pointer;min-width:0;transition:border-color .18s,transform .18s,box-shadow .18s}
-.template-choice:active{transform:scale(.985)}.template-choice[aria-pressed="true"]{border:2px solid var(--gold);padding:8px;box-shadow:0 0 0 3px #e9c87920;background:#123725}
+.template-choice:active{transform:scale(.985)}.template-choice[aria-pressed="true"]{border:2px solid var(--gold);padding:8px;box-shadow:0 0 0 3px #e9c87955,0 7px 20px #0005;background:linear-gradient(145deg,#17442f,#123725)}
 .template-thumb{width:clamp(52px,5.2vw,64px);aspect-ratio:3/4;height:auto;flex:none;border-radius:6px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff55}
 .template-thumb:before{content:"";position:absolute;inset:7px;border:1px solid var(--thumb-accent);opacity:.8}
 .template-thumb:after{content:"✦";position:absolute;top:6px;right:7px;color:var(--thumb-accent);font-size:10px}
@@ -489,6 +489,7 @@ if(templates.length!==100||new Set(templates.map(t=>t.id)).size!==100||new Set(t
 // Shuffle the catalogue on each page load while keeping each template's own frame index stable.
 for(let i=templates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[templates[i],templates[j]]=[templates[j],templates[i]];}
 let activeTemplate=templates[0];
+let selectedTemplateIndex=0;
 const design={name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,gold:activeTemplate.accent};
 
 // Render the shuffled catalogue in deliberate batches of ten.
@@ -496,7 +497,7 @@ const design={name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,
 const TEMPLATE_BATCH_SIZE=10;
 let renderedTemplateCount=0;
 function templateChoiceMarkup(t,index){return `
-  <button class="template-choice" type="button" data-template-index="${index}" aria-pressed="${index===0?'true':'false'}" aria-label="Choose ${String(index+1).padStart(2,'0')} ${t.name}">
+  <button class="template-choice" type="button" data-template-index="${index}" aria-pressed="${index===selectedTemplateIndex?'true':'false'}" aria-label="Choose ${String(index+1).padStart(2,'0')} ${t.name}">
    <span class="template-thumb" style="background:linear-gradient(145deg,${t.bg},${t.bg2});--thumb-accent:${t.accent}">
     <span class="template-symbol">${t.symbol||'✦'}</span>
     <span class="photo-shape-glyph template-frame-preview" data-shape="${PHOTO_FRAME_SHAPES[Number.isInteger(t.photoFrameIndex)?t.photoFrameIndex:index]||'rounded'}" aria-hidden="true"></span>
@@ -526,6 +527,7 @@ function renderTemplateChoices(){
   const index=Number(button.dataset.templateIndex);
   if(!Number.isInteger(index)||!templates[index])return;
   activeTemplate=templates[index];
+  selectedTemplateIndex=index;
   Object.assign(design,{name:activeTemplate.name,a:activeTemplate.bg,b:activeTemplate.bg2,gold:activeTemplate.accent});
   grid.querySelectorAll('[data-template-index]').forEach(item=>item.setAttribute('aria-pressed',Number(item.dataset.templateIndex)===index?'true':'false'));
   setStatus('templateStatus',`Template ${String(index+1).padStart(2,'0')} · ${activeTemplate.name} selected`);
@@ -545,7 +547,7 @@ function renderTemplateChoices(){
  renderTemplateBatch();
 }
 
-$('templateStatus').textContent='Template 01 · '+templates[0].name+' selected';$('previewTemplateName').textContent='01 · '+templates[0].name;
+$('templateStatus').textContent='Template 01 · '+templates[selectedTemplateIndex].name+' selected';$('previewTemplateName').textContent='01 · '+templates[selectedTemplateIndex].name;
 $('previewConcept').textContent=templates[0].conceptEn;
 // The greeting artwork is intentionally logo-free; OJILZTAG.COM appears only in the digital-support footer.
 function markGreetingCreated(){if(greetingCreatedTracked)return;greetingCreatedTracked=true;trackEvent('greeting_created')}
