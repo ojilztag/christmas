@@ -730,7 +730,7 @@ function renderPhotoShapeCollections(){
    for(let i=from;i<to;i++){
     const button=document.createElement('button');button.type='button';button.className='photo-shape-choice';button.dataset.photoShapeIndex=String(i);
     button.setAttribute('aria-pressed',String(selectedPhotoFrameIndex===i));
-    const glyph=document.createElement('span');glyph.className='photo-shape-glyph';glyph.textContent=['◯','⬭','⌂','◇','⬡','⬢','♡','✦','❧','⌑'][i%10];
+    const glyph=document.createElement('span');glyph.className='photo-shape-glyph';glyph.setAttribute('aria-hidden','true');glyph.dataset.shape=PHOTO_FRAME_SHAPES[i]||'rounded';
     const label=document.createElement('span');label.textContent=PHOTO_FRAME_NAMES[i]||('Shape '+(i+1));
     button.append(glyph,label);options.appendChild(button);
    }
@@ -1193,6 +1193,43 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
 #previewModal .full-image{width:100%;height:calc(100dvh - 68px);max-width:100%;max-height:none;object-fit:contain;margin:0 auto}
 .crop-stage{height:min(62dvh,620px);max-height:62dvh}
 @media(max-width:900px){.wizard-nav{position:sticky;bottom:8px;z-index:5;padding:8px;border:1px solid #d9bd794d;border-radius:14px;background:#071d16ed;backdrop-filter:blur(12px)}}
+</style>
+<style id="shape-thumbnail-geometry">
+/* Shape selector thumbnails depict frame geometry instead of repeating symbols. */
+.photo-shape-glyph{position:relative;width:25px;height:31px;flex:none;display:block;background:linear-gradient(145deg,#f5e6bb,#d9b66e);border:1px solid #f5e6bb;box-shadow:0 1px 5px #0005;clip-path:none;border-radius:2px}
+.photo-shape-glyph[data-shape="circle"]{width:25px;height:25px;border-radius:50%}
+.photo-shape-glyph[data-shape="oval"],.photo-shape-glyph[data-shape="capsule"]{width:20px;height:29px;border-radius:50%}
+.photo-shape-glyph[data-shape="arch"],.photo-shape-glyph[data-shape="round-arch"],.photo-shape-glyph[data-shape="arch-window"],.photo-shape-glyph[data-shape="pointed-arch"],.photo-shape-glyph[data-shape="double-arch"],.photo-shape-glyph[data-shape="notched-arch"]{border-radius:50% 50% 2px 2px}
+.photo-shape-glyph[data-shape="diamond"],.photo-shape-glyph[data-shape="kite"],.photo-shape-glyph[data-shape="diamond-cut"]{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.photo-shape-glyph[data-shape="hex"],.photo-shape-glyph[data-shape="hex-rounded"]{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.photo-shape-glyph[data-shape="octagon"]{clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)}
+.photo-shape-glyph[data-shape="pentagon"]{clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+.photo-shape-glyph[data-shape="heptagon"]{clip-path:polygon(50% 0,89% 18%,100% 61%,72% 100%,28% 100%,0 61%,11% 18%)}
+.photo-shape-glyph[data-shape="decagon"]{clip-path:polygon(50% 0,79% 10%,96% 34%,96% 66%,79% 90%,50% 100%,21% 90%,4% 66%,4% 34%,21% 10%)}
+.photo-shape-glyph[data-shape="shield"],.photo-shape-glyph[data-shape="shield2"],.photo-shape-glyph[data-shape="shield-pointed"]{clip-path:polygon(50% 0,100% 12%,90% 68%,50% 100%,10% 68%,0 12%)}
+.photo-shape-glyph[data-shape="heart"]{clip-path:polygon(50% 100%,8% 52%,2% 30%,12% 10%,32% 4%,50% 24%,68% 4%,88% 10%,98% 30%,92% 52%)}
+.photo-shape-glyph[data-shape="star"],.photo-shape-glyph[data-shape="burst"]{clip-path:polygon(50% 0,61% 35%,98% 20%,70% 50%,98% 80%,61% 65%,50% 100%,39% 65%,2% 80%,30% 50%,2% 20%,39% 35%)}
+.photo-shape-glyph[data-shape="scallop"],.photo-shape-glyph[data-shape="rounded-scallop"],.photo-shape-glyph[data-shape="scallop-oval"]{clip-path:polygon(50% 0,62% 5%,75% 0,83% 14%,97% 20%,92% 35%,100% 50%,92% 65%,97% 80%,83% 86%,75% 100%,62% 95%,50% 100%,38% 95%,25% 100%,17% 86%,3% 80%,8% 65%,0 50%,8% 35%,3% 20%,17% 14%,25% 0,38% 5%)}
+.photo-shape-glyph[data-shape="ticket"],.photo-shape-glyph[data-shape="ticket-corner"]{clip-path:polygon(0 0,100% 0,100% 35%,90% 42%,100% 50%,90% 58%,100% 65%,100% 100%,0 100%,0 65%,10% 58%,0 50%,10% 42%,0 35%)}
+.photo-shape-glyph[data-shape="leaf"],.photo-shape-glyph[data-shape="leaf-tall"]{clip-path:polygon(50% 0,85% 18%,100% 50%,82% 82%,50% 100%,18% 82%,0 50%,15% 18%)}
+.photo-shape-glyph[data-shape="notched"]{clip-path:polygon(12% 0,88% 0,100% 12%,100% 88%,88% 100%,12% 100%,0 88%,0 12%)}
+.photo-shape-glyph[data-shape="cross"],.photo-shape-glyph[data-shape="cross-medallion"]{clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
+.photo-shape-glyph[data-shape="parallelogram"]{clip-path:polygon(25% 0,100% 0,75% 100%,0 100%)}
+.photo-shape-glyph[data-shape="trapezoid"]{clip-path:polygon(22% 0,78% 0,100% 100%,0 100%)}
+.photo-shape-glyph[data-shape="bookmark"]{clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.photo-shape-glyph[data-shape="teardrop"]{clip-path:polygon(50% 0,83% 38%,100% 65%,83% 90%,50% 100%,17% 90%,0 65%,17% 38%)}
+.photo-shape-glyph[data-shape^="custom-"]{border-radius:3px}
+.photo-shape-glyph[data-shape="custom-01"],.photo-shape-glyph[data-shape="custom-11"],.photo-shape-glyph[data-shape="custom-21"],.photo-shape-glyph[data-shape="custom-31"],.photo-shape-glyph[data-shape="custom-41"]{border-radius:4px}
+.photo-shape-glyph[data-shape="custom-02"],.photo-shape-glyph[data-shape="custom-12"],.photo-shape-glyph[data-shape="custom-22"],.photo-shape-glyph[data-shape="custom-32"],.photo-shape-glyph[data-shape="custom-42"]{border-radius:50%}
+.photo-shape-glyph[data-shape="custom-03"],.photo-shape-glyph[data-shape="custom-13"],.photo-shape-glyph[data-shape="custom-23"],.photo-shape-glyph[data-shape="custom-33"],.photo-shape-glyph[data-shape="custom-43"]{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.photo-shape-glyph[data-shape="custom-04"],.photo-shape-glyph[data-shape="custom-14"],.photo-shape-glyph[data-shape="custom-24"],.photo-shape-glyph[data-shape="custom-34"],.photo-shape-glyph[data-shape="custom-44"]{clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)}
+.photo-shape-glyph[data-shape="custom-05"],.photo-shape-glyph[data-shape="custom-15"],.photo-shape-glyph[data-shape="custom-25"],.photo-shape-glyph[data-shape="custom-35"],.photo-shape-glyph[data-shape="custom-45"]{clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+.photo-shape-glyph[data-shape="custom-06"],.photo-shape-glyph[data-shape="custom-16"],.photo-shape-glyph[data-shape="custom-26"],.photo-shape-glyph[data-shape="custom-36"],.photo-shape-glyph[data-shape="custom-46"]{clip-path:polygon(50% 0,89% 18%,100% 61%,72% 100%,28% 100%,0 61%,11% 18%)}
+.photo-shape-glyph[data-shape="custom-07"],.photo-shape-glyph[data-shape="custom-17"],.photo-shape-glyph[data-shape="custom-27"],.photo-shape-glyph[data-shape="custom-37"],.photo-shape-glyph[data-shape="custom-47"]{clip-path:polygon(25% 0,100% 0,75% 100%,0 100%)}
+.photo-shape-glyph[data-shape="custom-08"],.photo-shape-glyph[data-shape="custom-18"],.photo-shape-glyph[data-shape="custom-28"],.photo-shape-glyph[data-shape="custom-38"],.photo-shape-glyph[data-shape="custom-48"]{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.photo-shape-glyph[data-shape="custom-09"],.photo-shape-glyph[data-shape="custom-19"],.photo-shape-glyph[data-shape="custom-29"],.photo-shape-glyph[data-shape="custom-39"],.photo-shape-glyph[data-shape="custom-49"]{clip-path:polygon(50% 0,100% 13%,88% 68%,50% 100%,12% 68%,0 13%)}
+.photo-shape-glyph[data-shape="custom-10"],.photo-shape-glyph[data-shape="custom-20"],.photo-shape-glyph[data-shape="custom-30"],.photo-shape-glyph[data-shape="custom-40"],.photo-shape-glyph[data-shape="custom-50"]{border-radius:50% 50% 2px 2px}
+
 </style>
 <script id="guided-wizard-script">
 (function(){
