@@ -60,7 +60,7 @@ The final source-level audit confirmed:
 - The template and photo-shape catalogues retain their 100-item integrity guards.
 - The two user-approved share-message placements remain present.
 - When native image sharing is unavailable, the share action now shares/copies the greeting message and website link instead of silently switching to an image download.
-- The music prompt now appears at approximately 7.5 seconds; **Yes** mutes the music and **No** lets it continue.
+- The music prompt now appears at approximately 7.5 seconds; **Yes** mutes the current playback and **No** lets it continue. Neither choice is persisted across visits.
 - The Apps Script source and Admin page were not modified in this update. No Drive files, spreadsheet rows, Script Properties, credentials or Apps Script deployments were changed.
 - The protected stable backup branch remains unchanged.
 
