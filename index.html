@@ -261,7 +261,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
   <h2 class="section-title"><span class="step">01</span> Create Your Greeting <span class="ml" lang="ml">· നിങ്ങളുടെ ആശംസാകാർഡ് തയ്യാറാക്കാം</span></h2>
   <p class="sub">Bring your festive wishes to life. Choose a design, add your photo, write your message and make the card yours.<span class="ml" lang="ml">ഒരു ഡിസൈൻ തിരഞ്ഞെടുക്കൂ, ഫോട്ടോയും സന്ദേശവും ചേർക്കൂ, നിങ്ങളുടെ സ്വന്തം ആശംസാകാർഡ് തയ്യാറാക്കൂ.</span></p>
   <nav class="creation-roadmap" aria-label="Seven simple steps to create and share your greeting">
-   <div class="roadmap-heading"><span class="roadmap-spark">✦</span><div><strong>Create Your Greeting in 7 Easy Steps</strong><span lang="ml">ഓരോ ഘട്ടത്തിലും ടച്ച് ചെയ്താൽ അതത് ഭാഗത്തേക്ക് പോകാം</span></div></div>
+   <div class="roadmap-heading"><span class="roadmap-spark">✦</span><div><strong>Create Your Greeting in 8 Easy Steps</strong><span lang="ml">ഓരോ ഘട്ടത്തിലും ടച്ച് ചെയ്താൽ അതത് ഭാഗത്തേക്ക് പോകാം</span></div></div>
    <ol class="roadmap-steps">
     <li><button type="button" class="roadmap-step" data-roadmap-target="photoInput"><span class="roadmap-number">01</span><span><b>Add a Photo</b><small>ഫോട്ടോ ചേർക്കുക</small></span><span class="roadmap-arrow">›</span></button></li>
     <li><button type="button" class="roadmap-step" data-roadmap-target="photoShapeField"><span class="roadmap-number">02</span><span><b>Choose a Photo Shape</b><small>ഫോട്ടോയുടെ ആകൃതി തിരഞ്ഞെടുക്കുക</small></span><span class="roadmap-arrow">›</span></button></li>
@@ -270,6 +270,7 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
     <li><button type="button" class="roadmap-step" data-roadmap-target="senderName"><span class="roadmap-number">05</span><span><b>Your Name</b><small>അയക്കുന്നയാളുടെ പേര്</small></span><span class="roadmap-arrow">›</span></button></li>
     <li><button type="button" class="roadmap-step" data-roadmap-target="messageChoice"><span class="roadmap-number">06</span><span><b>Choose or Edit Greeting</b><small>ആശംസ തിരഞ്ഞെടുക്കുക / തിരുത്തുക</small></span><span class="roadmap-arrow">›</span></button></li>
     <li><button type="button" class="roadmap-step" data-roadmap-target="share"><span class="roadmap-number">07</span><span><b>Review &amp; Share</b><small>പരിശോധിച്ച് ഷെയർ ചെയ്യുക</small></span><span class="roadmap-arrow">›</span></button></li>
+    <li><button type="button" class="roadmap-step" data-roadmap-share><span class="roadmap-number">08</span><span><b>Share This Link</b><small>സുഹൃത്തുക്കൾക്കും ബന്ധുക്കൾക്കും പ്രിയപ്പെട്ടവർക്കും അയയ്ക്കുക</small></span><span class="roadmap-arrow">↗</span></button></li>
    </ol>
   </nav>
   <div class="field photo-first-field">
@@ -794,7 +795,18 @@ function renderPhotoShapeBatch(){
  if(more){more.hidden=renderedPhotoShapeCount>=PHOTO_FRAME_NAMES.length;more.textContent=renderedPhotoShapeCount>=PHOTO_FRAME_NAMES.length?'All '+PHOTO_FRAME_NAMES.length+' shapes loaded':'Load More Shapes · '+renderedPhotoShapeCount+' / '+PHOTO_FRAME_NAMES.length;}
 }
 // Roadmap shortcuts: each compact step scrolls to its matching editor control.
-document.querySelector('.creation-roadmap')?.addEventListener('click',event=>{
+document.querySelector('.creation-roadmap')?.addEventListener('click',async event=>{
+ const shareLink=event.target.closest('[data-roadmap-share]');
+ if(shareLink){
+  const shareUrl='https://greetings.ojilztag.com/';
+  const shareData={title:'Create Your Greeting',text:'Create a beautiful personalized greeting card and share your wishes!\nസുഹൃത്തുക്കൾക്കും ബന്ധുക്കൾക്കും പ്രിയപ്പെട്ടവർക്കും ഈ ലിങ്ക് ഷെയർ ചെയ്യൂ:',url:shareUrl};
+  try{
+   if(navigator.share){await navigator.share(shareData);}
+   else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareUrl);alert('Link copied! Share it with your friends and family.');}
+   else{window.prompt('Copy and share this link:',shareUrl);}
+  }catch(error){if(error?.name!=='AbortError')window.prompt('Copy and share this link:',shareUrl);}
+  return;
+ }
  const shortcut=event.target.closest('[data-roadmap-target]');if(!shortcut)return;
  const target=document.getElementById(shortcut.dataset.roadmapTarget);if(!target)return;
  target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
