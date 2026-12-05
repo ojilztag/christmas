@@ -111,6 +111,22 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 .template-check{right:10px;top:9px;font-size:15px}
 @media(max-width:560px){.template-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.template-choice{min-height:98px;padding:8px;gap:7px;border-radius:12px}.template-choice[aria-pressed="true"]{padding:7px}.template-thumb{width:48px;min-width:48px;border-radius:7px}.template-name{font-size:11px;line-height:1.3}.template-meta{font-size:9px;line-height:1.3}.template-concept{display:none}.template-copy{padding-right:7px;gap:3px}.template-check{right:6px;top:5px;font-size:12px}.template-load-more{width:100%;margin-top:12px}}
 .frame-shape-name{position:absolute;z-index:2;left:3px;right:3px;bottom:4px;padding:2px 3px;border-radius:4px;background:#06150fd9;color:#fff2cf;font:700 7px/1.15 "DM Sans",Arial,sans-serif;text-align:center;letter-spacing:.2px;text-transform:uppercase;overflow-wrap:anywhere}.template-thumb{isolation:isolate}.upload-spinner{display:inline-block;width:13px;height:13px;margin-right:8px;border:2px solid rgba(232,211,156,.35);border-top-color:#e8d39c;border-radius:50%;vertical-align:-2px;animation:uploadspin .7s linear infinite}@keyframes uploadspin{to{transform:rotate(360deg)}}
+/* Photo-first editor hierarchy: the visitor's image is the primary creative asset. */
+.photo-first-field{padding:18px;border:2px solid #d9bd79;background:linear-gradient(145deg,#123d2b,#082319);border-radius:18px;box-shadow:0 12px 30px #0003}
+.photo-first-field>label{display:block;font-size:16px!important;font-weight:900!important;color:#ffe8ad!important;margin-bottom:10px}
+.photo-first-field .photo-file-picker{min-height:78px;border:2px dashed #e4c77f;border-radius:14px;background:#061b13;display:flex;align-items:center;gap:14px;padding:12px 14px}
+.photo-first-field .photo-file-button{min-height:48px;min-width:132px;font-size:14px}
+.photo-first-field .photo-file-state{font-size:13px}
+.photo-first-field .help{font-size:12px;line-height:1.75}
+.photo-first-field .photo-priority-note{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 11px;border-radius:10px;background:#e8d39c16;color:#ffe7ad;font-size:11px;font-weight:700}
+.photo-shape-field{border-width:1.5px}
+.photo-shape-group summary{font-size:13px;min-height:48px}
+.photo-shape-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.photo-shape-choice{min-height:58px;padding:8px 10px;font-size:11px}
+.photo-shape-glyph{width:38px;height:42px;font-size:25px;background:#f1d99a12;border-radius:7px}
+.photo-shape-choice[aria-pressed="true"] .photo-shape-glyph{background:#f1d99a25}
+@media(min-width:901px){.photo-shape-options{grid-template-columns:repeat(2,minmax(0,1fr))}.photo-first-field{padding:22px}}
+@media(max-width:420px){.photo-first-field{padding:13px}.photo-first-field .photo-file-picker{align-items:flex-start;flex-direction:column;gap:9px}.photo-first-field .photo-file-button{width:100%}.photo-shape-options{grid-template-columns:repeat(2,minmax(0,1fr))}.photo-shape-choice{min-height:54px}.photo-shape-glyph{width:34px;height:38px}}
 /* Independent photo-shape collections: grouped, compact and progressively revealed. */
 .photo-shape-field{padding:15px;border:1px solid #d9bd7955;border-radius:15px;background:linear-gradient(145deg,#ffffff0a,#ffffff03)}
 .photo-shape-collections{display:grid;gap:9px}
@@ -214,24 +230,25 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
  <section class="section">
   <h2 class="section-title"><span class="step">01</span> Create Your Greeting <span class="ml" lang="ml">· നിങ്ങളുടെ ആശംസാകാർഡ് തയ്യാറാക്കാം</span></h2>
   <p class="sub">Bring your festive wishes to life. Choose a design, add your photo, write your message and make the card yours.<span class="ml" lang="ml">ഒരു ഡിസൈൻ തിരഞ്ഞെടുക്കൂ, ഫോട്ടോയും സന്ദേശവും ചേർക്കൂ, നിങ്ങളുടെ സ്വന്തം ആശംസാകാർഡ് തയ്യാറാക്കൂ.</span></p>
-  <div class="template-field">
-   <label style="display:block;margin-bottom:9px;color:#f5e5bd;font-weight:700;font-size:13px">Choose Your Card Design <span class="ml" lang="ml">· കാർഡ് ഡിസൈൻ തിരഞ്ഞെടുക്കുക</span></label>
-   <p class="help" style="margin:0 0 12px">Explore 100+ Free Templates, each with its own colour palette, festive artwork and photo-frame style — all in one balanced card format.<span class="ml" lang="ml">100+ സൗജന്യ ടെംപ്ലേറ്റുകൾ — ഓരോന്നിനും തനതായ നിറക്കൂട്ട്, ആഘോഷ അലങ്കാരം, ഫോട്ടോ ഫ്രെയിം ശൈലി. എല്ലാം ഒരേ മനോഹരമായ കാർഡ് വലുപ്പത്തിൽ.</span></p>
-   <div class="template-grid" id="templateGrid" aria-label="Choose from 100+ Free Christmas card templates"></div>
-   <button class="template-load-more" id="templateLoadMore" type="button">Load More Designs · 10 / 100</button>
-   <div class="status" id="templateStatus" aria-live="polite">Template 01 · Selected</div>
-  </div>
-  <div class="field photo-shape-field" id="photoShapeField">
-   <label>Choose Your Photo Shape <span class="ml" lang="ml">· ഫോട്ടോ ഫ്രെയിം തിരഞ്ഞെടുക്കുക</span></label>
-   <p class="help">Choose a frame independently of your card template. Open a collection and select the shape you like.</p>
-   <div class="photo-shape-collections" id="photoShapeCollections" aria-label="100 photo frame shapes"></div>
-   <div class="status" id="photoShapeStatus" aria-live="polite">Photo shape follows your selected card design until you choose a frame here.</div>
-  </div>
-  <div class="field">
+  <div class="field photo-first-field">
    <label for="photoInput">Add Your Photo <span class="ml" lang="ml">· നിങ്ങളുടെ ഫോട്ടോ ചേർക്കുക</span></label>
+   <p class="photo-priority-note">✦ Your photo comes first — choose a clear, high-quality image.</p>
    <div class="photo-file-picker" id="photoFilePicker"><span class="photo-file-button">Choose file</span><span class="photo-file-state" id="photoFileState">No file chosen</span><input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose your photo"></div>
    <p class="help">Add a clear portrait, then drag to position and use zoom controls to fit it beautifully inside your selected frame.<span class="ml" lang="ml">വ്യക്തമായ ഫോട്ടോ ചേർത്ത് ഫ്രെയിമിനുള്ളിൽ സ്ഥാനം ക്രമീകരിക്കാനും സൂം ചെയ്യാനും കഴിയും.</span></p>
       <div class="status" id="photoStatus" aria-live="polite">No photo selected yet.</div><button class="btn btn-outline btn-small" id="retryPhotoUpload" type="button" style="display:none;margin-top:8px">Try Again</button>
+  </div>
+  <div class="field photo-shape-field" id="photoShapeField">
+   <label>Choose Your Photo Shape <span class="ml" lang="ml">· ഫോട്ടോ ഫ്രെയിം തിരഞ്ഞെടുക്കുക</span></label>
+   <p class="help">Choose from 100 unique photo frames, arranged as 10 collections of 10. Open one collection to view its designs, then select your favourite.</p>
+   <div class="photo-shape-collections" id="photoShapeCollections" aria-label="100 photo frame shapes"></div>
+   <div class="status" id="photoShapeStatus" aria-live="polite">Photo shape follows your selected card design until you choose a frame here.</div>
+  </div>
+  <div class="template-field">
+   <label style="display:block;margin-bottom:9px;color:#f5e5bd;font-weight:700;font-size:13px">Choose Your Card Design <span class="ml" lang="ml">· കാർഡ് ഡിസൈൻ തിരഞ്ഞെടുക്കുക</span></label>
+   <p class="help" style="margin:0 0 12px">After adding your photo and choosing its frame, select from 100+ festive templates. Your photo remains the main focus of every design.<span class="ml" lang="ml">100+ സൗജന്യ ടെംപ്ലേറ്റുകൾ — ഓരോന്നിനും തനതായ നിറക്കൂട്ട്, ആഘോഷ അലങ്കാരം, ഫോട്ടോ ഫ്രെയിം ശൈലി. എല്ലാം ഒരേ മനോഹരമായ കാർഡ് വലുപ്പത്തിൽ.</span></p>
+   <div class="template-grid" id="templateGrid" aria-label="Choose from 100+ Free Christmas card templates"></div>
+   <button class="template-load-more" id="templateLoadMore" type="button">Load More Designs · 10 / 100</button>
+   <div class="status" id="templateStatus" aria-live="polite">Template 01 · Selected</div>
   </div>
   <div class="field"><label for="recipientName">Recipient Name <span class="ml" lang="ml">· ലഭിക്കുന്നയാളുടെ പേര്</span> <span class="help-inline">(Optional · ഐച്ഛികം)</span></label><input class="input" id="recipientName" type="text" maxlength="36" autocomplete="name" placeholder="Enter recipient name"><p class="help">The name appears as “Dear [Name],” inside the greeting card. <span class="ml" lang="ml">പേര് നൽകിയാൽ കാർഡിൽ “DEAR [NAME],” ആയി വരും. ഒഴിവാക്കിയാൽ പേര് വരില്ല.</span></p></div>
   <div class="field"><label for="senderName">Your Name <span class="ml" lang="ml">· നിങ്ങളുടെ പേര്</span> <span class="help-inline">(Optional · ഐച്ഛികം)</span></label><input class="input" id="senderName" type="text" maxlength="36" autocomplete="name" placeholder="Enter your name"><p class="help"><span class="ml" lang="ml">കാർഡിന്റെ താഴെ “WITH LOVE” എന്നതിന് ശേഷം നിങ്ങളുടെ പേര് വരും.</span></p></div>
