@@ -779,27 +779,53 @@ function tracePhotoShape(c,p,expand=0){
  default:c.roundRect(x,y,w,h,Math.min(p.r||30,Math.min(w,h)/2));
  }
 }
+function drawPhotoTile(c,t,has,x,y,w,h,shape='rounded',radius=26){
+ const p={x,y,w,h,shape};
+ c.save();
+ c.shadowColor='#00000088';c.shadowBlur=15;c.shadowOffsetY=6;c.fillStyle=t.panel;
+ c.beginPath();c.roundRect(x-5,y-5,w+10,h+10,radius+5);c.fill();c.restore();
+ c.save();c.lineJoin='round';c.lineWidth=11;c.strokeStyle=t.accent;tracePhotoShape(c,{...p,x:x-3,y:y-3,w:w+6,h:h+6},0);c.stroke();
+ c.lineWidth=3;c.strokeStyle=t.accent2;tracePhotoShape(c,{...p,x:x+7,y:y+7,w:w-14,h:h-14},0);c.stroke();c.restore();
+ c.save();tracePhotoShape(c,p);c.clip();c.fillStyle=t.panel;c.fillRect(x,y,w,h);
+ if(has){const fitted=getPhotoCanvas(w,h);c.drawImage(fitted,x,y,w,h)}
+ else{star(c,x+w/2,y+h/2-12,Math.min(27,w*.09),t.accent,4);c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';c.font='700 20px "DM Sans",Arial';c.fillText('YOUR PHOTO',x+w/2,y+h/2+30)}
+ c.restore();
+}
 function drawPhotoFrame(t){
- const c=ctx,p=photoSpec(t),has=loaded&&photo.complete&&photo.naturalWidth;
- // One uploaded photo, one distinctive frame silhouette per template.
- c.save();c.beginPath();c.rect(p.x-28,p.y-28,p.w+56,p.h+56);c.clip();
- const frame={...p,x:p.x-22,y:p.y-22,w:p.w+44,h:p.h+44};
- c.save();c.shadowColor='#00000088';c.shadowBlur=18;c.shadowOffsetY=7;c.fillStyle=t.panel;tracePhotoShape(c,frame,0);c.fill();c.restore();
- c.save();c.lineJoin='round';c.lineWidth=13;c.strokeStyle=t.accent;tracePhotoShape(c,frame,0);c.stroke();
- c.lineWidth=4;c.strokeStyle=t.accent2;tracePhotoShape(c,{...frame,x:frame.x+9,y:frame.y+9,w:frame.w-18,h:frame.h-18},0);c.stroke();c.restore();
- c.save();tracePhotoShape(c,p);c.clip();
- if(has){
-  const fitted=getPhotoCanvas(p.w,p.h);
-  c.fillStyle=t.panel;c.fillRect(p.x,p.y,p.w,p.h);
-  c.drawImage(fitted,p.x,p.y,p.w,p.h);
- }else{
-  c.fillStyle=t.panel;c.fillRect(p.x,p.y,p.w,p.h);
-  star(c,p.x+p.w/2,p.y+p.h/2-24,38,t.accent,4);
-  c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';c.font='700 29px "DM Sans",Arial';
-  c.fillText('YOUR PHOTO',p.x+p.w/2,p.y+p.h/2+42);
+ const c=ctx,base=photoSpec(t),has=loaded&&photo.complete&&photo.naturalWidth;
+ const index=base.index,mode=index%5;
+ const x=base.x,y=base.y,w=base.w,h=base.h,gap=18;
+ // A deliberate mix: classic single portraits, paired portraits and three-photo collages.
+ // Every tile reuses the one uploaded photo; no extra upload is required.
+ if(mode===0||mode===1){
+  c.save();c.beginPath();c.rect(x-28,y-28,w+56,h+56);c.clip();
+  const frame={...base,x:x-22,y:y-22,w:w+44,h:h+44};
+  c.save();c.shadowColor='#00000088';c.shadowBlur=18;c.shadowOffsetY=7;c.fillStyle=t.panel;tracePhotoShape(c,frame,0);c.fill();c.restore();
+  c.save();c.lineJoin='round';c.lineWidth=13;c.strokeStyle=t.accent;tracePhotoShape(c,frame,0);c.stroke();
+  c.lineWidth=4;c.strokeStyle=t.accent2;tracePhotoShape(c,{...frame,x:frame.x+9,y:frame.y+9,w:frame.w-18,h:frame.h-18},0);c.stroke();c.restore();
+  c.save();tracePhotoShape(c,base);c.clip();c.fillStyle=t.panel;c.fillRect(x,y,w,h);
+  if(has){const fitted=getPhotoCanvas(w,h);c.drawImage(fitted,x,y,w,h)}
+  else{star(c,x+w/2,y+h/2-24,38,t.accent,4);c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='middle';c.font='700 29px "DM Sans",Arial';c.fillText('YOUR PHOTO',x+w/2,y+h/2+42)}
+  c.restore();c.restore();return base;
  }
- c.restore();c.restore();
- return p;
+ if(mode===2){
+  const tileH=(h-gap)/2;
+  drawPhotoTile(c,t,has,x,y,w,tileH,index%2?'arch':'rounded',25);
+  drawPhotoTile(c,t,has,x,y+tileH+gap,w,tileH,index%3?'rounded':'ticket',25);
+  star(c,x+w/2,y+tileH+gap/2,13,t.accent2,8);
+ }else if(mode===3){
+  const tileW=(w-gap)/2;
+  drawPhotoTile(c,t,has,x,y,tileW,h,index%2?'arch':'rounded',25);
+  drawPhotoTile(c,t,has,x+tileW+gap,y,tileW,h,index%3?'rounded':'oval',25);
+  star(c,x+tileW+gap/2,y+h*.5,12,t.accent2,8);
+ }else{
+  const mainW=Math.round(w*.61),smallW=w-mainW-gap,smallH=(h-gap)/2;
+  drawPhotoTile(c,t,has,x,y,mainW,h,index%2?'arch':'rounded',28);
+  drawPhotoTile(c,t,has,x+mainW+gap,y,smallW,smallH,'rounded',22);
+  drawPhotoTile(c,t,has,x+mainW+gap,y+smallH+gap,smallW,smallH,index%3?'oval':'ticket',22);
+  star(c,x+mainW+gap/2,y+h*.5,12,t.accent2,8);
+ }
+ return {...base,layout:mode===2?'two-stacked':mode===3?'two-side-by-side':'three-photo-collage'};
 }
 function wrapTextToFit(c,text,maxWidth,maxLines,fontFamily,startSize,minSize,weight='500'){
  const source=String(text||'').trim(),seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter('ml',{granularity:'grapheme'}):null;
