@@ -135,6 +135,12 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
 .photo-shape-choice[aria-pressed="true"] .photo-shape-glyph{background:#f1d99a25}
 @media(min-width:901px){.photo-shape-options{grid-template-columns:repeat(2,minmax(0,1fr))}.photo-first-field{padding:22px}}
 @media(max-width:420px){.photo-first-field{padding:13px}.photo-first-field .photo-file-picker{align-items:flex-start;flex-direction:column;gap:9px}.photo-first-field .photo-file-button{width:100%}.photo-shape-options{grid-template-columns:repeat(2,minmax(0,1fr))}.photo-shape-choice{min-height:54px}.photo-shape-glyph{width:34px;height:38px}}
+@media(max-width:420px){
+ .photo-first-field .photo-file-picker{align-items:stretch;text-align:center}
+ .photo-first-field .photo-file-button{width:100%;justify-content:center}
+ .photo-first-field .photo-file-state{width:100%;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}
+ .photo-first-field .photo-file-state.is-loading:before{flex:none;margin:0 9px 0 0;vertical-align:middle}
+}
 /* Independent photo-shape collections: grouped, compact and progressively revealed. */
 .photo-shape-field{padding:15px;border:1px solid #d9bd7955;border-radius:15px;background:linear-gradient(145deg,#ffffff0a,#ffffff03)}
 .photo-shape-collections{display:grid;gap:9px}
