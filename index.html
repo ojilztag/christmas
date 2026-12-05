@@ -1088,22 +1088,7 @@ backgroundMusic.addEventListener('timeupdate',()=>{
  const prompt=document.getElementById('musicStopPrompt');
  if(prompt)prompt.classList.add('open');
 });
-const stopMusicPrompt=document.getElementById('stopMusicPromptYes');
-if(stopMusicPrompt)stopMusicPrompt.addEventListener('click',()=>{
- musicPermanentlyStopped=true;
- localStorage.setItem(MUSIC_STOP_KEY,'yes');
- backgroundMusic.pause();backgroundMusic.currentTime=0;
- const prompt=document.getElementById('musicStopPrompt');
- if(prompt)prompt.classList.remove('open');
- removeFirstMusicGestureListeners();
- updateMusicLabel();
-});
-const continueMusicPrompt=document.getElementById('stopMusicPromptNo');
-if(continueMusicPrompt)continueMusicPrompt.addEventListener('click',()=>{
- const prompt=document.getElementById('musicStopPrompt');
- if(prompt)prompt.classList.remove('open');
- // No means keep the current music playing and return to the page.
-});
+// Button handlers are attached after the popup markup is parsed (see below).
 
 backgroundMusic.loop = true;
 backgroundMusic.preload = 'auto';
@@ -1271,4 +1256,25 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
   </div>
  </div>
 </div>
+<script id="music-stop-prompt-actions">
+(function(){
+ const prompt=document.getElementById('musicStopPrompt');
+ const yes=document.getElementById('stopMusicPromptYes');
+ const no=document.getElementById('stopMusicPromptNo');
+ if(!prompt||!yes||!no)return;
+ yes.addEventListener('click',function(){
+  musicPermanentlyStopped=true;
+  localStorage.setItem(MUSIC_STOP_KEY,'yes');
+  backgroundMusic.pause();
+  backgroundMusic.currentTime=0;
+  prompt.classList.remove('open');
+  removeFirstMusicGestureListeners();
+  updateMusicLabel();
+ });
+ no.addEventListener('click',function(){
+  prompt.classList.remove('open');
+  updateMusicLabel();
+ });
+})();
+</script>
 </body></html>
