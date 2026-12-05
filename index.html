@@ -938,16 +938,17 @@ function photoSpec(t){
  const index=hasExplicitPhotoShape?selectedPhotoFrameIndex:templateIndex;
  // The portrait row is a fixed, isolated zone: y=390..1015.
  // Every silhouette, including its frame and shadow, stays inside this row.
- if(selectedFrameVariation==="circle")return {shape:"circle",r:30,x:330,y:420,w:540,h:540,dual:false,index,variation:"circle"};
- if(selectedFrameVariation==="square")return {shape:"square",r:24,x:330,y:420,w:540,h:540,dual:false,index,variation:"square"};
- if(selectedFrameVariation==="tall-oval")return {shape:"oval",r:30,x:380,y:420,w:440,h:540,dual:false,index,variation:"tall-oval"};
- if(selectedFrameVariation==="double-circle")return {shape:"circle",r:30,x:185,y:500,w:370,h:370,dual:false,doubleCircle:true,secondary:{shape:"circle",r:24,x:645,y:500,w:370,h:370},index,variation:"double-circle"};
- // An explicitly selected shape must occupy the whole photo frame. Keep a
- // template's dual-photo composition only when the visitor uses its default frame.
+ if(selectedFrameVariation==="circle")return {shape:"circle",r:30,x:300,y:405,w:600,h:600,dual:false,index,variation:"circle"};
+ if(selectedFrameVariation==="square")return {shape:"square",r:24,x:300,y:405,w:600,h:600,dual:false,index,variation:"square"};
+ if(selectedFrameVariation==="tall-oval")return {shape:"oval",r:30,x:350,y:405,w:500,h:600,dual:false,index,variation:"tall-oval"};
+ if(selectedFrameVariation==="double-circle")return {shape:"circle",r:30,x:165,y:485,w:390,h:390,dual:false,doubleCircle:true,secondary:{shape:"circle",r:24,x:645,y:485,w:390,h:390},index,variation:"double-circle"};
+ // The single-photo frame uses nearly the full reserved portrait row while staying
+ // clear of the title, message, footer and safe border.
+ // Keep template dual-photo compositions only for their default frame.
  const dual=!hasExplicitPhotoShape&&templateIndex%4===0;
  const shape=PHOTO_FRAME_SHAPES[index]||"rounded";
  if(dual)return {shape,r:30,x:260,y:420,w:470,h:540,dual:true,index};
- return {shape,r:30,x:300,y:420,w:600,h:540,dual:false,index};
+ return {shape,r:30,x:190,y:420,w:820,h:545,dual:false,index};
 }
 function clipToSideRails(c){
  const r=FRAME_SYSTEM.rows.rails;c.beginPath();
