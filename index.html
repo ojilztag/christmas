@@ -53,6 +53,11 @@ button,input,select,textarea{font:inherit}button{touch-action:manipulation}
 .eyebrow{font-size:10px;letter-spacing:3.5px;font-weight:800;color:var(--gold)}.hero{font:700 clamp(42px,8vw,72px)/1.04 "Playfair Display",Georgia,serif;margin:13px 0 10px;color:var(--gold2);background:linear-gradient(90deg,#fff7dc,#e9c879,#fff,#dcb35c);background-size:220%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 12s linear infinite}
 .intro{max-width:680px;margin:auto;color:#e0e9e1;font-size:14px;line-height:1.9}.intro .ml{display:block;margin-top:5px;color:#f1dca6;font-family:"DM Sans",sans-serif}
 .music{margin-top:17px;border:1px solid #d8bd7a99;border-radius:30px;padding:10px 17px;background:#ffffff0a;color:var(--gold2);font-weight:700;font-size:12px;cursor:pointer}
+.music-panel{display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:14px}
+.music-panel .music{margin-top:0}
+.volume-control{display:flex;align-items:center;justify-content:center;gap:10px;width:min(280px,82vw);color:#f3dfad;font-size:11px;font-weight:700}
+.volume-control input{flex:1;min-width:70px;accent-color:#e4c477;cursor:pointer}
+.volume-control output{width:38px;text-align:right;font-variant-numeric:tabular-nums}
 /* Shared responsive rhythm: one scale and spacing system for every frame. */
 :root{--layout-max:1120px;--layout-gutter:clamp(12px,2.2vw,24px);--panel-pad:clamp(15px,2vw,22px);--panel-radius:20px;--frame-ratio:3/4;--frame-max:560px;--frame-border:clamp(6px,1vw,12px);--frame-inset:2.25%}
 .shell{width:min(var(--layout-max),calc(100% - 2*var(--layout-gutter)));margin:8px auto 36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.4vw,28px);align-items:start}
@@ -173,7 +178,10 @@ input[type=file]{padding:11px;background:#071d16;border:1px dashed #a68c51;color
  <div class="eyebrow">LOVE · PEACE · HOPE</div>
  <h1 class="hero" id="heroHeading">Merry Christmas &amp; Happy New Year</h1>
  <p class="intro" id="heroIntro">Create a beautiful, personalised Christmas &amp; New Year greeting card for free. Choose from 100+ free templates, add your favourite photo, write a heartfelt message and personalise it with your signature. Preview instantly, then download or share your finished card.</p>
+ <div class="music-panel">
  <button class="music" id="musicBtn" type="button">♫ <span id="musicLabel">Play Christmas Bells</span></button>
+ <label class="volume-control" for="musicVolume"><span>🔊 Volume</span><input id="musicVolume" type="range" min="0" max="100" value="55" step="1" aria-label="Background music volume"><output id="volumeValue" for="musicVolume">55%</output></label>
+</div>
 </header>
 <main class="shell">
  <section class="section preview-section">
@@ -696,8 +704,7 @@ function clipToSideRails(c){
 }
 function traceCustomPhotoShape(c,x,y,w,h,shape){
  const n=Math.max(0,Number(String(shape).replace('custom-',''))-1),cx=x+w/2,cy=y+h/2;
- // Clean, closed Office-style preset shapes. Keep the portrait silhouette broad
- // and recognisable; avoid jagged bursts, disconnected crescents and narrow slits.
+ // Simple, closed, portrait-friendly office-style shapes only.
  const preset=n%10,variant=Math.floor(n/10);
  if(preset===0){c.roundRect(x,y,w,h,Math.min(w,h)*(.10+variant*.012));return}
  if(preset===1){c.ellipse(cx,cy,w*.5,h*.5,0,0,Math.PI*2);return}
@@ -980,11 +987,76 @@ function normalisePhone(v){let n=String(v||'').replace(/[^0-9]/g,'');if(n.length
 async function downloadCard(){drawCard();const blob=await blobOf(canvas);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=currentId+'_CHRISTMAS_GREETING.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return blob}
 
 $('share').onclick=async()=>{if(!greetingRenderReady||greetingGenerationBusy)return;try{markGreetingCreated();drawCard();const blob=await blobOf(canvas);const file=new File([blob],currentId+'_CHRISTMAS_GREETING.png',{type:'image/png',lastModified:Date.now()});const recipient=$('recipientName').value.trim(),sender=$('senderName').value.trim(),greeting=$('message').value.trim();const shareUrl='https://greetings.ojilztag.com/';const personal=[recipient?'🎄✨ DEAR '+recipient.toLocaleUpperCase()+' ✨🎄':'',greeting.toLocaleUpperCase(),sender?'💝 WITH LOVE, '+sender.toLocaleUpperCase():'','🎅🎄 MERRY CHRISTMAS & HAPPY NEW YEAR! 🎉✨'].filter(Boolean).join('\n\n');const promo=['🎄✨ *CHRISTMAS & NEW YEAR SPECIAL GREETINGS CARD* 📸','','💌 നിങ്ങളുടെ സ്വന്തം Greeting Card തികച്ചും സൗജന്യമായി തയ്യാറാക്കാം!','','സ്വന്തം ഫോട്ടോയും പേരും ചേർത്ത് നിങ്ങൾക്ക് ഇഷ്ടമുള്ള 🎨 *FREE 100+ TEMPLATES*-ൽ നിന്ന് ഇഷ്ടമുള്ള ഡിസൈൻ തിരഞ്ഞെടുത്ത് നിങ്ങളുടെ സുഹൃത്തുക്കൾക്കും ബന്ധുക്കൾക്കും അയച്ചുകൊടുക്കൂ!','','🎁 Create • Personalise • Share','👇 ഇപ്പോൾ തന്നെ പരീക്ഷിച്ചുനോക്കൂ!','🔗 greetings.ojilztag.com/','','❤️ Share the Love. Spread the Joy! 🎉'].join('\n');const text=[personal,promo].filter(Boolean).join('\n\n　　　────────────　　　\n\n');const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));trackEvent('share_started',{channel:can?'native-share':'download-fallback'});if(can){setStatus('mainStatus','Choose WhatsApp or another app to share your greeting…');await navigator.share({files:[file],title:'Merry Christmas 2026',text});trackEvent('share_completed',{channel:'native-share'});setStatus('mainStatus','✓ Share action completed.')}else{await downloadCard();trackEvent('download',{channel:'share-fallback'});setStatus('mainStatus','The image is downloaded. Attach it in WhatsApp or your preferred app.')}}catch(e){if(e.name==='AbortError')trackEvent('share_cancelled',{channel:'native-share'});else setStatus('mainStatus','Share failed: '+e.message)}};$('closePreview').onclick=()=>$('previewModal').classList.remove('open');
-function stopBells(){if(window.__bells){window.__bells.stop();window.__bells=null}$('musicLabel').textContent='Play Christmas Bells'}
-function startBells(){if(window.__bells)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC){setStatus('mainStatus','Audio is not supported in this browser.');return}const ac=new AC(),master=ac.createGain();master.gain.value=.1;master.connect(ac.destination);const notes=[659.25,783.99,987.77,783.99,698.46,880,1046.5,880,659.25,783.99,987.77,1174.66];let index=0,stopped=false;function chime(){if(stopped||document.hidden)return;const now=ac.currentTime,f=notes[index++%notes.length];[1,2.01,3.9].forEach((ratio,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*ratio;g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.13/(i+1),now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+1.8);o.connect(g);g.connect(master);o.start(now);o.stop(now+1.85)});window.__bells.timer=setTimeout(chime,850)}window.__bells={stop:()=>{stopped=true;clearTimeout(window.__bells.timer);try{master.gain.setTargetAtTime(.0001,ac.currentTime,.08)}catch(e){}setTimeout(()=>ac.close().catch(()=>{}),400)}};ac.resume().then(chime).catch(()=>{});$('musicLabel').textContent='Pause Christmas Bells'}
-$('musicBtn').onclick=()=>window.__bells?stopBells():startBells();
-// Sound starts only when the visitor explicitly presses the music button.
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBells()});window.addEventListener('pagehide',stopBells);
+// Background music file: upload it to /christmas-background.mp3 in this repository.
+const backgroundMusic = new Audio('christmas-background.mp3');
+backgroundMusic.loop = true;
+backgroundMusic.preload = 'auto';
+backgroundMusic.volume = 0.55;
+const musicVolume = $('musicVolume');
+const volumeValue = $('volumeValue');
+musicVolume.addEventListener('input',()=>{
+ const level = Number(musicVolume.value);
+ backgroundMusic.volume = level / 100;
+ volumeValue.textContent = level + '%';
+ if(level > 0 && backgroundMusic.paused) startBackgroundMusic();
+ if(level === 0){backgroundMusic.muted = false;}
+ updateMusicLabel();
+});
+window.__backgroundMusic = backgroundMusic;
+function updateMusicLabel(){
+ $('musicLabel').textContent = backgroundMusic.muted ? 'Unmute Music' : (backgroundMusic.paused ? 'Play Music' : 'Mute Music');
+}
+async function startBackgroundMusic(){
+ try{
+  backgroundMusic.muted = false;
+  await backgroundMusic.play();
+  updateMusicLabel();
+ }catch(error){
+  $('musicLabel').textContent = 'Tap to Play Music';
+  setStatus('mainStatus','Music could not start. Please check that christmas-background.mp3 has been uploaded.');
+ }
+}
+function toggleMusic(){
+ if(backgroundMusic.paused){startBackgroundMusic();return}
+ backgroundMusic.muted = !backgroundMusic.muted;
+ updateMusicLabel();
+}
+// Start audio directly within the first trusted user gesture anywhere on the page.
+let skipMusicButtonClickOnce = false;
+let firstMusicGestureHandled = false;
+function startMusicAfterFirstInteraction(event){
+ if(firstMusicGestureHandled)return;
+ firstMusicGestureHandled = true;
+ if(event && event.target && event.target.closest && event.target.closest('#musicBtn')) skipMusicButtonClickOnce = true;
+ backgroundMusic.muted = false;
+ const playRequest = backgroundMusic.play();
+ if(playRequest && typeof playRequest.then === 'function'){
+  playRequest.then(updateMusicLabel).catch(()=>{
+   firstMusicGestureHandled = false;
+   $('musicLabel').textContent = 'Tap to Play Music';
+   setStatus('mainStatus','Tap anywhere once more to start the background music.');
+  });
+ }else{
+  updateMusicLabel();
+ }
+ document.removeEventListener('pointerdown',startMusicAfterFirstInteraction,true);
+ document.removeEventListener('touchstart',startMusicAfterFirstInteraction,true);
+ document.removeEventListener('click',startMusicAfterFirstInteraction,true);
+ document.removeEventListener('keydown',startMusicAfterFirstInteraction,true);
+}
+document.addEventListener('pointerdown',startMusicAfterFirstInteraction,true);
+document.addEventListener('touchstart',startMusicAfterFirstInteraction,true);
+document.addEventListener('click',startMusicAfterFirstInteraction,true);
+document.addEventListener('keydown',startMusicAfterFirstInteraction,true);
+$('musicBtn').onclick=()=>{
+ if(skipMusicButtonClickOnce){skipMusicButtonClickOnce=false;return;}
+ toggleMusic();
+};
+$('musicLabel').textContent='Tap to Play Music';
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){backgroundMusic.muted=true;updateMusicLabel();}
+});
+window.addEventListener('pagehide',()=>{backgroundMusic.pause();});
 const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!reduceMotion){for(let i=0;i<18;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%5?'❄':'✦';f.style.left=Math.random()*100+'%';f.style.animationDuration=(14+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.fontSize=(8+Math.random()*12)+'px';$('snow').append(f)}}
 trackEvent('page_view');
