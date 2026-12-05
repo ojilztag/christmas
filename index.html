@@ -799,11 +799,11 @@ document.querySelector('.creation-roadmap')?.addEventListener('click',async even
  const shareLink=event.target.closest('[data-roadmap-share]');
  if(shareLink){
   const shareUrl='https://greetings.ojilztag.com/';
-  const shareData={title:'Create Your Greeting',text:'Create a beautiful personalized greeting card and share your wishes!\nസുഹൃത്തുക്കൾക്കും ബന്ധുക്കൾക്കും പ്രിയപ്പെട്ടവർക്കും ഈ ലിങ്ക് ഷെയർ ചെയ്യൂ:',url:shareUrl};
+  const shareData={title:'Personalized Greeting Card | OJILZTAG',text:'Create a personalized greeting card and share your heartfelt wishes with the people who matter most.\n\nനിങ്ങളുടെ സ്നേഹവും ആശംസകളും മനോഹരമായൊരു വ്യക്തിഗത ആശംസാകാർഡിലൂടെ പങ്കുവെക്കൂ. ഈ ലിങ്ക് ബന്ധുക്കൾക്കും പ്രിയപ്പെട്ടവർക്കും അയച്ചുകൊടുത്ത് അവരെയും സ്വന്തം ആശംസാകാർഡുകൾ തയ്യാറാക്കാൻ ക്ഷണിക്കൂ.\n\n',url:shareUrl};
   try{
    if(navigator.share){await navigator.share(shareData);}
-   else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareUrl);alert('Link copied! Share it with your friends and family.');}
-   else{window.prompt('Copy and share this link:',shareUrl);}
+   else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareUrl);alert('Link copied! Share it with your relatives and loved ones.');}
+   else{window.prompt('Copy and share this link with your relatives and loved ones:',shareUrl);}
   }catch(error){if(error?.name!=='AbortError')window.prompt('Copy and share this link:',shareUrl);}
   return;
  }
