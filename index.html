@@ -1317,26 +1317,9 @@ let musicSourceAssigned = false;
 function prepareBackgroundMusic(){
  if(!musicSourceAssigned){backgroundMusic.src='christmas-background.mp3';musicSourceAssigned=true;}
 }
-// Ask once per page load after about half of the 16-second music segment.
-// Yes mutes the current playback; No leaves it playing. Neither choice changes future visits.
-let musicStopPromptShown=false;
-backgroundMusic.addEventListener('timeupdate',()=>{
- if(backgroundMusic.currentTime>=MUSIC_MAX_SECONDS){
-  backgroundMusic.pause();
-  backgroundMusic.currentTime=0;
-  updateMusicLabel();
-  return;
- }
- if(musicStopPromptShown||backgroundMusic.currentTime<7.5)return;
- musicStopPromptShown=true;
- const prompt=document.getElementById('musicStopPrompt');
- if(prompt)prompt.classList.add('open');
-});
-// Button handlers are attached after the popup markup is parsed (see below).
-
+// Play the complete background track continuously at a soft volume.
 const MUSIC_VOLUME = 0.05;
-const MUSIC_MAX_SECONDS = 16;
-backgroundMusic.loop = false;
+backgroundMusic.loop = true;
 backgroundMusic.preload = 'none';
 backgroundMusic.volume = MUSIC_VOLUME;
 window.__backgroundMusic = backgroundMusic;
@@ -1412,9 +1395,6 @@ $('musicBtn').onclick=()=>{
  toggleMusic();
 };
 $('musicLabel').textContent='Tap to Play Music';
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden){backgroundMusic.muted=true;updateMusicLabel();}
-});
 window.addEventListener('pagehide',()=>{backgroundMusic.pause();});
 const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!reduceMotion){for(let i=0;i<18;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%5?'❄':'✦';f.style.left=Math.random()*100+'%';f.style.animationDuration=(14+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.fontSize=(8+Math.random()*12)+'px';$('snow').append(f)}}
@@ -1476,46 +1456,4 @@ if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new 
 .template-thumb .template-frame-preview[data-shape^="custom-"]{border-radius:3px}
 .template-thumb .frame-shape-name{z-index:4}
 </style>
-<style id="music-stop-prompt-style">
-#musicStopPrompt{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:20px;background:#0009;backdrop-filter:blur(5px)}
-#musicStopPrompt.open{display:flex}
-#musicStopPrompt .music-stop-card{width:min(360px,100%);padding:25px 22px;border:1px solid #d9bd79;border-radius:20px;background:linear-gradient(145deg,#103c2a,#071d16);color:#fff9ed;text-align:center;box-shadow:0 20px 70px #0008}
-#musicStopPrompt h2{margin:0 0 10px;color:#f5e5bd;font:700 23px Georgia,serif}
-#musicStopPrompt p{margin:0 0 20px;color:#d9e4dc;font-size:13px;line-height:1.6}
-#musicStopPrompt .music-stop-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#musicStopPrompt .music-stop-actions button{width:100%;min-height:50px;border:1px solid #d9bd79;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}
-#stopMusicPromptYes{background:linear-gradient(135deg,#f7e7b7,#d9b45f);color:#172519}
-#stopMusicPromptNo{background:#071d16;color:#f5e5bd}
-</style>
-<div id="musicStopPrompt" role="dialog" aria-modal="true" aria-labelledby="musicStopPromptTitle">
- <div class="music-stop-card">
-  <h2 id="musicStopPromptTitle">Would You Like to Mute the Music?</h2>
-  <div class="music-stop-actions">
-   <button id="stopMusicPromptYes" type="button">Yes</button>
-   <button id="stopMusicPromptNo" type="button">No</button>
-  </div>
- </div>
-</div>
-<script id="music-stop-prompt-actions">
-(function(){
- const prompt=document.getElementById('musicStopPrompt');
- const yes=document.getElementById('stopMusicPromptYes');
- const no=document.getElementById('stopMusicPromptNo');
- if(!prompt||!yes||!no)return;
- yes.textContent='Yes';
- no.textContent='No';
- yes.addEventListener('click',function(){
-  // Yes: mute the music and return to the greeting-card page.
-  backgroundMusic.muted=true;
-  prompt.classList.remove('open');
-  updateMusicLabel();
- });
- no.addEventListener('click',function(){
-  // No: leave the music playing and return to the greeting-card page.
-  prompt.classList.remove('open');
-  updateMusicLabel();
- });
-})();
-</script>
-
 </body></html>
