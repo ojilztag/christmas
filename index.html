@@ -822,7 +822,7 @@ document.querySelector('.creation-roadmap')?.addEventListener('click',async even
  if(target.matches('input:not([type=file]),textarea,select'))target.focus({preventScroll:true});
 });
 function renderPhotoShapeCollections(){
- const variations=$('photoFrameVariations');if(variations&&!variations.dataset.bound){variations.dataset.bound="true";variations.addEventListener("click",event=>{const button=event.target.closest("[data-frame-variation]");if(!button)return;selectedFrameVariation=button.dataset.frameVariation;updateFrameVariationButtons();$('photoShapeStatus').textContent=selectedFrameVariation==="template"?"Using the selected template's original photo frame.":"Selected frame variation: "+button.textContent;drawCard();greetingCreatedTracked=false;});}
+ const variations=$('photoFrameVariations');if(variations&&!variations.dataset.bound){variations.dataset.bound="true";variations.addEventListener("click",event=>{const button=event.target.closest("[data-frame-variation]");if(!button)return;selectedFrameVariation=button.dataset.frameVariation;if(selectedFrameVariation==="template")selectedPhotoFrameIndex=null;updateFrameVariationButtons();$('photoShapeStatus').textContent=selectedFrameVariation==="template"?"Using the selected template's original photo frame.":"Selected frame variation: "+button.textContent;drawCard();greetingCreatedTracked=false;});}
  updateFrameVariationButtons();
  const root=$('photoShapeCollections');if(!root||root.dataset.bound)return;
  root.dataset.bound='true';
