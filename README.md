@@ -22,7 +22,8 @@ The current `main` branch retains the user-approved pre-later-photo-frame-update
 - Recipient name, sender name, and greeting message fields.
 - Greeting generation and share flow, including the browser fallback when native file sharing is unavailable.
 - Christmas background audio from `christmas-background.mp3`.
-- Music control button and volume slider.
+- Music control button with a fixed 5% playback level; no public volume slider.
+- Background music is limited to 16 seconds per playback and does not loop; the existing mute prompt appears at approximately 7.5 seconds.
 - Automatic music-start attempt on the first user interaction (touch, pointer, click, or keyboard).
 - First-interaction retry handling: listeners remain active until playback is confirmed; if a browser rejects playback, a later user gesture can retry.
 - Clean, closed photo shapes; the later collage/split-frame experiments are not part of this baseline.
@@ -65,6 +66,22 @@ The final source-level audit confirmed:
 
 **Not live-tested:** this environment could not open the production website or Apps Script web-app endpoint. Therefore photo upload, Drive writes, live analytics, Admin sign-in, actual mobile rendering, real WhatsApp/native sharing, audio playback and GitHub Pages deployment completion still require a real browser/device check. No workflow run was returned for the latest commit, so deployment success is not claimed.
 
+## Latest corrective source audit — 5 December 2026
+
+Latest reviewed production commit: `0aec5dda348df26a42eab9dfa4f3f6fd3c0d42a0`.
+
+This update follows the user's fixed-volume and photo-frame requirements:
+
+- Removed the visible music volume slider and its input handler; playback volume is fixed at 5%.
+- Disabled music looping and enforce a 16-second maximum playback duration. The existing Yes/No mute prompt remains at approximately 7.5 seconds.
+- Restored the five quick frame variations whenever the template selection resets the photo-shape grid.
+- Fixed the Square quick-frame preview and made the Template Default preview follow the active template's frame.
+- An explicitly selected photo shape now replaces a template's dual-photo layout so the selected silhouette is the single active photo frame.
+- The 100-shape catalogue remains in place. JavaScript syntax checks passed for `index.html`, `Code.gs`, and `Admin.html`; the 100-item catalogue integrity guard remains present.
+- The `backup/stable-2026-12-05` branch remains unchanged. `Code.gs`, `Admin.html`, Drive, Sheets, Script Properties and Apps Script deployments were not modified.
+
+**Verification limit:** this was a source-level audit and targeted logic check, not a live browser/device test. Mobile touch interaction, actual audio playback, image upload/cropping, native sharing, GitHub Pages deployment and Apps Script-connected workflows still require real-device verification.
+
 ## Safe recovery procedure
 
 If a future change breaks the website:
@@ -97,7 +114,7 @@ Do not run a force push as a routine fix. Prefer a reviewed revert or a new corr
 - [ ] Recipient, sender, and greeting text appear correctly on the generated card.
 - [ ] The first screen touch/click attempts to start Christmas music.
 - [ ] If the first audio attempt is blocked, another touch/click retries; the music button also starts/stops or unmutes playback.
-- [ ] Volume control changes the music level.
+- [ ] Confirm the music plays at the fixed 5% level and stops at 16 seconds.
 - [ ] Sharing works, with the supported fallback on browsers that cannot share image files.
 - [ ] Apps Script-connected upload/admin/analytics functions are tested separately.
 
