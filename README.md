@@ -50,7 +50,7 @@ This is **source-level verification only**. It does not prove that every functio
 
 ## Final source audit — 5 December 2026
 
-Latest reviewed production commit: `9b3611a2da695d1c7d6980635650b5a70c36a747`
+Latest reviewed production commit: `46fbe84e60c3da2e4ae13a8403e47d3b6df97385`
 
 The final source-level audit confirmed:
 
