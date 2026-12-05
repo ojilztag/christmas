@@ -534,6 +534,8 @@ function renderTemplateChoices(){
   drawCard();
   // After selecting a template, collapse the catalogue back to its first 10 cards.
   grid.innerHTML='';renderedTemplateCount=0;renderTemplateBatch();
+  // Also reset the other chooser, so returning to Photo Shapes never leaves a long list expanded.
+  const shapeRoot=$('photoShapeCollections');if(shapeRoot){shapeRoot.innerHTML='';renderedPhotoShapeCount=0;renderPhotoShapeBatch();}
   const previewFrame=$('card');if(previewFrame)previewFrame.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'});
   greetingCreatedTracked=false;
  });
@@ -767,6 +769,8 @@ function renderPhotoShapeCollections(){
   drawCard();greetingCreatedTracked=false;
   // Even if the visitor selected shape 75, collapse the picker back to its first 10.
   root.innerHTML='';renderedPhotoShapeCount=0;renderPhotoShapeBatch();
+  // Also reset the template chooser, so returning to Templates always starts at 10.
+  const templateRoot=$('templateGrid');if(templateRoot){templateRoot.innerHTML='';renderedTemplateCount=0;renderTemplateBatch();}
   const previewFrame=$('card');
   if(previewFrame)previewFrame.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
  });
