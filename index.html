@@ -570,10 +570,8 @@ function renderTemplateChoices(){
   $('previewTemplateName').textContent=String(index+1).padStart(2,'0')+' · '+activeTemplate.name;
   $('previewConcept').textContent=activeTemplate.conceptEn;
   drawCard();
-  // After selecting a template, collapse the catalogue back to its first 10 cards.
-  grid.innerHTML='';renderedTemplateCount=0;renderTemplateBatch();
-  // Also reset the other chooser, so returning to Photo Shapes never leaves a long list expanded.
-  const shapeRoot=$('photoShapeCollections');if(shapeRoot){shapeRoot.innerHTML='';renderedPhotoShapeCount=0;frameVariationChoicesRendered=false;renderPhotoShapeBatch();}
+  // Keep both catalogues compact after every selection, while preserving selected indices.
+  resetChooserListsToFirstBatch();
   returnToGreetingCardPreview();
   greetingCreatedTracked=false;
  });
@@ -849,6 +847,12 @@ function returnToGreetingCardPreview(){
   if(section){section.classList.remove('preview-returned');void section.offsetWidth;section.classList.add('preview-returned');}
  }));
 }
+function resetChooserListsToFirstBatch(){
+ const templateGrid=$('templateGrid');
+ if(templateGrid){templateGrid.innerHTML='';renderedTemplateCount=0;renderTemplateBatch();}
+ const shapeRoot=$('photoShapeCollections');
+ if(shapeRoot){shapeRoot.innerHTML='';renderedPhotoShapeCount=0;frameVariationChoicesRendered=false;renderPhotoShapeBatch();}
+}
 function renderPhotoShapeCollections(){
  const root=$('photoShapeCollections');if(!root||root.dataset.bound)return;
  root.dataset.bound='true';
@@ -865,6 +869,8 @@ function renderPhotoShapeCollections(){
   const index=Number(button.dataset.photoShapeIndex);if(!Number.isInteger(index)||index<0||index>=PHOTO_FRAME_NAMES.length)return;
   selectedPhotoFrameIndex=index;selectedFrameVariation="template";
   updatePhotoShapeSelection();drawCard();greetingCreatedTracked=false;
+  // A later-loaded shape stays selected, but both chooser lists collapse to their first 10.
+  resetChooserListsToFirstBatch();
   returnToGreetingCardPreview();
  });
  const more=$('photoShapeLoadMore');
