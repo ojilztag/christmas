@@ -888,12 +888,29 @@ function returnToGreetingCardPreview(){
   if(section){section.classList.remove('preview-returned');void section.offsetWidth;section.classList.add('preview-returned');}
  }));
 }
-function resetChooserListsToFirstBatch(){
- const templateGrid=$('templateGrid');
- if(templateGrid){templateGrid.innerHTML='';renderedTemplateCount=0;renderTemplateBatch();}
- const shapeRoot=$('photoShapeCollections');
- if(shapeRoot){shapeRoot.innerHTML='';renderedPhotoShapeCount=0;renderPhotoShapeBatch();}
+function resetTemplateListToFirstBatch(){
+ const grid=$('templateGrid');if(!grid)return;
+ grid.innerHTML='';renderedTemplateCount=0;renderTemplateBatch();
 }
+function resetPhotoShapeListToFirstBatch(){
+ const root=$('photoShapeCollections');if(!root)return;
+ root.innerHTML='';renderedPhotoShapeCount=0;renderPhotoShapeBatch();
+}
+// Switching editor sections starts the other catalogue at its first batch.
+// Preview open/close does not call these functions, so returning from preview
+// preserves the exact number of loaded items in the active catalogue.
+function bindIndependentCatalogueNavigation(){
+ const templateField=$('templateField'),shapeField=$('photoShapeField');
+ if(templateField&&!templateField.dataset.catalogueNavigationBound){
+  templateField.addEventListener('click',()=>resetPhotoShapeListToFirstBatch());
+  templateField.dataset.catalogueNavigationBound='true';
+ }
+ if(shapeField&&!shapeField.dataset.catalogueNavigationBound){
+  shapeField.addEventListener('click',()=>resetTemplateListToFirstBatch());
+  shapeField.dataset.catalogueNavigationBound='true';
+ }
+}
+bindIndependentCatalogueNavigation();
 function renderPhotoShapeCollections(){
  const root=$('photoShapeCollections');if(!root||root.dataset.bound)return;
  root.dataset.bound='true';
