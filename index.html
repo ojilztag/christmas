@@ -773,7 +773,20 @@ const FRAME_SYSTEM=Object.freeze({
 });
 const PHOTO_FRAME_SHAPES=["arch","circle","oval","diamond","hex","shield","heart","star","scallop","ticket","capsule","octagon","leaf","notched","cross","pentagon","heptagon","decagon","parallelogram","trapezoid","cloud","burst","quatrefoil","tombstone","wave","bookmark","kite","shield2","round-arch","rounded","rounded-scallop","arch-window","double-arch","pointed-arch","shield-pointed","bracket","concave","wave-top","wave-bottom","ribbon","crest","hex-rounded","leaf-tall","diamond-cut","notched-arch","crown","scallop-oval","ticket-corner","cross-medallion","teardrop","custom-01","custom-02","custom-03","custom-04","custom-05","custom-06","custom-07","custom-08","custom-09","custom-10","custom-11","custom-12","custom-13","custom-14","custom-15","custom-16","custom-17","custom-18","custom-19","custom-20","custom-21","custom-22","custom-23","custom-24","custom-25","custom-26","custom-27","custom-28","custom-29","custom-30","custom-31","custom-32","custom-33","custom-34","custom-35","custom-36","custom-37","custom-38","custom-39","custom-40","custom-41","custom-42","custom-43","custom-44","custom-45","custom-46","custom-47","custom-48","custom-49","custom-50"];
 const PHOTO_FRAME_NAMES=["Arch","Circle","Oval","Diamond","Hexagon","Shield","Heart","Star","Scalloped","Ticket","Capsule","Octagon","Leaf","Notched","Cross","Pentagon","Heptagon","Decagon","Parallelogram","Trapezoid","Cloud","Starburst","Quatrefoil","Tombstone","Wave","Bookmark","Kite","Shield Crest","Round Arch","Soft Rectangle","Rounded Scallop","Cathedral Arch","Double Arch","Pointed Arch","Pointed Shield","Bracket","Concave","Wave Top","Wave Bottom","Ribbon","Crest","Rounded Hexagon","Tall Leaf","Cut Diamond","Notched Arch","Crown","Scalloped Oval","Ticket Corner","Cross Medallion","Teardrop","Baroque Fan","Gothic Rose","Sunray Cameo","Lattice Arch","Petal Frame","Chevron Crest","Crown Jewel","Ripple Oval","Compass Star","Fluted Arch","Scallop Shield","Prism Window","Flame Medallion","Art Deco Step","Ribbon Portal","Lotus Window","Mosaic Halo","Fan Shell","Radiant Cameo","Pearl Gateway","Regal Point","Trellis Arch","Orbit Frame","Bloom Shield","Aurora Portal","Gilded Arch","Dahlia Cameo","Celestial Window","Sculpted Oval","Heritage Crest","Deco Sun","Petal Cathedral","Halo Shield","Wave Cameo","Royal Portal","Marquise Frame","Prism Crest","Fan Arch","Luxe Medallion","Ornate Gateway","Floral Portal","Crescent Cameo","Diamond Lattice","Radiant Shield","Vintage Arch","Lotus Cameo","Imperial Window","Jewel Crest","Grand Portal","Signature Frame"];
+const originalTemplateShapeIds=new Map(templates.map(t=>[t.id,PHOTO_FRAME_SHAPES[t.photoFrameIndex]]));
+// Shuffle shape IDs and names together so labels always match their actual geometry.
+for(let i=PHOTO_FRAME_SHAPES.length-1;i>0;i--){
+ const j=Math.floor(Math.random()*(i+1));
+ [PHOTO_FRAME_SHAPES[i],PHOTO_FRAME_SHAPES[j]]=[PHOTO_FRAME_SHAPES[j],PHOTO_FRAME_SHAPES[i]];
+ [PHOTO_FRAME_NAMES[i],PHOTO_FRAME_NAMES[j]]=[PHOTO_FRAME_NAMES[j],PHOTO_FRAME_NAMES[i]];
+}
+// Keep every template's original default photo shape after the public catalogue shuffle.
+templates.forEach(t=>{t.photoFrameIndex=PHOTO_FRAME_SHAPES.indexOf(originalTemplateShapeIds.get(t.id));});
 renderTemplateChoices();
+$('templateStatus').textContent='Template 01 · '+templates[selectedTemplateIndex].name+' selected';
+$('previewTemplateName').textContent='01 · '+templates[selectedTemplateIndex].name;
+
+// Template choices are initialized after the shape catalogue is shuffled.
 let selectedPhotoFrameIndex = null;
 let selectedFrameVariation = "template";
 const FRAME_VARIATION_CHOICES=[
