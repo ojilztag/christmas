@@ -160,3 +160,9 @@ The Photo Shape chooser and Card Template chooser follow the same interaction co
 7. The two chooser lists use the same reset, selection-preservation, and preview-navigation rules.
 
 These are shared product requirements and must be preserved in future edits. Do not change one chooser independently of the other.
+
+## Current sharing rule clarification — 5 December 2026
+
+The active public UI has one sharing action: **Share Greeting**. The public flow must share the greeting-card website link and its existing promotional message only. It must not expose or invoke a card-image download, and it must not switch to native image-file sharing. The unused frontend download helper has been removed. Older audit notes and historical checklist entries mentioning download/image-file sharing describe earlier states and are superseded by this rule.
+
+The visible message limit remains 160 grapheme clusters, matching the current input counter and enforcement code. Do not change it without a specific owner instruction.
